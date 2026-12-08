@@ -57,15 +57,11 @@ async def _caimex_tts(text: str, voice: str, api_key: str | None = None) -> byte
 
 
 async def tts(text: str, voice: str, key: str | None = None) -> bytes:
-    """mp3 bytes. Prefers the AGENTS team's llm.tts (fuel accounting) when present; else direct Caimex."""
+    """mp3 bytes. Prefers the AGENTS team's llm.tts (fuel accounting); direct Caimex if it's missing/fails
+    or if an explicit agent key ("sk-...") is given."""
     text = (text or "").strip()[:4000]
     voice = voice if voice in VOICES else DEFAULT_VOICE
-    try:
-        from app.services.caimex import llm  # type: ignore
-
-        fn = getattr(llm, "tts", None)
-    except ImportError:
-        fn = None
+    fn = _llm_fn("tts") if not (key and key.startswith("sk-")) else None
     if fn is not None:
         try:
             res = fn(text, voice)
@@ -76,6 +72,14 @@ async def tts(text: str, voice: str, key: str | None = None) -> bytes:
         except Exception:  # noqa: BLE001
             log.exception("llm.tts failed; using direct Caimex TTS")
     return await _caimex_tts(text, voice, key)
+
+
+def _llm_fn(name: str):
+    try:
+        from app.services.caimex import llm  # type: ignore
+    except Exception:  # noqa: BLE001
+        return None
+    return getattr(llm, name, None)
 
 
 async def synthesize_to_url(text: str, voice: str, key: str | None = None) -> str:
@@ -97,7 +101,17 @@ async def synthesize_to_url(text: str, voice: str, key: str | None = None) -> st
 
 
 async def stt(data: bytes, filename: str = "audio.webm", content_type: str | None = None, language: str | None = None) -> str:
-    """Tier B fallback: Caimex transcription → text."""
+    """Tier B fallback → text. Prefers llm.stt (fuel accounting); direct Caimex otherwise."""
+    fn = _llm_fn("stt")
+    if fn is not None:
+        try:
+            return ((await fn(data, filename or "audio.webm", language=language)) or "").strip()
+        except Exception:  # noqa: BLE001
+            log.exception("llm.stt failed; using direct Caimex STT")
+    return await _caimex_stt(data, filename, content_type, language)
+
+
+async def _caimex_stt(data: bytes, filename: str, content_type: str | None, language: str | None) -> str:
     if not settings.caimex_api_key:
         raise RuntimeError("CAIMEX_API_KEY not set")
     form = {"model": settings.model_stt}

@@ -141,12 +141,12 @@ def test_live_tool_runs_shared_registry(client, auth, fake_mint, echo_tool):
 def test_tts_cache_and_audio_route(client, auth, monkeypatch, tmp_path):
     calls = []
 
-    async def fake_tts(text, voice, api_key=None):
+    async def fake_tts(text, voice, key=None):
         calls.append((text, voice))
         return b"ID3fake-mp3"
 
     monkeypatch.setattr(tts.settings, "blob_dir", str(tmp_path))
-    monkeypatch.setattr(tts, "_caimex_tts", fake_tts)
+    monkeypatch.setattr(tts, "tts", fake_tts)
     r = client.post("/agent/tts", json={"text": "Eish, final offer!", "voice_id": "onyx"}, headers=auth)
     assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg" and r.content == b"ID3fake-mp3"
     url = r.headers["x-audio-url"]
@@ -159,11 +159,30 @@ def test_tts_cache_and_audio_route(client, auth, monkeypatch, tmp_path):
 
 
 async def test_synthesize_to_url_signature(monkeypatch, tmp_path):
-    async def fake_tts(text, voice, api_key=None):
+    async def fake_tts(text, voice, key=None):
         return b"x"
 
     monkeypatch.setattr(tts.settings, "blob_dir", str(tmp_path))
-    monkeypatch.setattr(tts, "_caimex_tts", fake_tts)
+    monkeypatch.setattr(tts, "tts", fake_tts)
     url = await tts.synthesize_to_url("Hello", "bogus-voice", key=None)
     assert url.startswith("/agent/audio/") and url.endswith(".mp3")
     assert (tmp_path / "audio" / url.rsplit("/", 1)[-1]).exists()
+
+
+async def test_tts_prefers_llm_then_falls_back(monkeypatch):
+    seen = []
+
+    class FakeLlm:
+        @staticmethod
+        async def tts(text, voice):
+            seen.append("llm")
+            raise RuntimeError("down")
+
+    async def direct(text, voice, api_key=None):
+        seen.append("direct")
+        return b"mp3"
+
+    monkeypatch.setattr(tts, "_llm_fn", lambda name: getattr(FakeLlm, name, None))
+    monkeypatch.setattr(tts, "_caimex_tts", direct)
+    assert await tts.tts("hi", "onyx") == b"mp3"
+    assert seen == ["llm", "direct"]

@@ -108,17 +108,17 @@ Notes:
 ## Shop agents (Caimex TTS)
 - `negotiation.move` gains `audio_url` (`/agent/audio/<sha1>.mp3`, prefix it with `NEXT_PUBLIC_API_URL`). Play it, then send `{"type":"tts.done","negotiation_id","seq"}` on the WS.
 - Ad-hoc lines: `POST /agent/tts {text, voice_id}` with a shop's `agent_voice_id` (alloy, ash, coral, echo, fable, onyx, nova, sage, shimmer). Unknown voices fall back to `alloy`.
-- Server API for AGENTS: `await app.voice.tts.synthesize_to_url(text, voice, key=None) -> "/agent/audio/<hash>.mp3"`. The result is cached on disk under `BLOB_DIR/audio/`. `key` is optional: the speaking agent's own Caimex key (`sk-…`), and anything else is ignored. If `app.services.caimex.llm.tts(text, voice)` exists (returning mp3 bytes), it is used first, for fuel accounting.
+- Server API for AGENTS: `await app.voice.tts.synthesize_to_url(text, voice, key=None) -> "/agent/audio/<hash>.mp3"`. The result is cached on disk under `BLOB_DIR/audio/`. `key` is optional: the speaking agent's own Caimex key (`sk-…`), and anything else is ignored. Synthesis goes through `app.services.caimex.llm.tts` / `llm.stt` (fuel accounting), with a direct Caimex HTTP fallback if they fail. An explicit `sk-` key skips `llm.tts` and calls Caimex directly with that key.
 
 ## Verified live (2026-12-08)
 - `python -m app.voice.check_live --api http://localhost:8031` minted a token via the endpoint, connected to `gemini-3.1-flash-live-preview` with the ephemeral token (v1alpha), and got audio plus the transcript "Hello there, happy to help! What are we shopping for today?". The transcripts were posted, and `message.user` / `message.done` (mode `live`) showed up in `/events`.
 - With a locked config that included a `search_catalog` declaration, Gemini emitted a proper `toolCall` (`search_catalog({query:"navy suit"})`).
-- `POST /agent/tts` with voice `onyx` returned 70 KB of MPEG layer III (24 kHz mono). `GET /agent/audio/<hash>.mp3` served it from the cache. `/agent/stt` transcribed it back correctly.
+- `POST /agent/tts` with voice `onyx` returned 70 KB of MPEG layer III (24 kHz mono). `GET /agent/audio/<hash>.mp3` served it from the cache. `/agent/stt` transcribed it back correctly. This was re-checked after `llm.py` landed: `llm.tts` and `llm.stt` round-trip fine.
 - `POST {caimex}/v1/live/ticket` returned `{ticket, expires_in:60}`, so the fallback works.
 
 ## Known gaps
 - **The tool registry was empty at the time of writing.** The AGENTS team hasn't registered handlers yet. `tool_declarations()` imports `app.agents.handlers` (or `app.agents.concierge`) on demand. Until then, Gemini gets no tools and may *say* it searched. Re-run `check_live --api … --prompt "Find me a navy suit"` once tools land.
 - **Shared context.** If `app.agents.prompts.build_shared_context(user_id, conversation_id)` exists, it is used (sync or async, returning a string). Otherwise a voice fallback is used: name, wallet, memory facts, shops, the current page, and the last 12 messages.
 - The live session's context is a snapshot taken at mint time. Chat turns typed *during* a live session don't reach Gemini until the next token. (Possible fix: the client calls `sendClientContent` with a short "[chat] …" note when a `message.done` with mode `chat` arrives.)
-- Gemini Live usage is not metered against agent fuel (it is a direct Google key). TTS/STT go through Caimex and are metered only once `llm.tts` exists.
+- Gemini Live usage is not metered against agent fuel, because it runs on a direct Google key. TTS/STT go through `llm.py` and are metered there.
 - The Caimex fallback has no tool calling, so the screen won't follow on that path.
