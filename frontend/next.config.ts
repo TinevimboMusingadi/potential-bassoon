@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // The mock API reads ../data/shops at request time; make sure the JSON is traced into server bundles.
   outputFileTracingRoot: path.join(__dirname, ".."),
   outputFileTracingIncludes: {
-    "/**": ["../data/shops/**/*.json"],
+    "/**": ["../data/shops/**/*.json", "./public/shops/manifest.json"],
   },
   images: {
     formats: ["image/avif", "image/webp"],

@@ -31,7 +31,7 @@ export function Switch({
       <span
         className={cn(
           "inline-block size-5 rounded-full shadow-sm transition-transform duration-200 ease-[var(--ease-out)]",
-          checked ? "translate-x-[22px] bg-accent-fg" : "translate-x-[3px] bg-surface",
+          checked ? "translate-x-[22px] bg-accent-fg" : "translate-x-[3px] bg-[var(--text-muted)]",
         )}
       />
     </button>

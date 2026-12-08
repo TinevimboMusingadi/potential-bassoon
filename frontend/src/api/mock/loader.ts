@@ -98,30 +98,40 @@ async function exists(file: string) {
   }
 }
 
+type Manifest = Record<string, string[]>;
+let manifestCache: Promise<Manifest> | null = null;
+/** Written by scripts/sync-shop-images.mjs: the images actually present in public/shops at build time. */
+function servableImages(): Promise<Manifest> {
+  manifestCache ??= readJson(path.join(PUBLIC_DIR, "shops", "manifest.json")).then((m) =>
+    m && typeof m === "object" ? (m as Manifest) : {},
+  );
+  return manifestCache;
+}
+
 /**
  * data.md: `images/p01.webp` -> `/shops/<slug>/p01.webp` (served from public/shops, filled by `npm run sync-shops`).
- * Returns "" when the image isn't servable yet so the UI renders its placeholder instead of a broken image.
- * In dev, images that appear in data/ after `predev` ran are copied across on first sight.
+ * Returns "" when the image isn't servable so the UI renders its placeholder instead of a broken image.
+ * - production: trusts the build-time manifest (public/ can't change after build).
+ * - dev: checks the disk, and copies images that appeared in data/ after `predev` ran.
  */
 async function imageUrl(slug: string, rel: string | undefined): Promise<string> {
   if (!rel) return "";
   const file = path.basename(rel);
   const url = `/shops/${slug}/${file}`;
+  if (process.env.NODE_ENV !== "development") {
+    return (await servableImages())[slug]?.includes(file) ? url : "";
+  }
   const served = path.join(PUBLIC_DIR, "shops", slug, file);
   if (await exists(served)) return url;
-  if (process.env.NODE_ENV === "development") {
-    const source = path.join(DATA_DIR, slug, "images", file);
-    if (await exists(source)) {
-      try {
-        await fs.mkdir(path.dirname(served), { recursive: true });
-        await fs.copyFile(source, served);
-        return url;
-      } catch {
-        return "";
-      }
-    }
+  const source = path.join(DATA_DIR, slug, "images", file);
+  if (!(await exists(source))) return "";
+  try {
+    await fs.mkdir(path.dirname(served), { recursive: true });
+    await fs.copyFile(source, served);
+    return url;
+  } catch {
+    return "";
   }
-  return "";
 }
 
 async function firstImage(slug: string, candidates: string[]) {

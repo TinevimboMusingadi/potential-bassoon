@@ -12,7 +12,7 @@ import { ProductPurchase } from "@/components/catalogue/ProductPurchase";
 import { Rating } from "@/components/catalogue/Rating";
 import { FadeIn } from "@/components/motion/Stagger";
 import { Badge } from "@/components/ui/badge";
-import { titleCase } from "@/lib/utils";
+import { sentenceCase, titleCase } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
               <Rating value={product.rating} reviews={product.reviews} />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              {product.color && <Badge variant="outline">{titleCase(product.color)}</Badge>}
+              {product.color && <Badge variant="outline">{sentenceCase(product.color)}</Badge>}
               {product.category && <Badge variant="outline">{titleCase(product.category)}</Badge>}
               {product.stock === 0 && <Badge variant="danger">Sold out</Badge>}
               {lowStock && <Badge variant="neutral">Only {product.stock} left</Badge>}

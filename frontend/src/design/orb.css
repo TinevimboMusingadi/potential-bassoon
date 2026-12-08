@@ -45,7 +45,8 @@
 }
 .orb__swirl {
   position: absolute;
-  inset: -20%;
+  inset: 0;
+  clip-path: circle(50%);
   border-radius: inherit;
   background: conic-gradient(from 0deg, transparent 0 20%, rgb(255 255 255 / 0.35) 30%, transparent 45% 70%, rgb(255 255 255 / 0.2) 80%, transparent 90%);
   filter: blur(calc(var(--orb-size) * 0.08));

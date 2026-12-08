@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ProductCard as ProductCardT } from "@/api/types";
-import { cn, titleCase } from "@/lib/utils";
+import { cn, sentenceCase } from "@/lib/utils";
 import { useSettings } from "@/stores/settings";
 import { MediaFrame } from "./MediaFrame";
 import { Price } from "./Price";
@@ -46,11 +46,11 @@ export function ProductCard({
         imgClassName="group-hover:scale-[1.025]"
       />
       <div className="flex flex-col gap-1 px-0.5">
-        <h3 className="line-clamp-2 text-[14px] font-medium leading-snug tracking-[-0.01em] text-fg sm:text-[15px]">
+        <h3 className="line-clamp-2 min-h-[2.75em] text-[14px] font-medium leading-snug tracking-[-0.01em] text-fg sm:text-[15px]">
           {product.title}
         </h3>
         <p className="truncate text-[13px] text-muted">
-          {showShop && product.shop_name ? product.shop_name : product.color ? titleCase(product.color) : "\u00a0"}
+          {showShop && product.shop_name ? product.shop_name : product.color ? sentenceCase(product.color) : "\u00a0"}
         </p>
         <div className="mt-1 flex items-center justify-between gap-3">
           <Price amount={product.price} className="text-[14px] font-medium text-fg" />

@@ -22,3 +22,5 @@ export function readableOn(hex: string): "#0C0A09" | "#FFFFFF" {
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return L > 0.4 ? "#0C0A09" : "#FFFFFF";
 }
+
+export const sentenceCase = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
