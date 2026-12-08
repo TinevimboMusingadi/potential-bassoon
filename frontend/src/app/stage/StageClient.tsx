@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn, formatAit } from "@/lib/utils";
 import { useRealtimeBoot } from "@/realtime/connection";
 import { authHeaders, useSession } from "@/realtime/session";
-import { type ChatMessage, selectActiveNegotiation, useRealtime } from "@/realtime/store";
+import { type ChatMessage, selectActiveNegotiation, selectPendingApproval, useRealtime } from "@/realtime/store";
 import { LiveNegotiationTheatre } from "@/visuals/live/LiveTheatre";
 import { enableStageSound, useSpeechLevelRef, useStageAudio, useStageAudioDriver } from "@/visuals/live/stageAudio";
 import { AgentOrb } from "@/visuals/orb/AgentOrb";
@@ -81,6 +81,7 @@ function Stage() {
   const lastUi = useRealtime((s) => s.lastUiAction);
   const storeWallet = useRealtime((s) => s.wallet);
   const nego = useRealtime(selectActiveNegotiation);
+  const approval = useRealtime(selectPendingApproval);
   const playing = useStageAudio((s) => s.playing);
   const soundOn = useStageAudio((s) => s.soundOn);
   const level = useSpeechLevelRef();
@@ -148,6 +149,22 @@ function Stage() {
             />
             {connection === "open" ? "Live" : connection === "reconnecting" ? "Reconnecting…" : "Connecting…"}
           </span>
+          <AnimatePresence>
+            {approval && (
+              <motion.span
+                key={approval.key}
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                data-agent-id="stage-approval"
+                className="ai-ring ml-auto inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[16px]"
+              >
+                <Lock className="size-4" />
+                Waiting for your approval on the phone · <b className="tabular font-medium">{formatAit(approval.amount)} AIT</b>
+                <span className="text-muted">· say “approve”</span>
+              </motion.span>
+            )}
+          </AnimatePresence>
           <div className="ml-auto flex items-center gap-4">
             {wallet && (
               <div data-agent-id="stage-wallet" className="flex items-baseline gap-2 text-[22px]">

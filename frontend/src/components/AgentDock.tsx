@@ -77,17 +77,17 @@ export function AgentDock() {
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
             data-agent-id="dock-theatre"
-            className="glass pointer-events-auto relative w-[min(680px,calc(100vw-32px))] overflow-hidden rounded-[28px] border border-border shadow-pop"
+            className="glass no-scrollbar pointer-events-auto relative max-h-[calc(100dvh-150px)] w-[min(900px,calc(100vw-32px))] overflow-y-auto overflow-x-hidden rounded-[28px] border border-border shadow-pop"
           >
             <button
               type="button"
               onClick={() => setCollapsed(nego.id)}
               aria-label="Hide the negotiation"
-              className="absolute right-3 top-3 z-10 grid size-8 place-items-center rounded-full border border-border bg-surface text-muted hover:text-fg"
+              className="sticky float-right right-3 top-3 z-10 -mb-8 mr-3 mt-3 grid size-8 place-items-center rounded-full border border-border bg-surface text-muted hover:text-fg"
             >
               <ChevronDown className="size-4" />
             </button>
-            <LiveNegotiationTheatre negotiationId={nego.id} height={narrow ? 520 : 470} />
+            <LiveNegotiationTheatre negotiationId={nego.id} height={narrow ? undefined : 500} />
           </motion.div>
         )}
       </AnimatePresence>
