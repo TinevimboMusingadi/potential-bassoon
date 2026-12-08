@@ -48,6 +48,7 @@ The server first replays any events after `since`, then streams live events.
 | `approval.requested` | `{kind:"escrow"\|"exchange", ref_id, amount, summary}`: show the approve card; the voice word is "approve" |
 | `order.updated` | `{order:Order}` (see api.md). Sent to the customer's room **and** to the shop room `shop:{shop_id}` |
 | `handover.completed` | `{order_id, amount, shop_id, ledger_n}`: drives the "seal" animation on both screens |
+| `agent.fuel` | `{agent_type:"sales"\|"customer", agent_ref, remaining_usd:string\|null, can_spend, cost_usd_last?:string}`: emitted after each agent call (throttled to 1/5 s) and after a refuel |
 | `booking.created` | `{booking_id, ref, shop_name, starts_at, kind}` |
 | `payment.paid` | `{invoice_id, usd, ait}` |
 | `exchange.status` | `{order_id, plan:{slug,name,price_usd}, ait_cost, status:"quoted"\|"held"\|"purchasing"\|"completed"\|"failed"\|"refunded", error?}` |

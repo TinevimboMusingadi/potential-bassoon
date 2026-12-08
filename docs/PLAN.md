@@ -464,6 +464,55 @@ QUOTED ──approve──▶ HELD (AIT locked) ──outbox──▶ PURCHASING
 
 ---
 
+## 11c. Agent Wallets: every agent runs on its own restricted Caimex key ⛽
+Source: [Platform integration](https://api.caimex.ai/platform-integration) and [Limits & spend](https://api.caimex.ai/rate-limits-and-budgets). Copies are in `docs/caimex/`.
+
+**The idea:** "AI agents bought and paid for with AI tokens" becomes literally true.
+- Every agent has its own Caimex API key, created by our server with a **management key**:
+  - each shop's sales agent (Tendai, Rufaro…)
+  - each customer's concierge agent
+- The key has a **budget**, an **allow-list of models** and a **rate limit**.
+- Every LLM, TTS and embedding call the agent makes is paid from **its own key**, so its compute is metered for real.
+
+```
+POST https://api.caimex.ai/api/v1/keys            (Authorization: Bearer $CAIMEX_MGMT_KEY)
+{ "name": "musika:shop:harare-tailoring:sales-agent",
+  "owner": "workspace",                 # service-account key: no member budget, only the key budget
+  "budget_limit": "2.00", "budget_period": "monthly",
+  "allowed_models": ["glm-5.3-flash","deepseek-v4-flash","gpt-4o-mini-tts","text-embedding-3-small"],
+  "rate_limit_rpm": 60 }
+→ { "key": "sk-or-…" (shown once), "api_key": { "id": "…" } }
+```
+
+| Need | Caimex call |
+|---|---|
+| Create the agent's key on shop creation / user sign-up | `POST /api/v1/keys` (management key) |
+| Agent "fuel gauge" (`remaining`, `can_spend`) shown on the Orb and the owner dashboard | `GET /v1/key` **with the agent's own key**. Free, 60/min |
+| Cost of each call → ledger entry `AGENT_COMPUTE` (converted to AIT) | `x-caimex-cost-usd` header (non-stream), `usage.cost` (stream) |
+| **Refuel:** the owner/customer spends AIT and we raise the key budget | `PATCH /api/v1/keys/{id}` `{budget_limit}` |
+| Pause/kill an agent (shop suspended, abuse) | `PATCH … {"is_active": false}` / `DELETE /api/v1/keys/{id}` |
+| "Low fuel" alerts at 50/80/100% | webhook `api_key.budget_threshold_reached` |
+| Out of fuel | the model call returns `402 API key budget exhausted`, so the agent says "I'm out of fuel, top me up" |
+
+**Storage and safety:**
+- Agent keys are stored **encrypted** (Fernet, key from `KEY_ENCRYPTION_SECRET`) in a new `agent_keys` table: `agent_type, agent_ref, caimex_key_id, key_ciphertext, budget_usd`. They never go to the browser.
+- The `allowed_models` list means a leaked agent key can't call expensive models.
+
+**Payments, via Caimex instead of our own Paynow integration:**
+- Caimex can take **EcoCash, Paynow (card/ZimSwitch/InnBucks/OneMoney) and Sasai** for a member: `POST /api/v1/organization/top-ups`.
+- The money lands in our org balance. We then **transfer** it with `POST /api/v1/organization/members/{user_id}/transfers`, which is idempotent by `reference`.
+- **Constraint:** this route needs the payer to be a **member of our Caimex org** (found by email). That fits **shop owners** well: they join our org and their agent fuel is paid by real EcoCash.
+- Phone-only customers stay on the §11 route (provisioning by phone number + Builder plans), or on MockPay for the demo.
+
+**Keys the humans need from the Caimex org owner/admin:**
+- A **management key** (to create and manage API keys).
+- If separate keys are needed: one with *Can create phone users and buy plans* (§11) and one with *Can take payments and send money to members* (top-ups and transfers).
+- All of them stay on the server only.
+
+**Demo moment:** on the owner dashboard, Tendai's fuel gauge reads "$1.84 left". After the haggle it reads "$1.83". The owner taps **Refuel 100 AIT**, and the key budget visibly rises.
+
+---
+
 ## 11b. Orders, handover QR and the shop-owner side 📦
 
 **Order state machine**

@@ -151,6 +151,8 @@ FastAPI (uvicorn, async, single service on Render)
 | I17 | Orders state machine + fulfilment (pickup/delivery, slots, fee) + `order.updated` events | I08 |
 | I18 | Handover token (one-time, hashed) + `POST /orders/{id}/handover` → escrow release; auto-refund timeout job | I17 |
 | I19 | Owner role + `/owner/*` endpoints (orders, status updates, agent persona/style/floor prices, earnings); owner WS room `shop:{id}` | I10, I17 |
+| I20 | **Agent Wallets** (PLAN §11c): mint a restricted Caimex key per agent (management key), encrypted `agent_keys` table, route each agent's calls through its own key, `GET /v1/key` fuel gauge, cost → `AGENT_COMPUTE` ledger, refuel = `PATCH` budget, `402` handling. Mock mode until the management key exists | I03, I08 |
+| I21 | Payments via Caimex top-ups (EcoCash/Paynow/Sasai) for org-member shop owners + transfers (idempotent `reference`) | I20 |
 | I16 | Integration with Lane P: CORS, end-to-end demo run, latency tuning | all |
 
 **Definition of done:**

@@ -10,7 +10,7 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 | ID | Task | Lane | Status | Notes |
 |---|---|---|---|---|
 | S01 | Freeze contracts v1 (`api`, `events`, `env`, `data`) | P+I | todo | Each lane replies in the inbox; then add a D-entry |
-| S02 | Get a Caimex **management key** + top up the org (~$10) | Human | todo | Needed only for I15 |
+| S02 | Get Caimex **management key(s)**: key management + *create phone users and buy plans* + *take payments and send money to members*; top up the org (~$10) | Human | todo | Needed for I15, I20, I21 live |
 | S03 | End-to-end demo rehearsal ×3 + backup video | P+I | todo | |
 
 ## Lane P: Product
@@ -56,3 +56,5 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 | I17 | Orders + fulfilment | todo | | PLAN §11b |
 | I18 | Handover QR → escrow release, auto-refund | todo | | |
 | I19 | Owner role + `/owner/*` + shop rooms | todo | | |
+| I20 | Agent Wallets (per-agent Caimex keys, fuel gauge, refuel) | todo | | PLAN §11c · needs a management key for live |
+| I21 | Payments via Caimex top-ups + transfers | todo | | |
