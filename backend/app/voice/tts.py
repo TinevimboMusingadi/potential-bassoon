@@ -22,6 +22,15 @@ from app.config import settings
 log = logging.getLogger("voice.tts")
 
 VOICES = {"alloy", "ash", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer"}
+# Gemini TTS prebuilt voices; shop voice_ids may use these names directly, or an OpenAI name mapped below.
+GEMINI_VOICES = {"Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe",
+                 "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi",
+                 "Laomedeia", "Achernar", "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird",
+                 "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"}
+GEMINI_MAP = {"alloy": "Kore", "ash": "Iapetus", "coral": "Zephyr", "echo": "Puck", "fable": "Fenrir",
+              "onyx": "Charon", "nova": "Aoede", "sage": "Orus", "shimmer": "Leda"}
+# Short style direction so every agent sounds like a lively Harare market voice.
+GEMINI_STYLE = "Say this naturally and warmly, in a lively Zimbabwean English market voice, at a brisk pace: "
 DEFAULT_VOICE = "alloy"
 _locks: dict[str, asyncio.Lock] = {}
 
@@ -33,7 +42,7 @@ def audio_dir() -> Path:
 
 
 def audio_hash(text: str, voice: str) -> str:
-    return hashlib.sha1(f"{voice}{text}".encode()).hexdigest()
+    return hashlib.sha1(f"{settings.tts_provider}:{voice}{text}".encode()).hexdigest()  # provider in key: new engine = new audio
 
 
 def audio_path(h: str) -> Path | None:
@@ -56,11 +65,53 @@ async def _caimex_tts(text: str, voice: str, api_key: str | None = None) -> byte
         return r.content
 
 
+def _wav(pcm: bytes, rate: int = 24000) -> bytes:
+    import struct
+    return (b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16)
+            + b"data" + struct.pack("<I", len(pcm)) + pcm)
+
+
+async def _gemini_tts(text: str, voice: str) -> bytes:
+    import base64
+    if not settings.gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY not set")
+    name = voice if voice in GEMINI_VOICES else GEMINI_MAP.get(voice, "Kore")
+    async with httpx.AsyncClient(timeout=25) as c:
+        r = await c.post(f"https://generativelanguage.googleapis.com/v1beta/models/{settings.model_tts_gemini}:generateContent",
+                         headers={"x-goog-api-key": settings.gemini_api_key},  # header, not ?key= (proxy-safe)
+                         json={"contents": [{"parts": [{"text": GEMINI_STYLE + text}]}],
+                               "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                                   "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": name}}}}})
+        r.raise_for_status()
+        part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+        data = base64.b64decode(part["data"])
+        mime = part.get("mimeType", "")
+        if data[:4] == b"RIFF" or "wav" in mime:
+            return data
+        rate = 24000
+        if "rate=" in mime:
+            try:
+                rate = int(mime.split("rate=")[1].split(";")[0])
+            except ValueError:
+                pass
+        return _wav(data, rate)  # raw L16 PCM -> wav
+
+
+def audio_media_type(data_head: bytes) -> str:
+    return "audio/wav" if data_head[:4] == b"RIFF" else "audio/mpeg"
+
+
 async def tts(text: str, voice: str, key: str | None = None) -> bytes:
     """mp3 bytes. Prefers the AGENTS team's llm.tts (fuel accounting); direct Caimex if it's missing/fails
     or if an explicit agent key ("sk-...") is given."""
     text = (text or "").strip()[:4000]
-    voice = voice if voice in VOICES else DEFAULT_VOICE
+    if settings.tts_provider == "gemini" and settings.gemini_api_key:
+        try:
+            return await _gemini_tts(text, voice)
+        except Exception:  # noqa: BLE001
+            log.exception("gemini tts failed; falling back to Caimex")
+    voice = voice if voice in VOICES else (DEFAULT_VOICE if voice not in GEMINI_VOICES else
+                                           next((k for k, v in GEMINI_MAP.items() if v == voice), DEFAULT_VOICE))
     fn = _llm_fn("tts") if not (key and key.startswith("sk-")) else None
     if fn is not None:
         try:
@@ -83,8 +134,9 @@ def _llm_fn(name: str):
 
 
 async def synthesize_to_url(text: str, voice: str, key: str | None = None) -> str:
-    """Synthesise (once) and cache under blob_dir/audio/<sha1(voice+text)>.mp3 → "/agent/audio/<hash>.mp3"."""
-    voice = voice if voice in VOICES else DEFAULT_VOICE
+    """Synthesise (once) and cache under blob_dir/audio/<sha1(voice+text)>.mp3 → "/agent/audio/<hash>.mp3".
+    (The file may hold WAV from Gemini TTS; the route sniffs and sets the right content type.)"""
+    voice = voice if (voice in VOICES or voice in GEMINI_VOICES) else DEFAULT_VOICE
     text = (text or "").strip()
     h = audio_hash(text, voice)
     path = audio_dir() / f"{h}.mp3"

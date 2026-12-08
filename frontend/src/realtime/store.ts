@@ -112,11 +112,14 @@ export type RealtimeState = {
   localPatch: (localId: string, patch: Partial<ChatMessage>) => void;
   localApproval: (key: string, status: Approval["status"]) => void;
   reset: () => void;
+  /** "New chat": clear the thread (messages, searches, negotiations) but keep wallet/orders/connection.
+   *  Chat events at or before the current event id are ignored from now on (also after a reload). */
+  newChat: () => void;
 };
 
 type Data = Omit<
   RealtimeState,
-  "apply" | "applyMany" | "setConnection" | "localUserMessage" | "localPatch" | "localApproval" | "reset"
+  "apply" | "applyMany" | "setConnection" | "localUserMessage" | "localPatch" | "localApproval" | "reset" | "newChat"
 >;
 
 const initial = (): Data => ({
@@ -373,6 +376,18 @@ function reduce(d: Draft, ev: RealtimeEvent) {
   }
 }
 
+const CHAT_FLOOR_KEY = "musika-chat-floor";
+const CHAT_TYPES = new Set<string>(["message.delta", "message.done", "message.user", "search.results", "ui.action",
+  "negotiation.started", "negotiation.move", "negotiation.human", "negotiation.settled", "negotiation.ended", "negotiation.walkaway"]);
+function chatFloor(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    return Number(localStorage.getItem(CHAT_FLOOR_KEY) || 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 export const useRealtime = create<RealtimeState>()((set, get) => ({
   ...initial(),
 
@@ -386,6 +401,7 @@ export const useRealtime = create<RealtimeState>()((set, get) => ({
           if (ev.id <= d.lastEventId) continue; // replay/dup guard
           d.lastEventId = ev.id;
         } // id < 0: ephemeral (presence), never persisted or replayed
+        if (ev.id >= 0 && ev.id <= chatFloor() && CHAT_TYPES.has(ev.type)) continue; // before "New chat"
         reduce(d, ev);
       }
       return d;
@@ -419,6 +435,23 @@ export const useRealtime = create<RealtimeState>()((set, get) => ({
     }),
 
   reset: () => set({ ...initial() }),
+
+  newChat: () =>
+    set((s) => {
+      try {
+        localStorage.setItem(CHAT_FLOOR_KEY, String(s.lastEventId));
+      } catch {}
+      return {
+        conversationId: null,
+        thread: [],
+        messages: {},
+        searches: {},
+        uiActions: [],
+        lastUiAction: null,
+        negotiations: {},
+        activeNegotiationId: null,
+      };
+    }),
 }));
 
 // ---- selectors ---------------------------------------------------------------------------------

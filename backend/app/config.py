@@ -25,12 +25,14 @@ class Settings(BaseSettings):
 
     # Gemini direct: Live voice only. Send the key in the x-goog-api-key header (the proxy strips ?key=).
     gemini_api_key: str = ""
-    model_live: str = "gemini-3.1-flash-live-preview"
+    model_live: str = "gemini-3.8-live"
     voice_live_provider: str = "gemini"  # gemini | caimex
 
     model_agent: str = "glm-5.3-flash"
     model_fallbacks: str = "deepseek-v4-flash"
     model_tts: str = "gpt-4o-mini-tts"
+    tts_provider: str = "gemini"  # gemini | caimex  (negotiation + agent voices; Caimex is the fallback)
+    model_tts_gemini: str = "gemini-3.8-flash-tts"
     model_stt: str = "gpt-4o-mini-transcribe"
     model_embed: str = "text-embedding-3-small"
 

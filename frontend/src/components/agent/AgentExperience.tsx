@@ -58,6 +58,15 @@ function Header() {
           <StatusLine />
         </div>
         <LiveChip />
+        <button
+          type="button"
+          onClick={() => useRealtime.getState().newChat()}
+          title="Start a new chat"
+          data-agent-id="new-chat"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-[13px] font-medium text-fg hover:bg-surface-2"
+        >
+          <span aria-hidden>＋</span> New chat
+        </button>
         <div className="hidden items-center gap-2 md:flex">
           <NetBadge />
           <TierChip />

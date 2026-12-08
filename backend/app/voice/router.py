@@ -69,7 +69,8 @@ async def agent_tts(body: TtsIn, user: User = Depends(current_user)):
         log.warning("tts failed: %s", type(e).__name__)
         raise api_error(502, "tts_failed", "Speech synthesis failed") from e
     path = tts.audio_path(url.rsplit("/", 1)[-1].removesuffix(".mp3"))
-    return Response(path.read_bytes(), media_type="audio/mpeg", headers={"X-Audio-Url": url, "Cache-Control": "private, max-age=86400"})
+    data = path.read_bytes()
+    return Response(data, media_type=tts.audio_media_type(data[:4]), headers={"X-Audio-Url": url, "Cache-Control": "private, max-age=86400"})
 
 
 @router.get("/agent/audio/{name}")
@@ -77,7 +78,9 @@ async def agent_audio(name: str):
     path = tts.audio_path(name.removesuffix(".mp3")) if name.endswith(".mp3") else None
     if path is None or not path.exists():
         raise api_error(404, "not_found", "No such audio")
-    return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    with open(path, "rb") as f:
+        mt = tts.audio_media_type(f.read(4))
+    return FileResponse(path, media_type=mt, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @router.post("/agent/stt")

@@ -6,6 +6,7 @@ _db = os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{_db}")
 os.environ.setdefault("SEED_ON_START", "true")
 os.environ.setdefault("RUN_BACKGROUND", "false")
+os.environ.setdefault("TTS_PROVIDER", "caimex")  # tests mock the Caimex path; no real Gemini calls
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
