@@ -11,7 +11,7 @@ import { useNet } from "@/net/network";
 import { audioUrl } from "@/realtime/agentApi";
 import { onRealtimeEvent, sendRealtime } from "@/realtime/connection";
 import { selectLiveNegotiation, useRealtime } from "@/realtime/store";
-import { isLiveActive } from "./gemini-live";
+import { holdLiveMic, isLiveActive } from "./gemini-live";
 import { useVoice, type Speaker } from "./store";
 import { sttSupported } from "./stt-browser";
 import { selectTier } from "./tierSelector";
@@ -116,7 +116,9 @@ export function useVoiceController() {
           const low = useNet.getState().effective !== "normal";
           // Real audio (Caimex TTS in the shop agent's voice) plays in chat and voice mode alike:
           // the live haggle is the show. Low data: text only (PLAN §8).
-          const withAudio = !!audio_url && !v.muted && !low && !isLiveActive();
+          const liveOn = isLiveActive();
+          // Live voice too: the two agents haggle out loud (the mic to Gemini is held while a line plays).
+          const withAudio = !!audio_url && !v.muted && !low;
           if (!withAudio && (!speaking() || low)) {
             // Nobody listening: pace moves at reading speed instead of the server's timeout.
             later(ack, Math.max(1300, text.length * 38));
@@ -127,7 +129,15 @@ export function useVoiceController() {
             actor === "buyer"
               ? { ...YOUR_AGENT, voice_id }
               : { kind: "store", name: n?.shop.agent_name ?? "Shop agent", voice_id, tint: n?.shop.theme_color };
-          player.speak({ text, speaker, url: audio_url ? audioUrl(audio_url) : undefined, onDone: ack });
+          if (liveOn && withAudio) holdLiveMic(true);
+          let released = false;
+          const release = () => {
+            if (liveOn && withAudio && !released) {
+              released = true;
+              holdLiveMic(false);
+            }
+          };
+          player.speak({ text, speaker, url: audio_url ? audioUrl(audio_url) : undefined, onDone: () => { release(); ack(); } });
           return;
         }
         case "negotiation.settled":

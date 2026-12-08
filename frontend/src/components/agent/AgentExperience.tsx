@@ -9,7 +9,7 @@ import { useNetMonitor } from "@/net/network";
 import { bindOutbox, sendUserText } from "@/realtime/actions";
 import { resetDemo, useRealtimeBoot } from "@/realtime/connection";
 import { useRequireSession } from "@/realtime/session";
-import { selectActiveNegotiation, useRealtime } from "@/realtime/store";
+import { type Negotiation, selectActiveNegotiation, useRealtime } from "@/realtime/store";
 import { useSettings } from "@/stores/settings";
 import { useVoiceController } from "@/voice/controller";
 import { useVoice } from "@/voice/store";
@@ -176,6 +176,49 @@ function DealDesk() {
 }
 
 /** Voice mode side panel: what the agent is doing (latest search results + the deal). */
+/** Live voice: the two agents' lines as they speak (newest at the bottom, latest highlighted). */
+function NegotiationTranscript({ negotiation: n }: { negotiation: Negotiation }) {
+  const shopName = n.shop.agent_name || "Shop agent";
+  const moves = [...n.moves].sort((a, b) => a.seq - b.seq);
+  const lastSeq = moves[moves.length - 1]?.seq;
+  return (
+    <section aria-label="Negotiation, live" className="rounded-2xl border border-border bg-surface p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-[13px] font-semibold text-fg">
+          Your agent <span className="text-muted">vs</span> {shopName}
+        </h3>
+        {n.status === "live" && (
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--success)]">
+            <span className="size-1.5 animate-pulse rounded-full bg-[var(--success)]" aria-hidden /> Live
+          </span>
+        )}
+      </div>
+      <ol className="flex max-h-[320px] flex-col gap-2.5 overflow-y-auto pr-1">
+        {moves.map((m) => {
+          const buyer = m.actor === "buyer";
+          return (
+            <li key={m.seq} className={cn("flex flex-col", buyer ? "items-end" : "items-start")}>
+              <span className="mb-0.5 text-[11px] font-medium text-muted">
+                {buyer ? "Your agent" : shopName}
+                {m.amount != null && <span className="ml-1.5 font-mono text-fg">{formatAit(m.amount)} AIT</span>}
+              </span>
+              <p
+                className={cn(
+                  "max-w-[90%] rounded-2xl px-3 py-2 text-[13px] leading-snug",
+                  buyer ? "bg-fg text-bg" : "border border-border bg-surface-2 text-fg",
+                  m.seq === lastSeq && n.status === "live" && "ring-2 ring-[color-mix(in_oklab,var(--accent)_25%,transparent)]",
+                )}
+              >
+                {m.text}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 function VoiceDesk() {
   const neg = useRealtime(selectActiveNegotiation);
   const search = useRealtime((s) => {
@@ -193,6 +236,7 @@ function VoiceDesk() {
       aria-label="What your agent is doing"
     >
       {neg && <OfferCard negotiation={neg} compact />}
+      {neg && neg.moves.length > 0 && <NegotiationTranscript negotiation={neg} />}
       {search && <SearchResultsCard result={search} />}
     </aside>
   );

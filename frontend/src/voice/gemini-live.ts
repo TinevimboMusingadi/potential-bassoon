@@ -66,6 +66,12 @@ type Live = {
 let live: Live | null = null;
 
 export const isLiveActive = () => !!live && !live.closed;
+/** While the two agents' negotiation lines play out loud, stop streaming the mic to Gemini so it
+ *  doesn't hear (and answer) the shop agent. Counted, so overlapping lines nest safely. */
+let micHold = 0;
+export function holdLiveMic(on: boolean) {
+  micHold = Math.max(0, micHold + (on ? 1 : -1));
+}
 
 let healthProbe: Promise<boolean> | null = null;
 /** True when Tier A can run: real backend with Gemini live voice, mic + Web Audio + WebSocket. */
@@ -294,7 +300,7 @@ async function connect(t: LiveTokenGemini, mic: MediaStream, events: LiveEvents)
   const mute = micCtx.createGain();
   mute.gain.value = 0;
   proc.onaudioprocess = (e) => {
-    if (l.closed || !l.session) return;
+    if (l.closed || !l.session || micHold > 0) return;
     const pcm = downsample(e.inputBuffer.getChannelData(0), micCtx.sampleRate);
     l.session.sendRealtimeInput({ audio: { data: toBase64(new Uint8Array(pcm.buffer)), mimeType: `audio/pcm;rate=${IN_RATE}` } });
   };
