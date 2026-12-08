@@ -1,0 +1,48 @@
+# Caimex
+
+> Connect to every model through one OpenAI- and Anthropic-compatible API: chat, embeddings, rerank, images, audio, video and realtime.
+
+OpenAI- and Anthropic-compatible. To switch, change the base URL. Keep your SDK.
+
+## Table of Contents
+
+### Get connected
+
+- [Quickstart](https://api.caimex.ai/quickstart.md): Get an API key, point an OpenAI or Anthropic SDK at Caimex, and send your first request.
+- [Authentication](https://api.caimex.ai/authentication.md): API keys, the headers the gateway accepts, workspaces, and which keys can reach which models.
+- [Platform integration](https://api.caimex.ai/platform-integration.md): Give the users of your own platform Caimex models paid for by your organization, with a budget each, a key each, and an API to show each person what they have left.
+- [Selling Builder plans to your customers](https://api.caimex.ai/phone-provisioning.md): Create Caimex accounts for your customers by phone number and buy Builder plans for them from your organization's balance.
+- [Models](https://api.caimex.ai/models-and-routing.md): Model ids, listing models, caimex/auto, fallbacks, the provider block, suffixes and reasoning effort.
+
+### Endpoints
+
+- [Chat](https://api.caimex.ai/endpoints/chat.md): Chat completions with any model through the OpenAI, Anthropic or Responses API shape.
+- [Streaming](https://api.caimex.ai/streaming.md): Server-sent events on chat completions, messages and responses, including the usage chunk and how errors arrive mid-stream.
+- [Embeddings & rerank](https://api.caimex.ai/endpoints/embeddings.md): Turn text into vectors, and reorder documents by relevance to a query.
+- [Decisions](https://api.caimex.ai/endpoints/decisions.md): Typed yes/no, choice and score answers about a state, with a probability for every option.
+- [Translation](https://api.caimex.ai/endpoints/translations.md): Translate text into another language with a dedicated machine-translation model or any chat model.
+- [Moderation](https://api.caimex.ai/endpoints/moderations.md): Check whether text breaks a content policy with POST /v1/moderations. Free to call.
+- [Images](https://api.caimex.ai/media/images.md): Generate and edit images through OpenAI-compatible endpoints, and send images to vision models.
+- [Audio](https://api.caimex.ai/media/audio.md): Text to speech, speech to text, voices and music generation through OpenAI-compatible audio endpoints.
+- [Video](https://api.caimex.ai/media/video.md): Generate short videos from a prompt, and send video to multimodal chat models.
+- [Realtime](https://api.caimex.ai/media/realtime.md): WebSocket APIs for live voice conversations, live translation, live transcription, streamed speech, interactive music, and the Responses API.
+
+### Connect your tools
+
+- [Quick snippets](https://api.caimex.ai/guides/snippets.md): Copy-paste curl, Python and JavaScript examples for chat, streaming, messages, embeddings and models.
+- [Claude Code](https://api.caimex.ai/guides/claude-code.md): Point Anthropic's Claude Code CLI at Caimex with ANTHROPIC_BASE_URL and a Caimex key, and choose which catalog models it uses.
+- [Codex CLI](https://api.caimex.ai/guides/codex-cli.md): Configure OpenAI's Codex CLI to use Caimex as a model provider, over the Responses API for OpenAI models and Chat Completions for everything else.
+- [Caimex Code](https://api.caimex.ai/guides/caimex-code.md): Install Caimex Code, the coding agent CLI preconfigured for the Caimex gateway, sign in from the browser, and choose models.
+- [OpenCode](https://api.caimex.ai/guides/opencode.md): Add Caimex to OpenCode as a custom OpenAI-compatible provider.
+- [Cline, Roo Code, Kilo Code](https://api.caimex.ai/guides/cline-roo-kilo.md): Use Caimex from the Cline, Roo Code and Kilo Code VS Code extensions through their OpenAI Compatible provider.
+- [n8n](https://api.caimex.ai/guides/n8n.md): Use Caimex models in n8n workflows through an OpenAI credential with a custom base URL, or the HTTP Request node.
+- [LangChain & LangGraph](https://api.caimex.ai/guides/langchain.md): Use Caimex from LangChain and LangGraph in Python and JavaScript through ChatOpenAI with a custom base URL.
+- [Vercel AI SDK](https://api.caimex.ai/guides/vercel-ai-sdk.md): Use Caimex with the Vercel AI SDK through the OpenAI-compatible provider, for generateText, streamText, tools and embeddings.
+- [OpenAI Agents SDK](https://api.caimex.ai/guides/openai-agents-sdk.md): Run OpenAI Agents SDK agents (Python and TypeScript) on any Caimex model by using the Chat Completions API and turning off OpenAI tracing.
+
+### Reference
+
+- [Errors](https://api.caimex.ai/errors.md): Error body shapes for OpenAI- and Anthropic-style endpoints, status codes and what they mean, and how to retry.
+- [Limits & spend](https://api.caimex.ai/rate-limits-and-budgets.md): Per-key rate limits and budgets, what blocks a request, the errors each returns, and how to read what a request cost.
+- [Changelog](https://api.caimex.ai/changelog.md): Dated list of changes to the Caimex API and app. Also available as RSS (/changelog.xml) and Atom (/changelog.atom).
+

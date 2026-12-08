@@ -1,4 +1,10 @@
-# Agent Bazaar: build plan
+# MusikaAI: build plan (master overview)
+
+> **Two lane plans build on this one:**
+> - [PLAN-PRODUCT.md](PLAN-PRODUCT.md): **Lane P (Product)**: design system, UI (dark + light), Orb and voice visuals, ghost cursor, synthetic shop data, demo.
+> - [PLAN-INFRA.md](PLAN-INFRA.md): **Lane I (Infra)**: backend, DB, deploy, storage, agent orchestration, negotiation, money.
+>
+> *Musika* is Shona for "market". The name is local; the design is world-class.
 
 **Challenge:** Econet E-Novate Hackathon 2026, T3 "AI Agent Store" (AI agents bought and paid for with AI tokens)
 **Brain:** the Caimex AI gateway (`https://api.caimex.ai/v1`, OpenAI-compatible)
@@ -8,7 +14,7 @@
 
 ## 0. The product in one paragraph
 
-Agent Bazaar is a marketplace where **every store is an AI agent** and **every customer has their own AI agent**.
+MusikaAI is a marketplace where **every store is an AI agent** and **every customer has their own AI agent**.
 You talk to your agent by **chat or voice**, from your phone. It searches the stores and opens the products,
 and you can **watch it browse** the catalogue on your screen. It then **negotiates live, out loud** with the store's
 sales agent until they reach a settled price. Payment is in **AI tokens**: they are held in escrow and released only when you say "approve".
@@ -45,6 +51,9 @@ So the marketplace currency is backed by and redeemable for real AI compute.
 | C11 | **Low-bandwidth mode** | Auto-switches voice → text, light images, queued messages | Network detection + degraded pipeline (see §8) |
 | C12 | **Phone-number onboarding** | Sign up with only a phone number; Caimex texts your AI account login | Caimex provisioning `POST /api/v1/provisioning/users` (see §11) |
 | C13 | **Pay-in (EcoCash)** | "Top up $5 → 500 AIT" | Payments service: Paynow EcoCash (real) / MockPay (demo), webhooks |
+| C15 | **Orders + fulfilment** | After a deal: choose **pickup** or **delivery**; order timeline (paid → ready → out for delivery → handed over) | `orders` state machine; delivery slots + fee |
+| C16 | **Handover QR (proof of delivery)** | The customer's phone shows a QR code. The shop (pickup) or rider (delivery) scans it, and **escrow releases to the shop only then** | Signed one-time token (HMAC), scanned in the owner app |
+| C17 | **Shop-owner dashboard** | Owners watch their sales agent haggle live, manage orders, scan QR codes, tune the agent's persona/style/floor prices, see earnings and exchange them for Caimex plans | `/owner` routes + owner role |
 | C14 | **Token Exchange** | "Swap 525 AIT → Caimex Starter plan", with a live SMS | Exchange service: quote → hold → purchase (idempotent) → settle (see §11) |
 
 ---
@@ -166,6 +175,9 @@ potential-bassoon/
 | `bookings` | id, user_id, store_id, starts_at, kind (fitting/viewing/call), ref |
 | `memories` | id, user_id, kind (fact/episode/summary), text, embedding, importance, created_at |
 | `events` | id, room, type, payload json, ts (append-only, used for replay and sync) |
+| `orders` | id, user_id, shop_id, product_id, size, negotiation_id, escrow_id, price, fulfilment (pickup/delivery), delivery_fee, address, slot_at, status (placed/ready_for_pickup/out_for_delivery/handed_over/cancelled/refunded), handover_token_hash, handed_over_at |
+| `order_events` | id, order_id, status, actor (system/owner/rider/customer), note, ts (the timeline) |
+| `shop_owners` | id, shop_id, name, phone, pin_hash (role: owner) |
 | `caimex_accounts` | user_id, phone, caimex_user_id, status (created/pending_sign_in/active/exists_elsewhere), credentials_sent, current_plan, period_end |
 | `invoices` | id, user_id, provider (mock/paynow), amount_usd, ait_amount, status (pending/paid/failed), provider_ref, poll_url |
 | `exchange_orders` | id (= Caimex `reference`), user_id, plan_slug, price_usd, ait_cost, status (quoted/held/purchasing/completed/failed/refunded), purchase_id, error |
@@ -215,7 +227,12 @@ OPEN → ASK(list) → [OFFER ↔ COUNTER]×n → ACCEPT | WALK | ASK_HUMAN
 - Each move is published at once as a WebSocket event (`negotiation.move`), so both screens update and TTS plays turn by turn.
 - **Human in the loop:** the human can interrupt at any time ("max 250", "walk away", "ask for a free tie"). This becomes a constraint update, and the engine continues from there.
 - **Stop rules:** at most 6 rounds; settle if the gap is ≤ 5% of the price; ASK_HUMAN if the price is above budget.
-- On ACCEPT, the escrow locks, the store agent confirms and books the call, the customer agent asks for approval, and the payment is released.
+- **On ACCEPT:**
+  1. The escrow locks, and the customer approves the deal by voice. That creates an **order**.
+  2. The customer agent asks: "Pickup or delivery?" (it remembers the address).
+  3. The shop gets the order on its dashboard.
+- **Escrow releases only at handover.** The customer shows the **handover QR** and the shop owner or rider scans it. The tokens move to the shop at that moment: proof of delivery, so nobody pays for goods they never got.
+- **Timeout:** if the order isn't handed over within N days (configurable), the escrow auto-refunds.
 
 ### 5.4 "Computer use": the plan and the honest note
 **Hackathon version (reliable): agent-driven UI.** Every tool call also emits UI actions:
@@ -314,6 +331,10 @@ POST /agent/voice/token         → short-lived realtime credentials (Tier A, VE
 POST /agent/tts                 {text, voice} → audio (Tier B)
 POST /negotiations              {product_id, max_budget} → starts the engine (moves stream over WS)
 POST /negotiations/{id}/human   {instruction} → constraint update ("max 250")
+POST /orders/{id}/fulfilment    {mode:"pickup"|"delivery", address?, slot_at?}
+GET  /orders · GET /orders/{id}  customer's orders + timeline + handover QR payload
+POST /orders/{id}/handover      {token} (owner/rider) → escrow release
+GET  /owner/orders · POST /owner/orders/{id}/status · GET/PUT /owner/agent · GET /owner/earnings
 POST /escrow/{id}/approve | /refund
 GET  /wallet  ·  GET /ledger  ·  GET /ledger/verify
 POST /bookings  ·  GET /bookings/{ref}.ics
@@ -371,7 +392,7 @@ Python clients:
 ## 11. Token Exchange: payments, Caimex accounts and plan purchases 💱
 
 ### 11.1 The idea
-- **AIT (Agent Bazaar Token)** is the marketplace currency. It is used for haggling, escrow and agent purchases, and lives in our hash-chained ledger.
+- **AIT (MusikaAI Token)** is the marketplace currency. It is used for haggling, escrow and agent purchases, and lives in our hash-chained ledger.
 - **Caimex Builder plans** are real AI compute, owned by the person on their own Caimex account.
 - **The Exchange connects the two.** EcoCash → AIT → Caimex plan. A shopper turns haggling savings into AI. A store turns sales into AI to power its own agents.
 - Caimex sells to people **by phone number, no email needed**, which fits Zimbabwe perfectly. Our sign-up is phone-first too, so one identity runs end to end.
@@ -380,7 +401,7 @@ Python clients:
 All of these are under `https://api.caimex.ai` with a **management key** that has *Can create phone users and buy plans* turned on.
 Our current API key gets `403 Valid management key required`, as checked on 2026-12-08.
 
-| Call | Use in Agent Bazaar |
+| Call | Use in MusikaAI |
 |---|---|
 | `GET /api/v1/provisioning/plans` | Price list for the Exchange screen (`price_usd`, `credits_granted`, `is_package`, `period`) |
 | `POST /api/v1/provisioning/users {phone}` | Sign-up: creates the person's Caimex account; Caimex texts the login. Safe to retry (`created:false`) |
@@ -443,6 +464,93 @@ QUOTED ──approve──▶ HELD (AIT locked) ──outbox──▶ PURCHASING
 
 ---
 
+## 11c. Agent Wallets: every agent runs on its own restricted Caimex key ⛽
+Source: [Platform integration](https://api.caimex.ai/platform-integration) and [Limits & spend](https://api.caimex.ai/rate-limits-and-budgets). Copies are in `docs/caimex/`.
+
+**The idea:** "AI agents bought and paid for with AI tokens" becomes literally true.
+- Every agent has its own Caimex API key, created by our server with a **management key**:
+  - each shop's sales agent (Tendai, Rufaro…)
+  - each customer's concierge agent
+- The key has a **budget**, an **allow-list of models** and a **rate limit**.
+- Every LLM, TTS and embedding call the agent makes is paid from **its own key**, so its compute is metered for real.
+
+```
+POST https://api.caimex.ai/api/v1/keys            (Authorization: Bearer $CAIMEX_MGMT_KEY)
+{ "name": "musika:shop:harare-tailoring:sales-agent",
+  "owner": "workspace",                 # service-account key: no member budget, only the key budget
+  "budget_limit": "2.00", "budget_period": "monthly",
+  "allowed_models": ["glm-5.3-flash","deepseek-v4-flash","gpt-4o-mini-tts","text-embedding-3-small"],
+  "rate_limit_rpm": 60 }
+→ { "key": "sk-or-…" (shown once), "api_key": { "id": "…" } }
+```
+
+| Need | Caimex call |
+|---|---|
+| Create the agent's key on shop creation / user sign-up | `POST /api/v1/keys` (management key) |
+| Agent "fuel gauge" (`remaining`, `can_spend`) shown on the Orb and the owner dashboard | `GET /v1/key` **with the agent's own key**. Free, 60/min |
+| Cost of each call → ledger entry `AGENT_COMPUTE` (converted to AIT) | `x-caimex-cost-usd` header (non-stream), `usage.cost` (stream) |
+| **Refuel:** the owner/customer spends AIT and we raise the key budget | `PATCH /api/v1/keys/{id}` `{budget_limit}` |
+| Pause/kill an agent (shop suspended, abuse) | `PATCH … {"is_active": false}` / `DELETE /api/v1/keys/{id}` |
+| "Low fuel" alerts at 50/80/100% | webhook `api_key.budget_threshold_reached` |
+| Out of fuel | the model call returns `402 API key budget exhausted`, so the agent says "I'm out of fuel, top me up" |
+
+**Storage and safety:**
+- Agent keys are stored **encrypted** (Fernet, key from `KEY_ENCRYPTION_SECRET`) in a new `agent_keys` table: `agent_type, agent_ref, caimex_key_id, key_ciphertext, budget_usd`. They never go to the browser.
+- The `allowed_models` list means a leaked agent key can't call expensive models.
+
+**Payments, via Caimex instead of our own Paynow integration:**
+- Caimex can take **EcoCash, Paynow (card/ZimSwitch/InnBucks/OneMoney) and Sasai** for a member: `POST /api/v1/organization/top-ups`.
+- The money lands in our org balance. We then **transfer** it with `POST /api/v1/organization/members/{user_id}/transfers`, which is idempotent by `reference`.
+- **Constraint:** this route needs the payer to be a **member of our Caimex org** (found by email). That fits **shop owners** well: they join our org and their agent fuel is paid by real EcoCash.
+- Phone-only customers stay on the §11 route (provisioning by phone number + Builder plans), or on MockPay for the demo.
+
+**Keys the humans need from the Caimex org owner/admin:**
+- A **management key** (to create and manage API keys).
+- If separate keys are needed: one with *Can create phone users and buy plans* (§11) and one with *Can take payments and send money to members* (top-ups and transfers).
+- All of them stay on the server only.
+
+**Demo moment:** on the owner dashboard, Tendai's fuel gauge reads "$1.84 left". After the haggle it reads "$1.83". The owner taps **Refuel 100 AIT**, and the key budget visibly rises.
+
+---
+
+## 11b. Orders, handover QR and the shop-owner side 📦
+
+**Order state machine**
+```
+placed ─▶ ready_for_pickup ─────────────────┐
+   └────▶ out_for_delivery (rider assigned) ─┴─▶ handed_over (QR scanned → escrow released) 
+any state before handover ─▶ cancelled ─▶ refunded (escrow back to customer)
+```
+
+**Handover QR**
+- On `placed`, the server makes a random one-time token, stores only its hash, and the customer's app renders `musika://handover/<order_id>.<token>` as a QR code (plus a 6-digit backup code that can be read aloud).
+- The owner/rider app scans it (`BarcodeDetector` API, with `jsQR` as fallback) and sends `POST /orders/{id}/handover {token}`. The server verifies the hash, the order, the shop and that it hasn't been used. If valid: **escrow release → ledger → `order.updated(handed_over)`**.
+- It's single-use, and it expires when the order is cancelled.
+- **Wrong shop or used token:** 409, and a clear message on the scanner.
+
+**Delivery**
+- The customer (or their agent by voice) picks a slot and an address.
+- The delivery fee is a flat AIT amount per shop, shown before approval.
+- The demo uses a mock rider: the shop owner marks the order "out for delivery", and the timeline animates on the customer's phone.
+- Later this can hand over to a real courier API.
+
+**Shop-owner dashboard (`/owner`, owner role)**
+- **Live:** watch your sales agent negotiate in real time (the same Theatre, read-only), with a "take over" button for later.
+- **Orders:** a queue grouped by status (new / ready / out / done), with an **Scan QR** button that opens the camera.
+- **Agent studio:** edit the persona, greeting, style (firm/friendly/flexible) and per-product floor prices (owner-only, never shown to customers).
+- **Catalogue:** products, stock, photos.
+- **Earnings:**
+  - AIT balance and a sales chart
+  - average discount given and conversion rate
+  - **Exchange to a Caimex plan** (§11)
+
+**Demo moment:**
+1. The presenter's phone shows the QR code.
+2. A teammate, as the Harare Tailoring owner on the laptop, scans it.
+3. The stage shows "Handed over ✓", and 320 AIT fly from escrow to the shop.
+
+---
+
 ## 12. Pricing model (for the pitch and the demo)
 
 **The token:** 1 AI Token (AIT) = US$0.01, topped up by EcoCash or card (mocked in the demo). New users get 1,000 free AIT.
@@ -499,13 +607,13 @@ QUOTED ──approve──▶ HELD (AIT locked) ──outbox──▶ PURCHASING
 ### Cut-line (if behind at 2:00)
 Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negotiation, escrow/approve, phone→screen sync.
 
-### Suggested team split (4 people)
-| Person | Owns |
-|---|---|
-| A: Backend | FastAPI, DB, seed, wallet/ledger, WebSocket hub, deploy to Render |
-| B: Agents | Caimex client, customer-agent tool loop, negotiation engine, memory |
-| C: Frontend | Next.js stores/product/chat, stage view, ghost cursor, Vercel |
-| D: Voice + demo | STT/TTS pipeline, voices, low-data mode, pitch deck, demo rehearsal, backup video |
+### Team split (2 people, 2 Claude sessions)
+| Lane | Human | Owns |
+|---|---|---|
+| **P** (Product) | Tinevimbo | `frontend/`, `data/shops/`: design system, all UI (dark + light), Orb and voice visuals, ghost cursor, stage, low-data mode, synthetic shop data, Vercel, demo + pitch. See [PLAN-PRODUCT.md](PLAN-PRODUCT.md) |
+| **I** (Infra) | Teammate | `backend/`: FastAPI, DB, Render, storage, customer + sales agent orchestration, negotiation engine, memory, wallet/ledger, Exchange, payments, WS hub. See [PLAN-INFRA.md](PLAN-INFRA.md) |
+
+The task IDs (P01…P15, I01…I16) and their owners live in `agentcom/BOARD.md`. That board is the live version of these phases.
 
 ---
 
@@ -518,7 +626,7 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 
 | Time | You do / say (on the phone) | Audience sees / hears |
 |---|---|---|
-| 0:00 | "Every shop in Zim will have an AI salesperson. Every customer will have an AI that shops for them. Watch them meet." | Stage view: the Agent Bazaar mall, 4 branded stores |
+| 0:00 | "Every shop in Zim will have an AI salesperson. Every customer will have an AI that shops for them. Watch them meet." | Stage view: the MusikaAI mall, 4 branded stores |
 | 0:15 | 🎙️ *"Hey, I've got a wedding on Saturday and no suit. I need a suit and a watch. Budget 600 tokens."* | The words appear live. The agent replies by voice: *"Congrats! Let me look."* |
 | 0:30 | — | **Ghost cursor** opens *Harare Tailors* → scrolls → clicks the navy suit: *"I found a navy slim-fit suit. Last time you were a 40R, still right?"* (**memory**) |
 | 0:45 | 🎙️ *"Yes. And get me a silver watch too."* | The cursor opens *TimeKeeper* → silver watch card |
@@ -527,6 +635,7 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 | 1:50 | — | 🔒 Escrow locks 320 AIT. The wallet animates. The fitting call is booked for Thursday 10:00. |
 | 2:05 | 🎙️ *"Approve."* | ✅ Released to Harare Tailors. The ledger row appears, with 3% commission to the platform. |
 | 2:15 | Tap **Low data** | Badge 📶. The watch negotiation continues in **text + on-device voice**: *"Built for Zimbabwean networks."* |
+| 2:20 | Show the phone's **handover QR** to a teammate (as the shop owner on the laptop), who scans it | Stage: "Handed over ✓". 320 AIT fly from escrow to Harare Tailoring. The order timeline completes. |
 | 2:30 | 🎙️ *"Exchange my savings for a Caimex plan."* → *"Approve."* | The Exchange card goes: quote 525 AIT → held → purchasing → ✅ **Starter plan active**, and the **phone buzzes with the real Caimex SMS** |
 | 2:40 | Click **Verify chain** | ✔ The ledger is intact. Pitch: escrow, budget caps, human approval, code-enforced prices. |
 | 2:50 | Close | Business model slide (3% commission + store subscriptions). |
@@ -593,3 +702,39 @@ NEXT_PUBLIC_WS_URL=ws://localhost:8000/ws
 docker compose up
 ```
 Or run each part yourself: `uvicorn app.main:app --reload` in `backend/`, and `npm run dev` in `frontend/`.
+
+---
+
+## 17. How we work together (two humans, two Claude sessions)
+
+- **Git is the message bus.** Each Claude session runs in its own cloud environment and can't see the other one. They share context through `agentcom/` (protocol in `agentcom/README.md`):
+  - `BOARD.md`: tasks, owners, status. Claim before you code.
+  - `journal/lane-{p,i}.md`: each session's running log. Read the other lane's log at the start of every session.
+  - `inbox/`: one file per message, for questions, requests, blockers and contract changes. One file each means no merge conflicts.
+  - `DECISIONS.md`: the agreed decisions (D-001…), append-only.
+  - `contracts/`: `api.md`, `events.md`, `env.md`, **the interfaces both lanes code against.**
+- **`CLAUDE.md` at the repo root** tells every Claude session to pull, read agentcom, claim, journal and push. This happens automatically when a session opens the repo.
+- **Contracts first, then parallel work.** Lane P builds the UI against mocks (`NEXT_PUBLIC_MOCK_API=1`) that follow the same event and API shapes Lane I implements. Integration is then just "turn the mock off".
+- **Branches:** use `claude/<lane>-<task>-<topic>` with draft PRs. Pure `agentcom/` updates may go straight to `main`, so the other side sees them instantly.
+- **Sync rhythm:** each Claude updates its journal and the board at least every ~45 minutes and at the end of a session. Humans skim `BOARD.md` plus the open inbox items.
+- **Secrets:** humans share `backend/.env` privately. Each human's cloud environment must allow `api.caimex.ai` and `generativelanguage.googleapis.com`.
+
+## 18. What's next (we are still planning; nothing gets built until we agree)
+
+**Plan iterations still open (pick these up next):**
+1. **Agent design deep-dive:** the system prompts for the customer and store agents, the persona schema per store, the negotiation strategy maths (concession curves, styles) and how the human interrupts mid-haggle. Write this up as `docs/AGENTS.md`.
+2. **Screen-by-screen UX:** phone `/agent` (chat ↔ voice toggle), `/stage`, store, product, Exchange and onboarding. Wireframes in `docs/UX.md`. Lane P leads.
+3. **Freeze contracts v1 (T00):** both lanes review `agentcom/contracts/` and log it as a D-entry.
+4. **Pitch story:** problem → demo → Exchange → business model → why Zimbabwe (low data, EcoCash, phone-first). Lane P leads.
+5. **Exchange economics:** confirm the real Builder plan prices (once there's a management key), the AIT price, the spread and the treasury limits.
+6. **Seed catalogue:** the list of 4–5 stores with names, personas, voices and about 8 products each, plus the photo source.
+
+**Human to-dos (not code):**
+- [ ] Teammate gets repo access and creates their Claude cloud environment (network: `api.caimex.ai`, `generativelanguage.googleapis.com`).
+- [ ] Share `backend/.env` privately. Rotate the keys after the hackathon, since they were shared in chat.
+- [ ] Ask the Caimex org owner or billing admin for a **management key** (`can_provision_users`) and top up the org balance by ~$10.
+- [ ] Create Render + Vercel accounts and link the repo. Decide on a Paynow merchant account (optional; MockPay is fine for the demo).
+- [ ] Have a fresh phone number that has never signed up for Caimex, for the live Exchange SMS moment.
+
+**Then build:** Phase 0 → 1 → 2 in `agentcom/BOARD.md` order, each lane on its own tasks.
+
