@@ -16,7 +16,7 @@ export default async function AgentPage({ searchParams }: Props) {
   const { product: productId, size } = await searchParams;
   const product = productId ? await api.getProduct(productId) : null;
   return (
-    <div className="relative isolate mx-auto flex min-h-[calc(100dvh-64px)] max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center">
+    <div className="relative isolate mx-auto flex min-h-[calc(100dvh-64px)] overflow-x-clip max-w-[720px] flex-col items-center justify-center px-5 py-16 text-center">
       <div
         aria-hidden
         className="absolute left-1/2 top-1/3 -z-10 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.14] blur-3xl"

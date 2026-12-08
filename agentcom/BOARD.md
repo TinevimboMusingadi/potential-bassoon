@@ -16,10 +16,10 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 ## Lane P: Product
 | ID | Task | Status | Branch / PR | Notes |
 |---|---|---|---|---|
-| P01 | Design system (tokens, fonts, dark/light, `/design` page) | in-progress | claude/p-P01-P04-foundation | |
+| P01 | Design system (tokens, fonts, dark/light, `/design` page) | done | claude/p-P01-P04-foundation | |
 | P02 | Synthetic shop data → `data/shops/` | done | claude/p-P01-P04-foundation | Unblocks I02 |
-| P03 | Next.js scaffold, PWA, Vercel, mock server | in-progress | claude/p-P01-P04-foundation | |
-| P04 | Home / Shop / Product pages | in-progress | claude/p-P01-P04-foundation | |
+| P03 | Next.js scaffold, PWA, Vercel, mock server | done | claude/p-P01-P04-foundation | |
+| P04 | Home / Shop / Product pages | done | claude/p-P01-P04-foundation | |
 | P05 | The Orb (WebGL + CSS fallback), audio-reactive | todo | | |
 | P06 | `/agent` chat ⇄ voice | todo | | |
 | P07 | Voice client (STT, TTS player, tiers, Gemini Live client) | todo | | needs I09 |
