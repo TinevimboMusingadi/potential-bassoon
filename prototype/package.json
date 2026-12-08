@@ -1,0 +1,8 @@
+{
+  "name": "agent-bazaar",
+  "version": "1.0.0",
+  "description": "Voice-powered AI Agent Store: agents negotiate and pay each other in AI tokens (Cassava AI)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}
