@@ -1,0 +1,176 @@
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+import { Keyboard, Mic, Volume2, VolumeX } from "lucide-react";
+import { useCallback } from "react";
+import { cn } from "@/lib/utils";
+import { useNet } from "@/net/network";
+import { sendUserText } from "@/realtime/actions";
+import { selectActiveNegotiation, selectPendingApproval, useRealtime } from "@/realtime/store";
+import { useSettings } from "@/stores/settings";
+import { usePushToTalk } from "@/voice/pushToTalk";
+import { useVoice } from "@/voice/store";
+import { AgentOrb } from "./AgentOrb";
+import { ApprovalCard } from "./cards";
+import { OfferCard } from "./OfferCard";
+import { QuickReplies } from "./QuickReplies";
+import { ORB_LABEL, useAgentOrb } from "./useAgentOrb";
+
+function Captions() {
+  const listening = useVoice((s) => s.listening);
+  const interim = useVoice((s) => s.interim);
+  const speaking = useVoice((s) => s.speaking);
+  const notice = useVoice((s) => s.notice);
+  const lastAgent = useRealtime((s) => {
+    for (let i = s.thread.length - 1; i >= 0; i--) {
+      const t = s.thread[i];
+      if (t.kind === "message" && s.messages[t.ref]?.role === "customer_agent") return s.messages[t.ref];
+    }
+    return undefined;
+  });
+
+  let who = "";
+  let text = "";
+  let tone: "you" | "agent" | "hint" = "hint";
+  if (listening) {
+    who = "You";
+    text = interim || "Listening…";
+    tone = "you";
+  } else if (speaking) {
+    who = speaking.speaker.name;
+    text = speaking.text;
+    tone = "agent";
+  } else if (notice) {
+    text = notice;
+  } else if (lastAgent) {
+    who = "Your agent";
+    text = lastAgent.text;
+    tone = "agent";
+  } else {
+    text = "Hold the button and tell me what you need.";
+  }
+
+  return (
+    <div className="flex min-h-[96px] w-full max-w-[560px] flex-col items-center text-center" aria-live="polite" aria-atomic="true">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={`${who}|${tone}|${tone === "you" ? "" : text}`}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2 }}
+          className="flex flex-col items-center gap-1.5"
+        >
+          {who && <p className="eyebrow">{who}</p>}
+          <p
+            className={cn(
+              "text-balance leading-snug",
+              tone === "you" ? "text-[22px] font-medium text-fg md:text-[26px]" : tone === "agent" ? "text-[19px] text-fg md:text-[22px]" : "text-[16px] text-muted",
+            )}
+          >
+            {text}
+          </p>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** Full-screen voice mode: the Orb, live captions, the latest card and a big hold-to-talk button. */
+export function VoiceStage() {
+  const { state, level, hue } = useAgentOrb();
+  const listening = useVoice((s) => s.listening);
+  const muted = useVoice((s) => s.muted);
+  const tier = useVoice((s) => s.tier);
+  const set = useVoice((s) => s.set);
+  const setMode = useVoice((s) => s.setUiMode);
+  const net = useNet((s) => s.effective);
+  const low = useSettings((s) => s.lowData);
+  const pending = useRealtime(selectPendingApproval);
+  const neg = useRealtime(selectActiveNegotiation);
+  const onFinal = useCallback((t: string) => void sendUserText(t, "voice"), []);
+  const canTalk = tier !== "C";
+  const ptt = usePushToTalk({ onFinal, enabled: canTalk });
+
+  return (
+    <div className="relative flex h-full flex-col items-center px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 pt-2">
+        <AgentOrb state={state} level={level} hue={hue} size={low ? 120 : 156} still={low} className="md:scale-125" />
+        <p className="-mt-2 text-[12px] font-medium tracking-wide text-muted md:mt-6">{ORB_LABEL[state]}</p>
+        <Captions />
+      </div>
+
+      <div className="flex w-full max-w-[520px] flex-col gap-3">
+        <AnimatePresence initial={false}>
+          {pending ? (
+            <motion.div key="approval" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}>
+              <ApprovalCard approval={pending} />
+            </motion.div>
+          ) : neg && neg.status === "live" ? (
+            <motion.div key="neg" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}>
+              <OfferCard negotiation={neg} compact />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        <QuickReplies mode="voice" className="-mx-5 px-5" />
+
+        <div className="mt-1 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => setMode("chat")}
+            className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[13px] font-medium text-muted hover:text-fg"
+            data-agent-id="type-instead"
+          >
+            <Keyboard className="size-4" /> Type instead
+          </button>
+
+          <div className="relative grid place-items-center">
+            {listening && (
+              <motion.span
+                aria-hidden
+                className="bg-glow absolute rounded-full opacity-40 blur-md"
+                style={{ width: 96, height: 96 }}
+                animate={{ scale: 1 + level * 0.5 }}
+              />
+            )}
+            <button
+              type="button"
+              {...ptt.bind}
+              disabled={!canTalk}
+              aria-pressed={listening}
+              aria-label={canTalk ? "Hold to talk (or hold Space)" : "Voice unavailable"}
+              data-agent-id="push-to-talk"
+              className={cn(
+                "relative grid size-[84px] touch-none select-none place-items-center rounded-full border-[2px] border-transparent text-accent-fg transition-transform duration-150 [background:linear-gradient(var(--accent),var(--accent))_padding-box,var(--musika-glow)_border-box] disabled:opacity-40",
+                listening ? "scale-110" : "active:scale-105",
+                !listening && canTalk && "shadow-[0_14px_40px_-12px_color-mix(in_oklab,var(--glow-b)_75%,transparent)]",
+              )}
+            >
+              <Mic className="size-8" strokeWidth={1.75} />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => set({ muted: !muted })}
+            aria-pressed={muted}
+            aria-label={muted ? "Unmute replies" : "Mute replies"}
+            className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[13px] font-medium text-muted hover:text-fg"
+          >
+            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+            <span className="hidden sm:inline">{muted ? "Muted" : "Sound"}</span>
+          </button>
+        </div>
+        <p className="text-center text-[12px] text-muted">
+          {!canTalk
+            ? net === "offline"
+              ? "Offline: type instead, it sends when you're back."
+              : "Voice input isn't supported here. Type instead."
+            : listening
+              ? "Release to send"
+              : "Hold to talk · Space on a keyboard"}
+        </p>
+      </div>
+    </div>
+  );
+}
