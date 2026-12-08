@@ -256,6 +256,13 @@ class Pipeline:
 
     def schedule(self) -> None:
         wanted = lookahead(self.r.engine, LOOKAHEAD)
+        if self.r.engine.status == "ask_human" or (wanted and wanted[-1].move == "ASK_HUMAN"):
+            sim = copy.deepcopy(self.r.engine)  # likely outcome if nobody answers: have the WALK line ready
+            while sim.next_move() is not None:
+                pass
+            sim.human_update(walk=True)
+            if (w := sim.next_move()) is not None:
+                wanted.append(w)
         keep = {m.seq for m in wanted}
         for seq in [k for k in self.spec if k not in keep]:
             self.spec.pop(seq)[1].cancel()

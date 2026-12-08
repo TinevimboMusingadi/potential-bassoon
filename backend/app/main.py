@@ -38,7 +38,7 @@ async def lifespan(app: FastAPI):
         from app.db.seed import seed
 
         log.info("seed: %s", await seed())
-    tasks = [asyncio.create_task(fn()) for fn in BACKGROUND]
+    tasks = [asyncio.create_task(fn()) for fn in BACKGROUND] if settings.run_background else []
     yield
     for t in tasks:
         t.cancel()

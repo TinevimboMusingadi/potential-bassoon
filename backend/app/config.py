@@ -66,6 +66,7 @@ class Settings(BaseSettings):
     public_api_url: str = "http://localhost:8000"
     data_dir: str = str(REPO_DIR / "data" / "shops")
     seed_on_start: bool = True
+    run_background: bool = True  # outbox worker, auto-refund; tests turn this off
     admin_pin: str = "0000"
 
     @property

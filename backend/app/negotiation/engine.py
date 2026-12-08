@@ -177,7 +177,7 @@ class Engine:
             b = self._b0 + (self.B - self._b0) * curve((self.t - 1) / max(1, self.T - 1), self.e_buyer)
             b = round5(b + (self._jitter() if self.t > 1 else 0))
             if self.last_buyer is not None:
-                b = max(b, self.last_buyer)
+                b = max(b, self.last_buyer + 5)  # always move a little
             b = max(1, min(b, self.B))
             assert self.last_seller is not None
             if b >= self.last_seller:
@@ -187,9 +187,9 @@ class Engine:
 
         s = self.L - (self.L - self._F5) * curve(self.t / self.T, self.e_seller)
         s = round5(s + self._jitter())
-        s = min(max(s, self._F5), self.L)
         if self.last_seller is not None:
-            s = min(s, self.last_seller)
+            s = min(s, self.last_seller - 5)  # a counter always comes down a little
+        s = min(max(s, self._F5), self.L)
         if self.t >= self.T:
             s = self._F5  # the last counter is the seller's best price
         if self.last_buyer is not None and s <= self.last_buyer:
