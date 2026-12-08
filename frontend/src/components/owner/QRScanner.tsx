@@ -181,7 +181,16 @@ export function QRScanner({
                       autoComplete="one-time-code"
                       placeholder="000 000"
                       value={code.length > 3 ? `${code.slice(0, 3)} ${code.slice(3)}` : code}
-                      onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      onChange={(e) => {
+                        // A pasted QR payload (laptop without a camera) is submitted as-is.
+                        const v = e.target.value.trim();
+                        if (v.startsWith("musika://handover/")) {
+                          setCode("");
+                          void submit(v);
+                          return;
+                        }
+                        setCode(v.replace(/\D/g, "").slice(0, 6));
+                      }}
                       className="tabular h-12 min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 text-center text-[22px] tracking-[0.16em] text-fg outline-none placeholder:text-border-strong focus:border-fg"
                       data-agent-id="owner-scan-code"
                     />
@@ -238,7 +247,7 @@ function ResultView({ result, onAgain, onDone }: { result: HandoverResult; onAga
       </div>
     );
   }
-  const title = { used: "Already handed over", wrong_shop: "Wrong shop", cancelled: "Order cancelled", invalid: "Code not recognised" }[result.code];
+  const title = { used: "Already handed over", wrong_shop: "Wrong shop", cancelled: "Order cancelled", expired: "Code expired", invalid: "Code not recognised" }[result.code];
   return (
     <motion.div
       className="flex flex-col items-center py-6 text-center"

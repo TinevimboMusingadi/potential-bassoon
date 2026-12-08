@@ -1,7 +1,8 @@
 "use client";
 import { ChevronRight, QrCode } from "lucide-react";
 import Link from "next/link";
-import { useCommerceReady, useOrders } from "@/commerce/hooks";
+import { isRealCommerce, useCommerceReady, useOrders } from "@/commerce/hooks";
+import { useCommerce } from "@/commerce/store";
 import type { Order } from "@/commerce/types";
 import { MediaFrame } from "@/components/catalogue/MediaFrame";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
@@ -9,6 +10,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { formatAit } from "@/lib/utils";
 import { OrderStatusBadge, PageIntro, Skeleton, formatSlot, timeAgo } from "./bits";
+import { SignInNote } from "./WalletView";
 
 const isActive = (o: Order) => ["placed", "ready_for_pickup", "out_for_delivery"].includes(o.status);
 
@@ -68,11 +70,14 @@ export function OrdersList() {
   const orders = useOrders();
   const active = orders.filter(isActive);
   const past = orders.filter((o) => !isActive(o));
+  const authState = useCommerce((s) => s.customerAuth);
   return (
     <div className="mx-auto max-w-[760px] px-5 pb-36 pt-10 md:px-8 md:pt-16">
       <PageIntro eyebrow="Orders" title="Your orders">
         Every deal your agent closes lands here, held in escrow until you get it.
       </PageIntro>
+
+      {ready && isRealCommerce && authState !== "ok" && <SignInNote expired={authState === "expired"} />}
 
       {!ready ? (
         <div className="mt-10 flex flex-col gap-3" aria-busy>

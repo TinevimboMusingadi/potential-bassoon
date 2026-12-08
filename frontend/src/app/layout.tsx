@@ -8,6 +8,8 @@ import { AgentDock } from "@/components/AgentDock";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Providers } from "@/design/providers";
+import { ChromeGate } from "@/visuals/live/ChromeGate";
+import { LiveGhost } from "@/visuals/live/LiveGhost";
 
 export const metadata: Metadata = {
   title: { default: "musika AI · The marketplace your agent shops for you", template: "%s · musika AI" },
@@ -39,10 +41,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           >
             Skip to content
           </a>
-          <SiteHeader />
+          <ChromeGate>
+            <SiteHeader />
+          </ChromeGate>
           <main id="main">{children}</main>
-          <SiteFooter />
-          <AgentDock />
+          <ChromeGate embed="hide">
+            <SiteFooter />
+            <AgentDock />
+          </ChromeGate>
+          {/* the agent's ghost cursor, driven by live ui.action events (D-026) */}
+          <LiveGhost />
         </Providers>
       </body>
     </html>

@@ -15,6 +15,8 @@ import { pickVoice, voiceProfile } from "./voices";
 export type SpeakItem = {
   text: string;
   speaker: Speaker;
+  /** pre-synthesised audio (e.g. `negotiation.move.audio_url`, absolute): played as-is, not split */
+  url?: string;
   /** called once the item finished, was skipped or was cancelled */
   onDone?: (reason: "ended" | "cancelled" | "error") => void;
 };
@@ -56,6 +58,11 @@ class TtsPlayer {
 
   /** Queue a line; it's split into sentences, `onDone` fires after the last one. */
   speak(item: SpeakItem) {
+    if (item.url) {
+      this.queue.push({ ...item, id: ++this.seq });
+      if (!this.current) void this.next();
+      return;
+    }
     const sentences = splitSentences(item.text);
     sentences.forEach((s, i) => {
       const q: QueueItem = { ...item, text: s, id: ++this.seq, onDone: i === sentences.length - 1 ? item.onDone : undefined };
@@ -97,7 +104,9 @@ class TtsPlayer {
     useVoice.getState().set({ speaking: { text: item.text, speaker: item.speaker } });
     let reason: "ended" | "cancelled" | "error" = "ended";
     try {
-      if (item.prefetch) {
+      if (item.url) {
+        await this.playUrl(item);
+      } else if (item.prefetch) {
         const blob = await item.prefetch;
         if (this.current !== item) return; // cancelled while fetching
         if (blob) await this.playBlob(blob);
@@ -132,6 +141,58 @@ class TtsPlayer {
       };
       el.play().catch(reject);
     });
+  }
+
+  /**
+   * Server audio by URL. Routed through the analyser (crossOrigin=anonymous, the API sends CORS)
+   * so the Orb follows it; if that load fails, retry as a plain element. Never hangs: a safety
+   * timeout resolves so the negotiation's `tts.done` ack always goes out.
+   */
+  private urlAudio: HTMLAudioElement | null = null;
+  private async playUrl(item: QueueItem) {
+    const url = item.url!;
+    const limit = Math.min(30_000, Math.max(8_000, item.text.length * 110));
+    const once = (el: HTMLAudioElement) =>
+      new Promise<void>((resolve, reject) => {
+        const t = setTimeout(() => {
+          el.pause();
+          resolve();
+        }, limit);
+        el.onended = () => {
+          clearTimeout(t);
+          resolve();
+        };
+        el.onerror = () => {
+          clearTimeout(t);
+          reject(new Error("audio"));
+        };
+        el.src = url;
+        el.play().catch((e) => {
+          clearTimeout(t);
+          reject(e);
+        });
+      });
+    if (!this.urlAudio) {
+      this.urlAudio = new Audio();
+      this.urlAudio.crossOrigin = "anonymous";
+      attachMediaElement(this.urlAudio);
+    }
+    this.audio = this.urlAudio;
+    try {
+      await once(this.urlAudio);
+    } catch (e) {
+      if (this.current !== item) return;
+      if ((e as Error)?.name === "NotAllowedError") throw e; // autoplay blocked: give up fast
+      // CORS/codec trouble: plain element, no analyser; fake the envelope for the Orb.
+      const plain = new Audio();
+      this.audio = plain;
+      this.startEnvelope();
+      try {
+        await once(plain);
+      } finally {
+        this.stopEnvelope();
+      }
+    }
   }
 
   private playBrowser(item: QueueItem) {

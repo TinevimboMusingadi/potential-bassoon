@@ -37,7 +37,7 @@ export function EarningsPanel() {
           <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-4">
             <Kpi label="Deals" value={String(e.deals)} />
             <Kpi label="Avg discount" value={`${e.avg_discount_pct.toFixed(1)}%`} />
-            <Kpi label="Conversion" value={`${e.conversion_pct ?? 0}%`} hint="chats → deals" />
+            <Kpi label="Conversion" value={e.conversion_pct != null ? `${e.conversion_pct}%` : "—"} hint="chats → deals" />
             <Kpi
               label="Last 7 days"
               value={formatAit(week)}
@@ -51,7 +51,14 @@ export function EarningsPanel() {
           </dl>
         </section>
         {o.fuel && (
-          <FuelGauge fuel={o.fuel} agentName={o.session.agent.name} balance={o.balance} onRefuel={(ait) => o.refuel(slug, ait)} />
+          <div className="flex flex-col gap-2">
+            <FuelGauge fuel={o.fuel} agentName={o.session.agent.name} balance={o.balance} onRefuel={(ait) => o.refuel(slug, ait)} />
+            {o.lastError && (
+              <p role="alert" className="px-1 text-[12px] text-danger" data-agent-id="owner-refuel-error">
+                {o.lastError}
+              </p>
+            )}
+          </div>
         )}
       </div>
 

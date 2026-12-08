@@ -8,8 +8,10 @@
 import { useEffect } from "react";
 import { isMockApi } from "@/api/config";
 import { useNet } from "@/net/network";
+import { audioUrl } from "@/realtime/agentApi";
 import { onRealtimeEvent, sendRealtime } from "@/realtime/connection";
-import { useRealtime } from "@/realtime/store";
+import { selectLiveNegotiation, useRealtime } from "@/realtime/store";
+import { isLiveActive } from "./gemini-live";
 import { useVoice, type Speaker } from "./store";
 import { sttSupported } from "./stt-browser";
 import { selectTier } from "./tierSelector";
@@ -37,10 +39,22 @@ export function useVoiceController() {
     const player = getTtsPlayer();
     const spokenUpTo = new Map<string, number>(); // message_id → chars already queued
     const readTimers = new Set<ReturnType<typeof setTimeout>>();
+    // Each negotiation line arrives twice: message.done (thread) then negotiation.move (audio +
+    // tts.done). A customer-agent message.done is spoken after a short beat unless its move shows up.
+    const deferredDone = new Map<string, ReturnType<typeof setTimeout>>();
 
+    // Gemini Live speaks for itself: the TTS player stays out of its way while a live session runs.
     const speaking = () => {
       const v = useVoice.getState();
-      return v.uiMode === "voice" && !v.muted;
+      return v.uiMode === "voice" && !v.muted && !isLiveActive();
+    };
+    const later = (fn: () => void, ms: number) => {
+      const t = setTimeout(() => {
+        readTimers.delete(t);
+        fn();
+      }, ms);
+      readTimers.add(t);
+      return t;
     };
 
     const off = onRealtimeEvent((ev, { replay }) => {
@@ -57,23 +71,27 @@ export function useVoiceController() {
           const m = pending.match(/^[\s\S]*[.!?…](?=\s)/);
           if (m && m[0].trim().length > 18) {
             spokenUpTo.set(ev.data.message_id, from + m[0].length);
-            player.speak({ text: m[0].trim(), speaker: { ...YOUR_AGENT, voice_id: "marin" } });
+            player.speak({ text: m[0].trim(), speaker: { ...YOUR_AGENT, voice_id: isMockApi ? "marin" : "nova" } });
           }
           return;
         }
         case "message.done": {
           if (voice.thinking) voice.set({ thinking: false });
+          // Live transcripts were already heard; shop lines only speak via negotiation.move.
+          if (ev.data.mode === "live" || ev.data.role === "store_agent") return;
           if (!speaking()) return;
-          const from = spokenUpTo.get(ev.data.message_id) ?? 0;
-          const rest = ev.data.text.slice(from).trim();
-          spokenUpTo.delete(ev.data.message_id);
-          if (rest) {
-            const speaker: Speaker =
-              ev.data.role === "customer_agent"
-                ? { ...YOUR_AGENT, voice_id: ev.data.voice_id ?? "marin" }
-                : { kind: "store", name: "Shop agent", voice_id: ev.data.voice_id ?? "onyx" };
-            player.speak({ text: rest, speaker });
-          }
+          const { message_id, text, voice_id } = ev.data;
+          const key = text.trim();
+          deferredDone.set(
+            key,
+            later(() => {
+              deferredDone.delete(key);
+              const from = spokenUpTo.get(message_id) ?? 0;
+              const rest = text.slice(from).trim();
+              spokenUpTo.delete(message_id);
+              if (rest && speaking()) player.speak({ text: rest, speaker: { ...YOUR_AGENT, voice_id: voice_id ?? (isMockApi ? "marin" : "nova") } });
+            }, isMockApi ? 0 : 250),
+          );
           return;
         }
         case "search.results":
@@ -81,19 +99,27 @@ export function useVoiceController() {
           if (voice.thinking) voice.set({ thinking: false });
           return;
         case "negotiation.move": {
-          const { negotiation_id, seq, text, actor, voice_id } = ev.data;
-          const ack = () => sendRealtime({ type: "tts.done", negotiation_id, seq });
+          const { negotiation_id, seq, text, actor, voice_id, audio_url } = ev.data;
+          const dup = deferredDone.get(text.trim());
+          if (dup) {
+            clearTimeout(dup);
+            readTimers.delete(dup);
+            deferredDone.delete(text.trim());
+          }
+          let acked = false;
+          const ack = () => {
+            if (acked) return;
+            acked = true;
+            sendRealtime({ type: "tts.done", negotiation_id, seq });
+          };
+          const v = useVoice.getState();
           const low = useNet.getState().effective !== "normal";
-          // Low data: moves are narrated as text bubbles; only the outcome is spoken (PLAN §8).
-          if (!speaking() || low) {
-            // In the mock with nobody speaking, pace moves at reading speed instead of speech speed.
-            if (isMockApi) {
-              const t = setTimeout(() => {
-                readTimers.delete(t);
-                ack();
-              }, Math.max(1300, text.length * 38));
-              readTimers.add(t);
-            }
+          // Real audio (Caimex TTS in the shop agent's voice) plays in chat and voice mode alike:
+          // the live haggle is the show. Low data: text only (PLAN §8).
+          const withAudio = !!audio_url && !v.muted && !low && !isLiveActive();
+          if (!withAudio && (!speaking() || low)) {
+            // Nobody listening: pace moves at reading speed instead of the server's timeout.
+            later(ack, Math.max(1300, text.length * 38));
             return;
           }
           const n = useRealtime.getState().negotiations[negotiation_id];
@@ -101,7 +127,7 @@ export function useVoiceController() {
             actor === "buyer"
               ? { ...YOUR_AGENT, voice_id }
               : { kind: "store", name: n?.shop.agent_name ?? "Shop agent", voice_id, tint: n?.shop.theme_color };
-          player.speak({ text, speaker, onDone: ack });
+          player.speak({ text, speaker, url: audio_url ? audioUrl(audio_url) : undefined, onDone: ack });
           return;
         }
         case "negotiation.settled":
@@ -113,9 +139,9 @@ export function useVoiceController() {
       }
     });
 
-    // Leaving voice mode or muting stops playback.
+    // Leaving voice mode or muting stops playback (negotiation audio keeps playing in chat mode).
     const unsub = useVoice.subscribe((s, p) => {
-      if ((s.uiMode !== p.uiMode && s.uiMode === "chat") || (s.muted && !p.muted)) player.cancel();
+      if ((s.uiMode !== p.uiMode && s.uiMode === "chat" && !selectLiveNegotiation(useRealtime.getState())) || (s.muted && !p.muted)) player.cancel();
     });
     return () => {
       off();
@@ -125,4 +151,3 @@ export function useVoiceController() {
     };
   }, []);
 }
-

@@ -12,6 +12,7 @@ let ctx: AudioContext | null = null;
 let micAnalyser: AnalyserNode | null = null;
 let micSource: MediaStreamAudioSourceNode | null = null;
 let playAnalyser: AnalyserNode | null = null;
+let analyserWired = false;
 const elementSources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
 /** speechSynthesis has no audio graph: the TTS player feeds a synthetic envelope here. */
 let synthetic = 0;
@@ -58,11 +59,27 @@ export function attachMediaElement(el: HTMLMediaElement) {
     const src = c.createMediaElementSource(el);
     playAnalyser ??= analyser(c);
     src.connect(playAnalyser);
-    playAnalyser.connect(c.destination);
+    if (!analyserWired) playAnalyser.connect(c.destination);
+    analyserWired = true;
     elementSources.set(el, src);
   } catch {
     /* already connected or CORS-tainted: play without levels */
   }
+}
+
+/**
+ * The playback analyser as a destination for Web Audio sources (Gemini Live PCM): connect sources
+ * here and the Orb follows the output level. It is wired to the speakers.
+ */
+export function playbackInput(): AudioNode | null {
+  const c = audioContext();
+  if (!c) return null;
+  if (!playAnalyser) {
+    playAnalyser = analyser(c);
+  }
+  if (!analyserWired) playAnalyser.connect(c.destination);
+  analyserWired = true;
+  return playAnalyser;
 }
 
 export function setSyntheticLevel(v: number) {

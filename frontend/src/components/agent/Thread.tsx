@@ -1,9 +1,10 @@
 "use client";
 import { motion } from "framer-motion";
-import { Clock, Mic, MousePointer2, Zap } from "lucide-react";
+import { ArrowUpRight, Clock, Mic, MousePointer2, Radio, Zap } from "lucide-react";
+import Link from "next/link";
 import { memo, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useRealtime, type ChatMessage, type ThreadItem } from "@/realtime/store";
+import { useRealtime, type ChatMessage, type RealtimeState, type ThreadItem, type UiAction } from "@/realtime/store";
 import { useSettings } from "@/stores/settings";
 import { Orb } from "@/visuals/Orb";
 import { ApprovalCard, BookingCard, ExchangeCard, OrderCard, SearchResultsCard } from "./cards";
@@ -28,6 +29,11 @@ function UserBubble({ m }: { m: ChatMessage }) {
             <Mic className="size-3" /> Voice
           </span>
         )}
+        {m.mode === "live" && (
+          <span className="inline-flex items-center gap-1" aria-label="Spoken live">
+            <Radio className="size-3" /> Live voice
+          </span>
+        )}
         {m.toNegotiation && (
           <span className="inline-flex items-center gap-1">
             <Zap className="size-3" /> Instruction to the negotiation
@@ -49,7 +55,14 @@ function AgentBubble({ m, tint, name }: { m: ChatMessage; tint?: string; name: s
     <div className="flex items-start gap-2.5">
       <Orb size={26} tint={tint} still={!m.streaming || low} className="mt-0.5" />
       <div className="min-w-0 max-w-[85%]">
-        <p className="mb-1 text-[11px] font-medium text-muted">{name}</p>
+        <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
+          {name}
+          {m.mode === "live" && (
+            <span className="inline-flex items-center gap-1 font-normal">
+              <Radio className="size-3" /> live
+            </span>
+          )}
+        </p>
         <div className="whitespace-pre-wrap rounded-[20px] rounded-tl-md border border-border bg-surface px-4 py-2.5 text-[15px] leading-snug text-fg">
           {m.text}
           {m.streaming && (
@@ -61,19 +74,99 @@ function AgentBubble({ m, tint, name }: { m: ChatMessage; tint?: string; name: s
   );
 }
 
+/** Product title for a `product-<id>` target, from any search result we've seen. */
+function productTitle(s: Pick<RealtimeState, "searches" | "negotiations">, target: string) {
+  const id = target.replace(/^product-/, "");
+  for (const r of Object.values(s.searches)) {
+    const p = r.products.find((x) => x.id === id);
+    if (p) return p.title;
+  }
+  return Object.values(s.negotiations).find((n) => n.product.id === id)?.product.title ?? id;
+}
+
+/** One short human line per computer-use step (`ui.action`). */
+export function describeUiAction(a: UiAction, title: (target: string) => string): string {
+  if (a.say) return a.say;
+  const t = a.target ?? "";
+  const what = t.startsWith("product-") ? title(t) : t.startsWith("shop-") ? t.slice(5).replace(/-/g, " ") : t.replace(/-/g, " ");
+  switch (a.action) {
+    case "type":
+      return `Typed “${a.text ?? ""}”`;
+    case "set_filter":
+      return `${t.replace(/^filter-/, "").replace(/-/g, " ")}: ${a.value ?? ""}`;
+    case "submit":
+      return "Searched";
+    case "highlight":
+      return `Spotted ${what}`;
+    case "scroll_to":
+      return `Scrolled to ${what}`;
+    case "click":
+      return `Opened ${what}`;
+    case "select":
+      return `Picked ${t.replace(/^size-/, "size ").replace(/-/g, " ")}`;
+    case "navigate":
+      return `Went to ${a.path ?? what}`;
+    case "open_negotiation":
+      return "Opened the negotiation";
+    case "show_compare":
+      return "Compared options";
+    case "open_stage":
+      return "Opened the stage";
+    default:
+      return a.action;
+  }
+}
+
+/** Where a step leads, if it's a real page the user can open (product, shop, search). */
+export function uiActionHref(a: UiAction): string | null {
+  if (!a.path || !(a.action === "navigate" || a.action === "submit" || a.action === "open_negotiation")) return null;
+  return /^\/(product|shop|search|orders|wallet|exchange)\b/.test(a.path) ? a.path : null;
+}
+
 function Activity({ ids }: { ids: string[] }) {
   const actions = useRealtime((s) => s.uiActions);
-  const items = ids.map((id) => actions.find((a) => String(a.id) === id)).filter((a) => !!a);
+  const searches = useRealtime((s) => s.searches);
+  const negotiations = useRealtime((s) => s.negotiations);
+  const title = useMemo(() => (t: string) => productTitle({ searches, negotiations }, t), [searches, negotiations]);
+  const items = ids.map((id) => actions.find((a) => String(a.id) === id)).filter((a): a is UiAction => !!a);
   if (!items.length) return null;
+  const live = items.some((a) => a.source === "gemini" || a.source === "gemini_live");
+  // Collapse duplicates (e.g. scroll_to + click on the same product).
+  const seen = new Set<string>();
+  const steps = items.filter((a) => {
+    const k = describeUiAction(a, title);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
   return (
-    <ul className="flex flex-col gap-1 pl-9" aria-label="Agent activity">
-      {items.map((a) => (
-        <motion.li key={a.id} {...rise} className="flex items-center gap-2 text-[12px] text-muted">
-          <MousePointer2 className="size-3 shrink-0 text-[var(--glow-c)]" />
-          <span className="truncate">{a.say}</span>
-        </motion.li>
-      ))}
-    </ul>
+    <motion.div {...rise} className="flex items-start gap-2 pl-0 sm:pl-9" aria-label="What your agent did on screen" data-agent-activity>
+      {live ? <Radio className="mt-[5px] size-3 shrink-0 text-[var(--glow-c)]" /> : <MousePointer2 className="mt-[5px] size-3 shrink-0 text-[var(--glow-c)]" />}
+      <ul className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {steps.map((a) => {
+          const href = uiActionHref(a);
+          const label = describeUiAction(a, title);
+          return (
+            <li key={a.id} className="min-w-0">
+              {href ? (
+                <Link
+                  href={href}
+                  data-agent-id={`activity-link-${a.id}`}
+                  className="inline-flex h-6 max-w-[260px] items-center gap-1 rounded-full border border-border bg-surface px-2 text-[11.5px] text-fg hover:border-border-strong"
+                >
+                  <span className="truncate">{a.action === "submit" ? "See results" : label}</span>
+                  <ArrowUpRight className="size-3 shrink-0 text-muted" />
+                </Link>
+              ) : (
+                <span className="inline-flex h-6 max-w-[260px] items-center rounded-full bg-surface-2 px-2 text-[11.5px] text-muted">
+                  <span className="truncate">{label}</span>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </motion.div>
   );
 }
 

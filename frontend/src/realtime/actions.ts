@@ -10,7 +10,8 @@
 import { enqueue, flush, type OutboxItem } from "@/net/queue";
 import { useNet } from "@/net/network";
 import { useVoice } from "@/voice/store";
-import { agentTurn, decideApproval, negotiationHuman } from "./agentApi";
+import type { ProductCard } from "@/api/types";
+import { agentTurn, decideApproval, negotiationHuman, startNegotiation } from "./agentApi";
 import { selectLiveNegotiation, selectPendingApproval, useRealtime, type Approval } from "./store";
 
 const APPROVE = /\b(approve|approved|i approve|confirm(?:ed)?)\b/i;
@@ -38,15 +39,16 @@ async function runTurn(text: string, mode: "chat" | "voice", localId: string) {
   useVoice.getState().set({ thinking: true });
   // If the live socket is down, render the SSE stream directly so the reply still shows.
   let fallbackId: string | null = null;
-  await agentTurn(
-    { text, mode, net: net === "low" ? "low" : "normal", conversation_id: rt.conversationId ?? undefined },
+  const page = typeof window !== "undefined" ? window.location.pathname : undefined;
+  const done = await agentTurn(
+    { text, mode, net: net === "low" ? "low" : "normal", conversation_id: rt.conversationId ?? undefined, page },
     {
       onDelta: (d) => {
         const s = useRealtime.getState();
         if (s.connection === "open") return;
         fallbackId ??= `sse-${Date.now()}`;
         s.apply({
-          id: s.lastEventId + 1,
+          id: -1, // local echo: never moves the event cursor
           type: "message.delta",
           room: "local",
           ts: new Date().toISOString(),
@@ -58,6 +60,16 @@ async function runTurn(text: string, mode: "chat" | "voice", localId: string) {
     const m = useRealtime.getState().messages[localId];
     if (m?.pending) useRealtime.getState().localPatch(localId, { pending: false });
   });
+  // Keep talking in the same conversation (the server also tells us via message.* events).
+  if (done.conversation_id && !useRealtime.getState().conversationId) useRealtime.setState({ conversationId: done.conversation_id });
+  // Socket down: the SSE stream was rendered locally; close the bubble with the final text.
+  if (fallbackId && done.text) {
+    const s = useRealtime.getState();
+    const id = fallbackId;
+    const prev = s.messages[id];
+    if (prev) useRealtime.setState({ messages: { ...s.messages, [id]: { ...prev, text: done.text, streaming: false } } });
+  }
+  useVoice.getState().set({ thinking: false });
 }
 
 export async function sendUserText(raw: string, mode: "chat" | "voice") {
@@ -115,4 +127,36 @@ export function bindOutbox() {
   const go = () => void flush(send);
   window.addEventListener("online", () => setTimeout(go, 400));
   go();
+}
+
+/** The user's stated ceiling ("budget 400", "max 380", "under 150"), newest message first. */
+export function guessBudget(): number | null {
+  const s = useRealtime.getState();
+  const users = s.thread
+    .filter((t) => t.kind === "message")
+    .map((t) => s.messages[t.ref])
+    .filter((m) => m?.role === "user")
+    .reverse();
+  for (const m of users) {
+    const hit = /\b(?:budget|max(?:imum)?|under|up to|below|no more than)\s*(?:is|of)?\s*(\d{2,6})\b/i.exec(m.text);
+    if (hit) return Number(hit[1]);
+  }
+  return null;
+}
+
+/**
+ * "Haggle for me" on a product card: POST /negotiations straight away (no LLM round trip) with the
+ * user's stated budget, or 85% of the list price. The moves then stream over WS into the thread.
+ */
+export async function haggle(p: Pick<ProductCard, "id" | "price" | "title">, maxBudget?: number) {
+  const rt = useRealtime.getState();
+  const live = selectLiveNegotiation(rt);
+  if (live) return { negotiation_id: live.id };
+  const budget = Math.max(1, Math.min(p.price, maxBudget ?? guessBudget() ?? Math.round((p.price * 0.85) / 5) * 5));
+  const id = rt.localUserMessage({ text: `Haggle the ${p.title} for me, max ${budget}`, mode: "chat" });
+  try {
+    return await startNegotiation(p.id, budget, { conversationId: rt.conversationId ?? undefined });
+  } finally {
+    useRealtime.getState().localPatch(id, { pending: false });
+  }
 }

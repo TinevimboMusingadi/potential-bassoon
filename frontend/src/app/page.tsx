@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { MediaFrame } from "@/components/catalogue/MediaFrame";
 import { Price } from "@/components/catalogue/Price";
 import { ProductGrid } from "@/components/catalogue/ProductGrid";
+import { SearchBox } from "@/components/catalogue/SearchForm";
 import { ShopCard } from "@/components/catalogue/ShopCard";
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { Badge } from "@/components/ui/badge";
@@ -53,6 +54,7 @@ export default async function HomePage() {
               </Link>
             </Button>
           </div>
+          <SearchBox className="mt-5 max-w-[460px]" placeholder="Or search: navy suit, linen shirt…" />
         </FadeIn>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-5 md:col-span-6 lg:col-span-6">

@@ -22,7 +22,7 @@ export type TimelineEntry = {
   ts: string;
 };
 
-export type Handover = { qr_payload: string; code6: string };
+export type Handover = { qr_payload: string; code6: string; expires_at?: string | null };
 
 /** api.md `Order` (+ timeline/handover from GET /orders/{id}) */
 export type Order = {
@@ -59,7 +59,14 @@ export type LedgerType =
   | "EXCHANGE_REFUND"
   | "AGENT_COMPUTE"
   | "REFUEL"
-  | "COMMISSION";
+  | "COMMISSION"
+  // real backend (backend/app/money/ledger.py TYPES)
+  | "PROMO"
+  | "DELIVERY_FEE"
+  | "EXCHANGE_SPREAD"
+  | "FUEL_BURN"
+  | "CASHOUT_BURN"
+  | "ADJUST";
 
 /** api.md GET /ledger item */
 export type LedgerEntry = {
@@ -164,9 +171,9 @@ export type OwnerShop = {
   logo_url?: string;
 };
 
-export type CaimexAccountStatus = "created" | "pending_sign_in" | "active" | "exists_elsewhere";
+export type CaimexAccountStatus = "created" | "pending_sign_in" | "active" | "exists_elsewhere" | "queued";
 
-export type CaimexAccount = { status: CaimexAccountStatus; credentials_sent: boolean };
+export type CaimexAccount = { status: CaimexAccountStatus; credentials_sent: boolean | null };
 
 export type TopupStatus = "idle" | "pending" | "paid" | "failed";
 

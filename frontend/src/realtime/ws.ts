@@ -2,7 +2,7 @@
 import { wsUrl } from "@/api/config";
 import { Emitter, type RealtimeClient } from "./client";
 import { parseEvent, type ClientMessage } from "./events";
-import { getSession } from "./session";
+import { getSession, handleUnauthorized } from "./session";
 
 const PING_MS = 20_000;
 const MAX_BACKOFF = 15_000;
@@ -16,17 +16,20 @@ const MAX_BACKOFF = 15_000;
 export class WsClient extends Emitter implements RealtimeClient {
   readonly kind = "ws" as const;
   private sock: WebSocket | null = null;
-  private lastId = 0;
+  private lastId = -1;
   private attempt = 0;
   private device: "phone" | "stage" = "phone";
   private stopped = true;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private outbox: ClientMessage[] = [];
+  /** The server replays `since=` history first, then sends `presence`: until then events are replays. */
+  private replaying = false;
+  private replayTimer: ReturnType<typeof setTimeout> | null = null;
 
   connect({ since, device }: { since?: number; device: "phone" | "stage" }) {
     this.device = device;
-    if (since) this.lastId = Math.max(this.lastId, since);
+    this.lastId = since ?? -1;
     this.stopped = false;
     this.open();
   }
@@ -35,7 +38,8 @@ export class WsClient extends Emitter implements RealtimeClient {
     const { token, room } = getSession();
     const qs = new URLSearchParams({ room });
     if (token) qs.set("token", token);
-    if (this.lastId) qs.set("since", String(this.lastId));
+    // A fresh tab starts live (no history); a reload/reconnect resumes from the last seen id.
+    if (this.lastId >= 0) qs.set("since", String(this.lastId));
     return `${wsUrl}/ws?${qs}`;
   }
 
@@ -52,6 +56,8 @@ export class WsClient extends Emitter implements RealtimeClient {
     this.sock = sock;
     sock.onopen = () => {
       this.attempt = 0;
+      this.replaying = true;
+      this.replayTimer = setTimeout(() => (this.replaying = false), 2500);
       this.emitStatus("open");
       this.raw({ type: "hello", device: this.device });
       for (const m of this.outbox.splice(0)) this.raw(m);
@@ -64,15 +70,26 @@ export class WsClient extends Emitter implements RealtimeClient {
       } catch {
         return;
       }
-      if (json && typeof json === "object" && (json as { type?: string }).type === "pong") return;
+      const type = json && typeof json === "object" ? (json as { type?: string }).type : undefined;
+      if (type === "pong") return;
+      if (type === "presence") this.replaying = false;
       const ev = parseEvent(json);
       if (!ev) return;
-      const replay = ev.id <= this.lastId;
+      // presence has no id (id: null → -1); it never moves the cursor.
+      if (ev.id >= 0 && ev.id <= this.lastId) return; // duplicate
+      const replay = this.replaying;
       if (ev.id > this.lastId) this.lastId = ev.id;
       this.emitEvent(ev, replay);
     };
-    sock.onclose = () => {
+    sock.onclose = (e) => {
       this.cleanupSock();
+      // 1008 = policy violation: the server refused the token/room. Drop the stale session.
+      if (e.code === 1008) {
+        this.stopped = true;
+        this.emitStatus("closed");
+        handleUnauthorized();
+        return;
+      }
       if (!this.stopped) this.scheduleRetry();
       else this.emitStatus("closed");
     };
@@ -87,6 +104,9 @@ export class WsClient extends Emitter implements RealtimeClient {
   }
 
   private cleanupSock() {
+    if (this.replayTimer) clearTimeout(this.replayTimer);
+    this.replayTimer = null;
+    this.replaying = false;
     if (this.pingTimer) clearInterval(this.pingTimer);
     this.pingTimer = null;
     this.sock = null;
@@ -103,6 +123,7 @@ export class WsClient extends Emitter implements RealtimeClient {
 
   disconnect() {
     this.stopped = true;
+    this.outbox = [];
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.sock?.close();
     this.cleanupSock();

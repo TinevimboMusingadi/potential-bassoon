@@ -2,12 +2,30 @@
 import { create } from "zustand";
 
 /** events.md `ui.action` data. `target` is a DOM `data-agent-id`. */
+export type UiActionKind =
+  | "navigate"
+  | "scroll_to"
+  | "highlight"
+  | "click"
+  | "open_stage"
+  | "show_compare"
+  // D-026: the agent uses real app features
+  | "type"
+  | "submit"
+  | "set_filter"
+  | "select"
+  | "open_negotiation";
+
 export type UiAction = {
-  action: "navigate" | "scroll_to" | "highlight" | "click" | "open_stage" | "show_compare";
+  action: UiActionKind;
   target: string;
   path?: string;
   say?: string;
   ms?: number;
+  /** `type`: the text to type into the target input */
+  text?: string;
+  /** `set_filter`: the value to set on the target control */
+  value?: string | number;
 };
 
 type Runner = (actions: UiAction[], signal: AbortSignal) => Promise<void>;
@@ -23,10 +41,13 @@ type GhostStatus = {
 /** Reactive ghost status (for UI chrome, e.g. "agent is driving" badges). */
 export const useGhostStatus = create<GhostStatus>(() => ({ running: false, paused: false, say: null, current: null }));
 
-let runner: Runner | null = null;
+/** Mounted layers, last one wins (e.g. /lab mounts its own on top of the global one). */
+const runners: Runner[] = [];
+const current = () => runners[runners.length - 1] ?? null;
 let chain: Promise<void> = Promise.resolve();
 let controller = new AbortController();
 const waiting: (() => void)[] = [];
+let pending = 0;
 
 /**
  * Imperative ghost-cursor API (§3.3). Mount <GhostCursorLayer /> once, then:
@@ -40,9 +61,10 @@ export const ghost = {
   run(actions: UiAction[] | UiAction): Promise<void> {
     const list = Array.isArray(actions) ? actions : [actions];
     const signal = controller.signal;
+    pending++;
     const next = chain.then(async () => {
       if (signal.aborted) return;
-      if (!runner) {
+      if (!current()) {
         // layer not mounted yet (e.g. first render): wait up to 1.5s for it
         await new Promise<void>((res) => {
           const t = setTimeout(res, 1500);
@@ -52,10 +74,11 @@ export const ghost = {
           });
         });
       }
-      if (!runner || signal.aborted) return;
-      await runner(list, signal);
+      const r = current();
+      if (!r || signal.aborted) return;
+      await r(list, signal);
     });
-    chain = next.catch(() => undefined);
+    chain = next.catch(() => undefined).finally(() => void pending--);
     return next;
   },
   /** Stop the current run and drop everything queued. Pending promises resolve. */
@@ -65,10 +88,15 @@ export const ghost = {
   },
   /** @internal used by GhostCursorLayer */
   _register(r: Runner) {
-    runner = r;
+    runners.push(r);
     waiting.splice(0).forEach((f) => f());
     return () => {
-      if (runner === r) runner = null;
+      const i = runners.lastIndexOf(r);
+      if (i >= 0) runners.splice(i, 1);
     };
+  },
+  /** How many runs are queued or running (for backlog-aware pacing). */
+  get backlog() {
+    return pending;
   },
 };

@@ -11,8 +11,30 @@ import { MockClient } from "@/mock/client";
 import { getMockServer } from "@/mock/server";
 import type { EventListener, RealtimeClient } from "./client";
 import type { ClientMessage, RealtimeEvent } from "./events";
+import { ensureSession, getAuth, useSessionStore } from "./session";
 import { useRealtime } from "./store";
 import { WsClient } from "./ws";
+
+/**
+ * Per-tab resume point, so a reload replays this tab's thread (`since=`) instead of starting blank.
+ * Keyed by room: another account never sees it.
+ */
+const sinceKey = (room: string) => `musika-rt-since:${room}`;
+function tabSince(room: string): number | undefined {
+  try {
+    const v = sessionStorage.getItem(sinceKey(room));
+    return v == null ? undefined : Number(v);
+  } catch {
+    return undefined;
+  }
+}
+function markTabStart(room: string, firstId: number) {
+  try {
+    if (sessionStorage.getItem(sinceKey(room)) == null) sessionStorage.setItem(sinceKey(room), String(Math.max(0, firstId - 1)));
+  } catch {
+    /* ignore */
+  }
+}
 
 let client: RealtimeClient | null = null;
 let started = false;
@@ -30,6 +52,7 @@ export function ensureRealtime(device: "phone" | "stage" = "phone") {
   const c = getRealtimeClient();
   let batch: RealtimeEvent[] = [];
   let scheduled = false;
+  let room: string | null = null;
   c.onStatus((s) => useRealtime.getState().setConnection(s, c.kind));
   const flush = () => {
     scheduled = false;
@@ -39,6 +62,7 @@ export function ensureRealtime(device: "phone" | "stage" = "phone") {
     useRealtime.getState().applyMany(evs);
   };
   c.onEvent((ev, meta) => {
+    if (room && ev.id >= 0) markTabStart(room, ev.id);
     if (meta.replay) {
       batch.push(ev);
       if (!scheduled) {
@@ -51,7 +75,31 @@ export function ensureRealtime(device: "phone" | "stage" = "phone") {
     }
     for (const fn of listeners) fn(ev, meta);
   });
-  c.connect({ since: useRealtime.getState().lastEventId || undefined, device });
+
+  if (isMockApi) {
+    c.connect({ since: useRealtime.getState().lastEventId || undefined, device });
+    return;
+  }
+
+  // Real backend: the socket needs a JWT. Connect once signed in; reconnect fresh on account change.
+  const open = () => {
+    const auth = getAuth();
+    if (!auth) return;
+    room = auth.room;
+    c.connect({ since: tabSince(auth.room), device });
+  };
+  let token = getAuth()?.token ?? null;
+  useSessionStore.subscribe((s) => {
+    const next = s.session?.token ?? null;
+    if (next === token) return;
+    const roomChanged = s.session?.room !== room;
+    token = next;
+    c.disconnect();
+    if (roomChanged) useRealtime.getState().reset();
+    if (next) open();
+  });
+  if (token) open();
+  else void ensureSession(); // auto-login (if enabled) triggers the subscription above
 }
 
 export function onRealtimeEvent(fn: EventListener) {

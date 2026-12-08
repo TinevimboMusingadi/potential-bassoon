@@ -62,10 +62,17 @@ function KanbanCard({
   flash: boolean;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const act = async (s: "ready_for_pickup" | "out_for_delivery") => {
     setBusy(s);
-    await onStatus(o.id, s);
-    setBusy(null);
+    setErr(null);
+    try {
+      await onStatus(o.id, s);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Couldn't update the order");
+    } finally {
+      setBusy(null);
+    }
   };
   const done = o.status === "handed_over" || o.status === "cancelled" || o.status === "refunded";
   return (
@@ -129,6 +136,11 @@ function KanbanCard({
             </Button>
           )}
         </div>
+      )}
+      {err && (
+        <p role="alert" className="mt-2 text-[11px] text-danger">
+          {err}
+        </p>
       )}
     </motion.article>
   );

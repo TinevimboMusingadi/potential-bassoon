@@ -13,7 +13,9 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { ProductCard } from "@/api/types";
+import { isMockApi } from "@/api/config";
 import { appendEntry } from "./ledger";
+import { createRealActions, type RealAdapter } from "./real/adapter";
 import { buildInitialState, EXCHANGE_PLANS } from "./seed-state";
 import type {
   AgentFuel,
@@ -22,6 +24,7 @@ import type {
   CommerceSeed,
   Earnings,
   ExchangeOrder,
+  ExchangePlan,
   ExchangeQuote,
   Fulfilment,
   LedgerEntry,
@@ -40,7 +43,7 @@ const nowIso = () => new Date().toISOString();
 
 export type HandoverResult =
   | { ok: true; order: Order; ledger_n: number; amount: number }
-  | { ok: false; code: "used" | "wrong_shop" | "cancelled" | "invalid"; message: string };
+  | { ok: false; code: "used" | "wrong_shop" | "cancelled" | "expired" | "invalid"; message: string };
 
 export type OwnerSession = { shop: OwnerShop; agent: OwnerAgent; products: OwnerProduct[]; since: string };
 
@@ -66,6 +69,13 @@ type Data = {
   owner: OwnerSession | null;
   exchange: { quote: ExchangeQuote | null; order: ExchangeOrder | null; simulateFailure: boolean };
   onboarding: Onboarding;
+  /** GET /exchange/plans (real mode; mock uses EXCHANGE_PLANS). */
+  plans: ExchangePlan[];
+  /** Owner's GET /ledger (real mode: includes shop:{id}:wallet entries). */
+  ownerLedger: LedgerEntry[];
+  /** Real mode: "none" until a customer session is found, "expired" on 401. */
+  customerAuth: "none" | "ok" | "expired";
+  lastError: string | null;
   /** Last handover, drives the seal animation on both screens. */
   lastHandover: { order_id: string; amount: number; shop_id: string; ledger_n: number; at: string } | null;
 };
@@ -122,6 +132,10 @@ const empty: Data = {
   owner: null,
   exchange: { quote: null, order: null, simulateFailure: false },
   onboarding: emptyOnboarding,
+  plans: [],
+  ownerLedger: [],
+  customerAuth: "none",
+  lastError: null,
   lastHandover: null,
 };
 
@@ -148,6 +162,10 @@ const later = (ms: number, fn: () => void) => {
   }, ms);
   timers.add(t);
 };
+
+let realAdapter: RealAdapter | null = null;
+/** The real-API adapter (null in mock mode). */
+export const getRealAdapter = () => realAdapter;
 
 export const useCommerce = create<CommerceState>()(
   persist(
@@ -265,9 +283,7 @@ export const useCommerce = create<CommerceState>()(
         return { ok: true, order: next, ledger_n: release.n, amount: order.price };
       };
 
-      return {
-        ...empty,
-
+      const mockActions: Actions = {
         seed: (seed, force) => {
           lastSeed = seed;
           if (get().seeded && get().version === STORE_VERSION && !force) {
@@ -507,13 +523,19 @@ export const useCommerce = create<CommerceState>()(
 
         resetOnboarding: () => set({ onboarding: emptyOnboarding }),
       };
+      if (isMockApi) return { ...empty, ...mockActions };
+      // Real backend: same interface, REST-backed actions (./real/adapter.ts).
+      realAdapter = createRealActions(set, get);
+      return { ...empty, ...mockActions, ...realAdapter.actions };
     },
     {
-      name: "musika-commerce",
+      // Real mode keeps nothing commerce-related in localStorage (the server is the truth).
+      name: isMockApi ? "musika-commerce" : "musika-commerce-real",
       version: STORE_VERSION,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (s) => {
+        if (!isMockApi) return {} as Partial<CommerceState>;
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { products, ...rest } = s;
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as Partial<CommerceState>;

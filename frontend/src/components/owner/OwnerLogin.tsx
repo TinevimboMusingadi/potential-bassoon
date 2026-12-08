@@ -2,15 +2,19 @@
 import { ArrowRight, Check, Loader2, Lock } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { useOwner } from "@/commerce/hooks";
+import { isRealCommerce, useOwner } from "@/commerce/hooks";
 import { ownerLogin } from "@/commerce/owner-actions";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Orb } from "@/visuals/Orb";
 
-/** Mock POST /owner/login: shop picker + 4-digit PIN. Floor prices load only after this. */
+/**
+ * POST /owner/login: shop picker + 4-digit PIN. Floor prices load only after this.
+ * Real mode stores the owner token under `musika-owner-auth` (separate from the customer's
+ * `musika-auth`, so a customer tab and an owner tab can share one browser).
+ */
 export function OwnerLogin() {
-  const { shops, setSession } = useOwner();
+  const { shops, setSession, signIn } = useOwner();
   const [slug, setSlug] = useState("harare-tailoring");
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +25,16 @@ export function OwnerLogin() {
     if (p.length !== 4) return;
     setBusy(true);
     setError(null);
+    if (isRealCommerce) {
+      const r = await signIn(slug, p);
+      setBusy(false);
+      if (!r.ok) {
+        setError(r.message);
+        setPin("");
+        pinRef.current?.focus();
+      }
+      return;
+    }
     const res = await ownerLogin(slug, p);
     setBusy(false);
     if (!res.ok) {
@@ -130,7 +144,7 @@ export function OwnerLogin() {
           </div>
           <p className={cn("mt-3 flex items-center gap-1.5 text-[12px]", error ? "text-danger" : "text-muted")} role={error ? "alert" : undefined}>
             <Lock className="size-3" />
-            {error ?? "Demo PIN for every shop: 2580"}
+            {error ?? `Demo PIN for every shop: ${isRealCommerce ? "1234" : "2580"}`}
           </p>
         </div>
 

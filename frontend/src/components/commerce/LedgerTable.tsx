@@ -17,9 +17,20 @@ export const LEDGER_LABEL: Record<LedgerType, string> = {
   AGENT_COMPUTE: "Agent compute",
   REFUEL: "Refuel",
   COMMISSION: "Commission",
+  PROMO: "Welcome grant",
+  DELIVERY_FEE: "Delivery fee",
+  EXCHANGE_SPREAD: "Exchange fee",
+  FUEL_BURN: "Agent fuel",
+  CASHOUT_BURN: "Cash-out",
+  ADJUST: "Adjustment",
 };
 
-const acct = (a: string, me: string) => (a === me ? "you" : a.replace(/^user:/, "").replace(/^shop:/, ""));
+const acct = (a: string, me: string) =>
+  a === me
+    ? "you"
+    : a === `escrow:${me.replace(/^user:/, "")}`
+      ? "escrow (yours)"
+      : a.replace(/^user:/, "").replace(/^shop:/, "").replace(/^platform:/, "musika ").replace(/:exchange_hold$/, " · exchange hold");
 
 function signed(e: LedgerEntry, me: string) {
   if (e.to === me && e.from !== me) return { sign: "+", tone: "text-success" };

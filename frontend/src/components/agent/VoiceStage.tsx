@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Keyboard, Mic, Volume2, VolumeX } from "lucide-react";
+import { Keyboard, LoaderCircle, Mic, Radio, Square, Volume2, VolumeX } from "lucide-react";
 import { useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useNet } from "@/net/network";
@@ -14,12 +14,14 @@ import { ApprovalCard } from "./cards";
 import { OfferCard } from "./OfferCard";
 import { QuickReplies } from "./QuickReplies";
 import { ORB_LABEL, useAgentOrb } from "./useAgentOrb";
+import { useLiveToggle } from "./useLiveToggle";
 
 function Captions() {
   const listening = useVoice((s) => s.listening);
   const interim = useVoice((s) => s.interim);
   const speaking = useVoice((s) => s.speaking);
   const notice = useVoice((s) => s.notice);
+  const tier = useVoice((s) => s.tier);
   const lastAgent = useRealtime((s) => {
     for (let i = s.thread.length - 1; i >= 0; i--) {
       const t = s.thread[i];
@@ -31,7 +33,7 @@ function Captions() {
   let who = "";
   let text = "";
   let tone: "you" | "agent" | "hint" = "hint";
-  if (listening) {
+  if (listening && (interim || tier !== "A" || !lastAgent)) {
     who = "You";
     text = interim || "Listening…";
     tone = "you";
@@ -46,7 +48,7 @@ function Captions() {
     text = lastAgent.text;
     tone = "agent";
   } else {
-    text = "Hold the button and tell me what you need.";
+    text = tier === "A" ? "Tap the button and just talk." : "Hold the button and tell me what you need.";
   }
 
   return (
@@ -89,7 +91,8 @@ export function VoiceStage() {
   const neg = useRealtime(selectActiveNegotiation);
   const onFinal = useCallback((t: string) => void sendUserText(t, "voice"), []);
   const canTalk = tier !== "C";
-  const ptt = usePushToTalk({ onFinal, enabled: canTalk });
+  const live = useLiveToggle();
+  const ptt = usePushToTalk({ onFinal, enabled: canTalk && !live.tierA });
 
   return (
     <div className="relative flex h-full flex-col items-center px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
@@ -133,21 +136,44 @@ export function VoiceStage() {
                 animate={{ scale: 1 + level * 0.5 }}
               />
             )}
-            <button
-              type="button"
-              {...ptt.bind}
-              disabled={!canTalk}
-              aria-pressed={listening}
-              aria-label={canTalk ? "Hold to talk (or hold Space)" : "Voice unavailable"}
-              data-agent-id="push-to-talk"
-              className={cn(
-                "relative grid size-[84px] touch-none select-none place-items-center rounded-full border-[2px] border-transparent text-accent-fg transition-transform duration-150 [background:linear-gradient(var(--accent),var(--accent))_padding-box,var(--musika-glow)_border-box] disabled:opacity-40",
-                listening ? "scale-110" : "active:scale-105",
-                !listening && canTalk && "shadow-[0_14px_40px_-12px_color-mix(in_oklab,var(--glow-b)_75%,transparent)]",
-              )}
-            >
-              <Mic className="size-8" strokeWidth={1.75} />
-            </button>
+            {live.tierA ? (
+              <button
+                type="button"
+                onClick={() => void live.toggle()}
+                disabled={live.status === "connecting" || live.status === "closing"}
+                aria-pressed={live.active}
+                aria-label={live.active ? "End live voice" : "Start live voice"}
+                data-agent-id="live-voice"
+                className={cn(
+                  "relative grid size-[84px] select-none place-items-center rounded-full border-[2px] border-transparent text-accent-fg transition-transform duration-150 [background:linear-gradient(var(--accent),var(--accent))_padding-box,var(--musika-glow)_border-box] disabled:opacity-60",
+                  live.active ? "scale-105" : "active:scale-105 shadow-[0_14px_40px_-12px_color-mix(in_oklab,var(--glow-b)_75%,transparent)]",
+                )}
+              >
+                {live.status === "connecting" ? (
+                  <LoaderCircle className="size-8 animate-spin" strokeWidth={1.75} />
+                ) : live.active ? (
+                  <Square className="size-7 fill-current" strokeWidth={1.5} />
+                ) : (
+                  <Radio className="size-8" strokeWidth={1.75} />
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                {...ptt.bind}
+                disabled={!canTalk}
+                aria-pressed={listening}
+                aria-label={canTalk ? "Hold to talk (or hold Space)" : "Voice unavailable"}
+                data-agent-id="push-to-talk"
+                className={cn(
+                  "relative grid size-[84px] touch-none select-none place-items-center rounded-full border-[2px] border-transparent text-accent-fg transition-transform duration-150 [background:linear-gradient(var(--accent),var(--accent))_padding-box,var(--musika-glow)_border-box] disabled:opacity-40",
+                  listening ? "scale-110" : "active:scale-105",
+                  !listening && canTalk && "shadow-[0_14px_40px_-12px_color-mix(in_oklab,var(--glow-b)_75%,transparent)]",
+                )}
+              >
+                <Mic className="size-8" strokeWidth={1.75} />
+              </button>
+            )}
           </div>
 
           <button
@@ -162,7 +188,13 @@ export function VoiceStage() {
           </button>
         </div>
         <p className="text-center text-[12px] text-muted">
-          {!canTalk
+          {live.tierA
+            ? live.status === "connecting"
+              ? "Connecting live voice…"
+              : live.active
+                ? "Live · just talk, interrupt any time · tap to end"
+                : "Tap to talk live with your agent"
+            : !canTalk
             ? net === "offline"
               ? "Offline: type instead, it sends when you're back."
               : "Voice input isn't supported here. Type instead."

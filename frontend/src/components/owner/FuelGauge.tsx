@@ -2,12 +2,15 @@
 import { motion } from "framer-motion";
 import { AlertTriangle, Fuel, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { isMockApi } from "@/api/config";
 import type { AgentFuel } from "@/commerce/types";
 import s from "@/components/commerce/commerce.module.css";
 import { Button } from "@/components/ui/button";
 import { cn, formatAit } from "@/lib/utils";
 
 const REFUEL_AIT = 100;
+/** 1 AIT = $0.01; the real rail keeps a 5% exchange spread (backend NOTES-RAIL: usd = ait × 0.01 × 0.95). */
+const REFUEL_USD_PER_AIT = isMockApi ? 0.01 : 0.0095;
 
 /**
  * Agent fuel gauge (PLAN §11c): the sales agent's own Caimex key budget.
@@ -110,7 +113,7 @@ export function FuelGauge({
           }}
         >
           {busy ? <Loader2 className="animate-spin" /> : <Fuel />}
-          {busy ? "Raising key budget…" : `Refuel ${formatAit(REFUEL_AIT)} AIT · +$1.00`}
+          {busy ? "Raising key budget…" : `Refuel ${formatAit(REFUEL_AIT)} AIT · +$${(REFUEL_AIT * REFUEL_USD_PER_AIT).toFixed(2)}`}
         </Button>
       )}
     </section>

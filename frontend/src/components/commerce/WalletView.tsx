@@ -2,14 +2,19 @@
 import { ArrowLeftRight, Check, Loader2, Lock, Plus, ShieldCheck, ShieldX } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useCommerceReady, useCustomerFuel, useWallet } from "@/commerce/hooks";
+import { isRealCommerce, useCommerceReady, useCustomerFuel, useWallet } from "@/commerce/hooks";
+import { useCommerce } from "@/commerce/store";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageIntro, Skeleton } from "./bits";
 import { LedgerTable } from "./LedgerTable";
 import { Odometer } from "./Odometer";
 
-type VerifyState = { phase: "idle" } | { phase: "running"; at: number } | { phase: "done"; ok: boolean; entries: number; broken_at?: number };
+type VerifyState =
+  | { phase: "idle" }
+  | { phase: "running"; at: number }
+  | { phase: "done"; ok: boolean; entries: number; broken_at?: number; zero_sum?: boolean }
+  | { phase: "error"; message: string };
 
 /** /wallet: balance odometer, held, hash-chained ledger + "Verify chain" (GET /ledger/verify). */
 export function WalletView() {
@@ -18,6 +23,7 @@ export function WalletView() {
   const fuel = useCustomerFuel();
   const [verify, setVerify] = useState<VerifyState>({ phase: "idle" });
   const me = `user:${w.me.id}`;
+  const authState = useCommerce((s) => s.customerAuth);
 
   const runVerify = async () => {
     const entries = w.ledger;
@@ -27,8 +33,12 @@ export function WalletView() {
       setVerify({ phase: "running", at: e.n });
       await new Promise((r) => setTimeout(r, 70));
     }
-    const r = await res;
-    setVerify({ phase: "done", ...r });
+    try {
+      const r = await res;
+      setVerify({ phase: "done", ...r });
+    } catch (e) {
+      setVerify({ phase: "error", message: e instanceof Error ? e.message : "Couldn't verify" });
+    }
   };
 
   return (
@@ -36,6 +46,8 @@ export function WalletView() {
       <PageIntro eyebrow="Wallet" title="Your tokens">
         1 AIT = US$0.01. Every movement is written to a hash-chained ledger you can verify.
       </PageIntro>
+
+      {ready && isRealCommerce && authState !== "ok" && <SignInNote expired={authState === "expired"} />}
 
       {!ready ? (
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -112,7 +124,18 @@ export function WalletView() {
                     )}
                   >
                     {verify.ok ? <ShieldCheck className="size-4" /> : <ShieldX className="size-4" />}
-                    {verify.ok ? `Chain intact · ${verify.entries} entries` : `Broken at #${verify.broken_at}`}
+                    {verify.ok
+                      ? `Chain intact · ${verify.entries} entries${verify.zero_sum ? " · zero-sum ✓" : ""}`
+                      : verify.broken_at
+                        ? `Broken at #${verify.broken_at}`
+                        : verify.zero_sum === false
+                          ? "Ledger doesn't sum to zero"
+                          : "Balances don't match the chain"}
+                  </span>
+                )}
+                {verify.phase === "error" && (
+                  <span role="alert" className="text-[13px] text-danger">
+                    {verify.message}
                   </span>
                 )}
                 <Button variant="secondary" onClick={runVerify} disabled={verify.phase === "running"} data-agent-id="ledger-verify">
@@ -128,6 +151,20 @@ export function WalletView() {
           </section>
         </>
       )}
+    </div>
+  );
+}
+
+/** Real mode without a customer session: point to FE-AGENT's /login. */
+export function SignInNote({ expired }: { expired?: boolean }) {
+  return (
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-5 py-4 shadow-card" role="status" data-agent-id="commerce-signin-note">
+      <p className="text-[14px] text-fg">{expired ? "Your session expired. Sign in again to see your wallet." : "Sign in to see your wallet and orders."}</p>
+      <Button asChild size="sm">
+        <Link href="/login" data-agent-id="commerce-signin">
+          Sign in
+        </Link>
+      </Button>
     </div>
   );
 }

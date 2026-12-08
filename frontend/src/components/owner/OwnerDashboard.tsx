@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BarChart3, Check, LayoutGrid, LogOut, Radio, RotateCcw, ScanLine, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useCommerceReady, useOwner } from "@/commerce/hooks";
+import { isRealCommerce, useCommerceReady, useOwner } from "@/commerce/hooks";
 import { RETIRED_CODES } from "@/commerce/store";
 import { Skeleton } from "@/components/commerce/bits";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,8 @@ export function OwnerDashboard({ initialTab = "orders", liveSlot }: { initialTab
 
   const demoCodes = useMemo(() => {
     if (!o.session) return [];
+    // Real mode: the owner never sees customers' codes (the server only gives them to the customer).
+    if (isRealCommerce) return [];
     const mine = o.shopOrders.filter((x) => x.handover).map((x) => ({ label: `${x.customer?.name} · ${x.product.title}`, code: x.handover!.code6 }));
     const other = Object.values(o.orders).find((x) => x.handover && x.shop.slug !== o.session!.shop.slug);
     const used = Object.entries(RETIRED_CODES).find(([, id]) => o.orders[id]?.status === "handed_over");
@@ -123,8 +125,15 @@ export function OwnerDashboard({ initialTab = "orders", liveSlot }: { initialTab
             <Button variant="ghost" size="sm" onClick={() => o.setSession(null)} data-agent-id="owner-logout">
               <LogOut /> Sign out
             </Button>
-            <Button variant="ghost" size="sm" onClick={o.resetDemo} title="Reset the demo data" data-agent-id="owner-reset-demo" className="text-muted">
-              <RotateCcw /> Reset
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={o.resetDemo}
+              title={isRealCommerce ? "Reload from the server" : "Reset the demo data"}
+              data-agent-id="owner-reset-demo"
+              className="text-muted"
+            >
+              <RotateCcw /> {isRealCommerce ? "Refresh" : "Reset"}
             </Button>
           </div>
         </div>

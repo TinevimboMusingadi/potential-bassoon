@@ -5,17 +5,25 @@
  */
 import { apiUrl, isMockApi } from "@/api/config";
 import { getMockServer } from "@/mock/server";
-import { authHeaders } from "./session";
+import { authHeaders, ensureSession, handleUnauthorized } from "./session";
 
-export type TurnRequest = { conversation_id?: string; text: string; mode: "chat" | "voice"; net: "normal" | "low" };
+export type TurnRequest = {
+  conversation_id?: string;
+  text: string;
+  mode: "chat" | "voice";
+  net: "normal" | "low";
+  /** the page the user is on (shared context for the concierge) */
+  page?: string;
+  device?: "phone" | "stage" | "laptop";
+};
 export type TurnHandlers = {
   onDelta?: (text: string) => void;
   onTool?: (name: string, args: unknown) => void;
   signal?: AbortSignal;
 };
-export type TurnDone = { message_id: string; conversation_id: string };
+export type TurnDone = { message_id: string; conversation_id: string; text?: string };
 
-class AgentApiError extends Error {
+export class AgentApiError extends Error {
   constructor(
     public status: number,
     message: string,
@@ -24,14 +32,25 @@ class AgentApiError extends Error {
   }
 }
 
+/** Make sure a JWT exists (auto-login in demo mode) before an authenticated call. */
+async function authed(): Promise<Record<string, string>> {
+  await ensureSession();
+  return authHeaders();
+}
+
+function check401(res: Response) {
+  if (res.status === 401) handleUnauthorized();
+}
+
 async function post<T>(path: string, body: unknown, init?: RequestInit): Promise<T> {
   const res = await fetch(`${apiUrl}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json", ...authHeaders() },
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...(await authed()) },
     body: JSON.stringify(body),
     ...init,
   });
   if (!res.ok) {
+    check401(res);
     const j = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
     throw new AgentApiError(res.status, j?.error?.message ?? res.statusText);
   }
@@ -46,19 +65,25 @@ export async function agentTurn(req: TurnRequest, h: TurnHandlers = {}): Promise
   if (isMockApi) return getMockServer().turn(req, h);
   const res = await fetch(`${apiUrl}/agent/turn`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...authHeaders() },
-    body: JSON.stringify(req),
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...(await authed()) },
+    body: JSON.stringify({ device: "phone", ...req }),
     signal: h.signal,
   });
-  if (!res.ok || !res.body) throw new AgentApiError(res.status, res.statusText);
+  if (!res.ok || !res.body) {
+    check401(res);
+    const j = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+    throw new AgentApiError(res.status, j?.error?.message ?? res.statusText);
+  }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
+  let failure: string | null = null;
   let done: TurnDone = { message_id: "", conversation_id: req.conversation_id ?? "" };
   for (;;) {
     const { value, done: end } = await reader.read();
     if (end) break;
     buf += value;
     let i: number;
+    buf = buf.replace(/\r\n/g, "\n");
     while ((i = buf.indexOf("\n\n")) >= 0) {
       const frame = buf.slice(0, i);
       buf = buf.slice(i + 2);
@@ -66,7 +91,7 @@ export async function agentTurn(req: TurnRequest, h: TurnHandlers = {}): Promise
       let data = "";
       for (const line of frame.split("\n")) {
         if (line.startsWith("event:")) event = line.slice(6).trim();
-        else if (line.startsWith("data:")) data += line.slice(5).trim();
+        else if (line.startsWith("data:")) data += line.slice(5).replace(/^ /, "");
       }
       let json: Record<string, unknown> = {};
       try {
@@ -77,8 +102,10 @@ export async function agentTurn(req: TurnRequest, h: TurnHandlers = {}): Promise
       if (event === "delta") h.onDelta?.(String(json.text ?? ""));
       else if (event === "tool") h.onTool?.(String(json.name), json.args);
       else if (event === "done") done = json as TurnDone;
+      else if (event === "error") failure = String(json.message ?? json.code ?? "turn_failed");
     }
   }
+  if (failure && !done.message_id) throw new AgentApiError(502, failure);
   return done;
 }
 
@@ -94,17 +121,22 @@ export function negotiationHuman(negotiationId: string, instruction: string) {
   return post<{ ok: boolean }>(`/negotiations/${encodeURIComponent(negotiationId)}/human`, { instruction });
 }
 
-/** POST /negotiations */
-export function startNegotiation(productId: string, maxBudget: number) {
+/** POST /negotiations {product_id, max_budget, extras?, conversation_id?} (moves stream over WS) */
+export function startNegotiation(productId: string, maxBudget: number, opts: { extras?: string[]; conversationId?: string } = {}) {
   if (isMockApi) return getMockServer().startNegotiation(productId, maxBudget);
-  return post<{ negotiation_id: string }>(`/negotiations`, { product_id: productId, max_budget: maxBudget });
+  return post<{ negotiation_id: string; max_budget?: number; list_price?: number }>(`/negotiations`, {
+    product_id: productId,
+    max_budget: maxBudget,
+    ...(opts.extras?.length ? { extras: opts.extras } : {}),
+    ...(opts.conversationId ? { conversation_id: opts.conversationId } : {}),
+  });
 }
 
 /** POST /agent/tts → audio/mpeg (real mode only; never in low-data mode). */
 export async function fetchTts(text: string, voiceId: string, signal?: AbortSignal): Promise<Blob> {
   const res = await fetch(`${apiUrl}/agent/tts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "audio/mpeg", ...authHeaders() },
+    headers: { "Content-Type": "application/json", Accept: "audio/mpeg", ...(await authed()) },
     body: JSON.stringify({ text, voice_id: voiceId }),
     signal,
   });
@@ -112,11 +144,58 @@ export async function fetchTts(text: string, voiceId: string, signal?: AbortSign
   return res.blob();
 }
 
-/** POST /agent/live-token (Gemini Live, Tier A). */
-export function liveToken() {
+export type LiveTokenGemini = {
+  provider: "gemini";
+  token: string;
+  model: string;
+  expires_at: string;
+  conversation_id: string;
+  voice?: string;
+  system_instruction?: string;
+  /** camelCase LiveConnectConfig: pass as-is to ai.live.connect */
+  config: Record<string, unknown>;
+};
+export type LiveTokenCaimex = {
+  provider: "caimex";
+  url: string;
+  ticket: string;
+  expires_in: number;
+  conversation_id: string;
+  config: { instructions?: string };
+};
+export type LiveTokenResponse = LiveTokenGemini | LiveTokenCaimex;
+
+/** POST /agent/live-token {conversation_id?, page?, voice?} (Tier A). Single-use, start within 2 min. */
+export function liveToken(body: { conversation_id?: string; page?: string; voice?: string } = {}) {
   if (isMockApi) return Promise.reject(new AgentApiError(501, "live_unavailable_in_mock"));
-  return post<{ token: string; model: string; expires_at: string }>(`/agent/live-token`, {});
+  return post<LiveTokenResponse>(`/agent/live-token`, body);
 }
+
+/** POST /agent/live/tool: run a Gemini function call with the same server tools chat uses. */
+export function liveTool(body: { conversation_id: string; call_id: string; name: string; args: Record<string, unknown> }) {
+  return post<{ call_id: string; name: string; result: unknown }>(`/agent/live/tool`, body);
+}
+
+/** POST /agent/live/transcript: one finished live turn → the chat thread (message.user/done, mode live). */
+export function liveTranscript(body: { conversation_id: string; role: "user" | "agent"; text: string; device?: string }) {
+  return post<{ message_id: string | null }>(`/agent/live/transcript`, body);
+}
+
+/** POST /agent/stt (multipart) → {text}. Tier B fallback when the browser has no SpeechRecognition. */
+export async function serverStt(audio: Blob, language?: string): Promise<string> {
+  const fd = new FormData();
+  fd.append("file", audio, audio.type.includes("ogg") ? "speech.ogg" : audio.type.includes("mp4") ? "speech.m4a" : "speech.webm");
+  if (language) fd.append("language", language);
+  const res = await fetch(`${apiUrl}/agent/stt`, { method: "POST", headers: await authed(), body: fd });
+  if (!res.ok) {
+    check401(res);
+    throw new AgentApiError(res.status, "stt_failed");
+  }
+  return ((await res.json()) as { text?: string }).text ?? "";
+}
+
+/** Absolute URL for a server audio path such as `negotiation.move.audio_url`. */
+export const audioUrl = (path: string) => (/^https?:/.test(path) ? path : `${apiUrl}${path}`);
 
 /** GET /health, returning the round-trip in ms. */
 export async function pingHealth(signal?: AbortSignal): Promise<number> {

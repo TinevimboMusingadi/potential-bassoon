@@ -21,7 +21,8 @@ export type ChatMessage = {
   agent_id?: string;
   text: string;
   streaming: boolean;
-  mode?: "chat" | "voice";
+  /** chat (typed) · voice (push-to-talk) · live (Gemini Live transcript) */
+  mode?: "chat" | "voice" | "live";
   device?: string;
   voice_id?: string;
   ts: string;
@@ -107,7 +108,7 @@ export type RealtimeState = {
   apply: (ev: RealtimeEvent) => void;
   applyMany: (evs: RealtimeEvent[]) => void;
   setConnection: (c: ConnectionStatus, transport?: "mock" | "ws") => void;
-  localUserMessage: (m: { text: string; mode: "chat" | "voice"; queued?: boolean; toNegotiation?: string }) => string;
+  localUserMessage: (m: { text: string; mode: "chat" | "voice" | "live"; queued?: boolean; toNegotiation?: string }) => string;
   localPatch: (localId: string, patch: Partial<ChatMessage>) => void;
   localApproval: (key: string, status: Approval["status"]) => void;
   reset: () => void;
@@ -187,6 +188,7 @@ function reduce(d: Draft, ev: RealtimeEvent) {
           agent_id: x.agent_id,
           text: x.text,
           voice_id: x.voice_id,
+          mode: x.mode ?? prev?.mode,
           streaming: false,
         },
       };
@@ -232,7 +234,8 @@ function reduce(d: Draft, ev: RealtimeEvent) {
       const a: UiAction = { ...ev.data, id: ev.id, ts };
       d.uiActions = [...d.uiActions.slice(-49), a];
       d.lastUiAction = a;
-      if (a.say) pushItem(d, "activity", String(ev.id), ts);
+      // Mock lines carry `say`; real backend actions carry `source` (caimex / gemini): show both.
+      if (a.say || a.source) pushItem(d, "activity", String(ev.id), ts);
       break;
     }
     case "negotiation.started": {
@@ -342,7 +345,7 @@ function reduce(d: Draft, ev: RealtimeEvent) {
       const x = ev.data;
       d.exchanges = { ...d.exchanges, [x.order_id]: { ...x, ts } };
       pushItem(d, "exchange", x.order_id, ts);
-      if (x.status !== "quoted" && x.status !== "held") {
+      if (!["quoted", "approval", "held"].includes(x.status)) {
         const key = approvalKey("exchange", x.order_id);
         const a = d.approvals[key];
         if (a && a.status !== "approved") d.approvals = { ...d.approvals, [key]: { ...a, status: "approved" } };
@@ -379,8 +382,10 @@ export const useRealtime = create<RealtimeState>()((set, get) => ({
     set((s) => {
       const d: Draft = { ...s };
       for (const ev of evs) {
-        if (ev.id <= d.lastEventId) continue; // replay/dup guard
-        d.lastEventId = ev.id;
+        if (ev.id >= 0) {
+          if (ev.id <= d.lastEventId) continue; // replay/dup guard
+          d.lastEventId = ev.id;
+        } // id < 0: ephemeral (presence), never persisted or replayed
         reduce(d, ev);
       }
       return d;

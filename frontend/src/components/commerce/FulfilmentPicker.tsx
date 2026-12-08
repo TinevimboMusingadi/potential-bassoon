@@ -1,10 +1,14 @@
 "use client";
 import { Check, Loader2, MapPin, Store, Truck } from "lucide-react";
 import { useMemo, useState } from "react";
+import { isMockApi } from "@/api/config";
+import { DELIVERY_FEE } from "@/commerce/seed-state";
 import type { Fulfilment, Order } from "@/commerce/types";
 import { Button } from "@/components/ui/button";
 import { cn, formatAit } from "@/lib/utils";
 import { formatSlot } from "./bits";
+
+const REAL_DEFAULT_DELIVERY_FEE = 20;
 
 const SHOP_ADDRESS: Record<string, string> = {
   "harare-tailoring": "Shop 12, Fife Avenue Shopping Centre, Harare",
@@ -49,6 +53,10 @@ export function FulfilmentPicker({
   const slots = useMemo(() => upcomingSlots(), []);
   const [slot, setSlot] = useState<string | null>(order.slot_at ?? null);
   const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  // Real API: delivery_fee is 0 until delivery is chosen; show the shop's flat fee up front.
+  // (the backend's Shop.delivery_fee_ait defaults to 20 for every seeded shop).
+  const fee = order.delivery_fee || (isMockApi ? DELIVERY_FEE[order.shop.slug] : REAL_DEFAULT_DELIVERY_FEE) || 0;
   const shopAddress = SHOP_ADDRESS[order.shop.slug] ?? order.shop.name;
 
   if ((!editing && order.fulfilment) || locked) {
@@ -87,16 +95,22 @@ export function FulfilmentPicker({
         e.preventDefault();
         if (!canSave) return;
         setSaving(true);
-        await onSave({ mode, address: mode === "delivery" ? address.trim() : undefined, slot_at: mode === "delivery" ? (slot ?? undefined) : undefined });
-        setSaving(false);
-        setEditing(false);
+        setErr(null);
+        try {
+          await onSave({ mode, address: mode === "delivery" ? address.trim() : undefined, slot_at: mode === "delivery" ? (slot ?? undefined) : undefined });
+          setEditing(false);
+        } catch (e2) {
+          setErr(e2 instanceof Error ? e2.message : "Couldn't save. Try again.");
+        } finally {
+          setSaving(false);
+        }
       }}
     >
       <div role="radiogroup" aria-label="How do you want it?" className="grid grid-cols-2 gap-3">
         {(
           [
             { v: "pickup", icon: Store, title: "Pickup", sub: "Free · at the shop" },
-            { v: "delivery", icon: Truck, title: "Delivery", sub: `+${formatAit(order.delivery_fee)} AIT · Harare` },
+            { v: "delivery", icon: Truck, title: "Delivery", sub: `+${formatAit(fee)} AIT · Harare` },
           ] as const
         ).map((o) => {
           const on = mode === o.v;
@@ -174,11 +188,16 @@ export function FulfilmentPicker({
         </div>
       )}
 
+      {err && (
+        <p role="alert" className="text-[13px] text-danger">
+          {err}
+        </p>
+      )}
       <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
         <div>
           <p className="text-[12px] text-muted">Total</p>
           <p className="tabular text-[17px] font-medium text-fg">
-            {formatAit(order.price + (mode === "delivery" ? order.delivery_fee : 0))} <span className="text-[13px] text-muted">AIT</span>
+            {formatAit(order.price + (mode === "delivery" ? fee : 0))} <span className="text-[13px] text-muted">AIT</span>
           </p>
         </div>
         <div className="flex gap-2">

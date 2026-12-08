@@ -3,7 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Info, Loader2, MessageSquareText, RefreshCw, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { useCommerceReady, useOnboarding } from "@/commerce/hooks";
+import { isRealCommerce, useCommerceReady, useOnboarding } from "@/commerce/hooks";
+import { SignInNote } from "./WalletView";
+import type { CaimexAccountStatus } from "@/commerce/types";
 import { Button } from "@/components/ui/button";
 import { cn, formatAit } from "@/lib/utils";
 import { Orb } from "@/visuals/Orb";
@@ -51,6 +53,7 @@ export function WelcomeFlow() {
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [usd, setUsd] = useState(5);
+  const [err, setErr] = useState<string | null>(null);
   const phone = ob.phone || (digits ? `+263 ${formatLocal(digits)}` : "");
 
   if (!ready)
@@ -76,6 +79,8 @@ export function WelcomeFlow() {
         Just your phone number. It&rsquo;s your musika account and your own Caimex AI account, in one.
       </p>
 
+      {isRealCommerce && !ob.signedIn && <SignInNote />}
+
       {/* step 1: phone + name */}
       <section className="mt-10" aria-labelledby="step-account">
         <StepLabel n={1} id="step-account" done={!!ob.caimex}>
@@ -88,8 +93,15 @@ export function WelcomeFlow() {
               e.preventDefault();
               if (digits.length < 9 || !name.trim()) return;
               setSubmitting(true);
-              await ob.onboard(`+263 ${formatLocal(digits)}`, name.trim());
-              setSubmitting(false);
+              setErr(null);
+              try {
+                // Real API: send E.164 without spaces, the same form the backend stores phones in.
+                await ob.onboard(isRealCommerce ? `+263${digits}` : `+263 ${formatLocal(digits)}`, name.trim());
+              } catch (e2) {
+                setErr(e2 instanceof Error ? e2.message : "Something went wrong. Try again.");
+              } finally {
+                setSubmitting(false);
+              }
             }}
           >
             <label htmlFor="welcome-phone" className="sr-only">
@@ -111,8 +123,15 @@ export function WelcomeFlow() {
             </Button>
             <p className="flex gap-2 text-[12px] text-muted">
               <Info className="mt-0.5 size-3.5 shrink-0" />
-              Demo: a number ending in 000 already has a Caimex account; ending in 111, the SMS fails first time.
+              {isRealCommerce
+                ? "Demo (MockPay rail): a number ending in 0409 already has a Caimex account; 0503 queues the SMS; 0000 sends no SMS."
+                : "Demo: a number ending in 000 already has a Caimex account; ending in 111, the SMS fails first time."}
             </p>
+            {err && (
+              <p role="alert" className="text-[13px] text-danger" data-agent-id="welcome-error">
+                {err}
+              </p>
+            )}
           </form>
         ) : (
           <CaimexStatus
@@ -123,7 +142,11 @@ export function WelcomeFlow() {
             resending={resending}
             onResend={async () => {
               setResending(true);
-              await ob.resend();
+              try {
+                await ob.resend();
+              } catch (e2) {
+                setErr(e2 instanceof Error ? e2.message : "Couldn't resend");
+              }
               setResending(false);
             }}
             onReset={ob.reset}
@@ -197,9 +220,28 @@ export function WelcomeFlow() {
                   </button>
                 ))}
               </div>
-              <Button size="lg" className="mt-4 w-full" onClick={() => ob.startTopup(usd)} data-agent-id="topup-ecocash">
+              <Button size="lg" className="mt-4 w-full" onClick={async () => {
+                  setErr(null);
+                  try {
+                    await ob.startTopup(usd);
+                  } catch (e) {
+                    setErr(e instanceof Error ? e.message : "Top-up failed");
+                  }
+                }}
+                data-agent-id="topup-ecocash"
+              >
                 <Smartphone /> Pay ${usd.toFixed(2)} with EcoCash
               </Button>
+              {ob.topup.status === "failed" && (
+                <p role="alert" className="mt-3 text-center text-[13px] text-danger">
+                  The EcoCash payment didn&rsquo;t go through. Nothing was charged. Try again.
+                </p>
+              )}
+              {err && ob.caimex && (
+                <p role="alert" className="mt-3 text-center text-[13px] text-danger">
+                  {err}
+                </p>
+              )}
               <p className="mt-3 text-center text-[12px] text-muted">
                 MockPay in the demo: same flow and events as Paynow, no real money moves.
               </p>
@@ -238,8 +280,8 @@ function CaimexStatus({
 }: {
   name: string;
   phone: string;
-  status: "created" | "pending_sign_in" | "active" | "exists_elsewhere";
-  sent: boolean;
+  status: CaimexAccountStatus;
+  sent: boolean | null;
   resending: boolean;
   onResend: () => void;
   onReset: () => void;
@@ -281,7 +323,7 @@ function CaimexStatus({
             <span className="tabular rounded-full bg-surface-2 px-2.5 py-1 text-[11px] text-muted">
               caimex · {status.replace("_", " ")}
             </span>
-            {status !== "exists_elsewhere" && (
+            {status !== "exists_elsewhere" && !isRealCommerce && (
               <span className="tabular rounded-full bg-[color-mix(in_oklab,var(--success)_12%,transparent)] px-2.5 py-1 text-[11px] text-success">
                 +100 AIT welcome
               </span>

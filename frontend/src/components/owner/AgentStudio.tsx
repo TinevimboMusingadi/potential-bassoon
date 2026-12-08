@@ -32,7 +32,8 @@ export function AgentStudio() {
 
 function PersonaForm({ agent, tint, onSave }: { agent: OwnerAgent; tint: string; onSave: (a: OwnerAgent) => Promise<void> }) {
   const [a, setA] = useState(agent);
-  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [err, setErr] = useState<string | null>(null);
   const dirty = JSON.stringify(a) !== JSON.stringify(agent);
   const set = <K extends keyof OwnerAgent>(k: K, v: OwnerAgent[K]) => {
     setA((x) => ({ ...x, [k]: v }));
@@ -45,8 +46,14 @@ function PersonaForm({ agent, tint, onSave }: { agent: OwnerAgent; tint: string;
       onSubmit={async (e) => {
         e.preventDefault();
         setState("saving");
-        await onSave(a);
-        setState("saved");
+        setErr(null);
+        try {
+          await onSave(a);
+          setState("saved");
+        } catch (e2) {
+          setErr(e2 instanceof Error ? e2.message : "Couldn't save");
+          setState("error");
+        }
       }}
       data-agent-id="agent-studio"
     >
@@ -128,6 +135,11 @@ function PersonaForm({ agent, tint, onSave }: { agent: OwnerAgent; tint: string;
       </div>
 
       <div className="mt-6 flex items-center justify-end gap-3 border-t border-border pt-5">
+        {state === "error" && err && (
+          <span role="alert" className="text-[13px] text-danger">
+            {err}
+          </span>
+        )}
         {state === "saved" && !dirty && (
           <span className="inline-flex items-center gap-1 text-[13px] text-success">
             <Check className="size-3.5" /> Saved. Live on the next chat.
@@ -179,15 +191,23 @@ function FloorRow({ p, onSave }: { p: OwnerProduct; onSave: (id: string, patch: 
   const [floor, setFloor] = useState(String(p.floor_price));
   const [stock, setStock] = useState(String(p.stock));
   const [saved, setSaved] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const f = parseInt(floor, 10);
-  const invalid = !Number.isFinite(f) || f <= 0 || f > p.price;
+  // The server requires 0 < floor < list price.
+  const invalid = !Number.isFinite(f) || f <= 0 || f >= p.price;
   const commit = async () => {
     const patch: { floor_price?: number; stock?: number } = {};
     if (!invalid && f !== p.floor_price) patch.floor_price = f;
     const st = parseInt(stock, 10);
     if (Number.isFinite(st) && st >= 0 && st !== p.stock) patch.stock = st;
     if (!Object.keys(patch).length) return;
-    await onSave(p.id, patch);
+    setErr(null);
+    try {
+      await onSave(p.id, patch);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Couldn't save");
+      return;
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 1400);
   };
@@ -200,6 +220,7 @@ function FloorRow({ p, onSave }: { p: OwnerProduct; onSave: (id: string, patch: 
           <p className="truncate text-[13px] font-medium text-fg">{p.title}</p>
           <p className="tabular text-[11px] text-muted">
             up to {margin}% off{saved && <span className="ml-1.5 text-success">· saved</span>}
+            {err && <span className="ml-1.5 text-danger">· {err}</span>}
           </p>
         </div>
       </div>

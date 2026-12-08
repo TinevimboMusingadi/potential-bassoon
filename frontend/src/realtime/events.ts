@@ -1,12 +1,33 @@
 /**
  * WebSocket event contract (agentcom/contracts/events.md v0.1) as zod schemas.
  * Every event is `{id, type, room, ts, data}`; `data` is validated per `type`.
- * Shapes here must match the contract exactly; do not add fields without a contract change.
+ * Schemas accept what the deployed backend really sends (looseObject + tolerant optionals): extra keys
+ * are kept, nullable extras don't fail. Unknown event *types* are still ignored (returns null).
  */
 import { z } from "zod";
 import { ProductCardSchema } from "@/api/types";
 
 const int = z.number().int();
+
+// ---- tolerance helpers -------------------------------------------------------------------------
+// The backend adds fields over time (audio_url, source, mode "live", extras…). Every object here is
+// `looseObject` (unknown keys are kept, never rejected) and optional extras default instead of failing,
+// so an additive backend change never silently drops an event.
+const str = z.string();
+/** null/undefined → "" */
+const strish = z.string().nullish().transform((v) => v ?? "");
+/** null → undefined (keeps `field?: T` types) */
+const opt = <T extends z.ZodTypeAny>(t: T) =>
+  t
+    .nullish()
+    .transform((v) => (v ?? undefined) as z.infer<T> | undefined)
+    .optional();
+const stripNulls = (v: unknown) =>
+  v && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v as Record<string, unknown>).filter(([, x]) => x !== null))
+    : v;
+/** ProductCard as the backend sends it (nullable optional fields, extra keys). */
+export const EventProductSchema = z.preprocess(stripNulls, ProductCardSchema.loose());
 
 // ---- shared shapes ---------------------------------------------------------------------------
 export const OrderStatusSchema = z.enum([
@@ -18,157 +39,189 @@ export const OrderStatusSchema = z.enum([
   "refunded",
 ]);
 /** api.md `Order` */
-export const OrderSchema = z.object({
-  id: z.string(),
-  shop: z.object({ slug: z.string(), name: z.string() }),
-  product: ProductCardSchema,
+export const OrderSchema = z.looseObject({
+  id: str,
+  shop: z.looseObject({ slug: str, name: str }),
+  product: EventProductSchema,
   size: z.string().nullish(),
   price: int,
-  fulfilment: z.enum(["pickup", "delivery"]).nullable(),
-  delivery_fee: int,
+  fulfilment: z.enum(["pickup", "delivery"]).nullable().catch(null),
+  delivery_fee: int.nullish().transform((v) => v ?? 0),
   address: z.string().nullish(),
   slot_at: z.string().nullish(),
   status: OrderStatusSchema,
-  created_at: z.string(),
+  created_at: strish,
 });
 export type Order = z.infer<typeof OrderSchema>;
 
-export const NegotiationShopSchema = z.object({
-  id: z.string(),
-  slug: z.string(),
-  name: z.string(),
-  agent_name: z.string(),
-  voice_id: z.string(),
-  theme_color: z.string(),
+export const NegotiationShopSchema = z.looseObject({
+  id: str,
+  slug: str,
+  name: str,
+  agent_name: str,
+  voice_id: strish,
+  theme_color: z.string().nullish().transform((v) => v ?? "#8B6CFF"),
 });
 export type NegotiationShop = z.infer<typeof NegotiationShopSchema>;
 
 export const MoveKindSchema = z.enum(["OPEN", "ASK", "OFFER", "COUNTER", "ACCEPT", "WALK", "ASK_HUMAN"]);
 export type MoveKind = z.infer<typeof MoveKindSchema>;
 
-const role = z.enum(["customer_agent", "store_agent"]);
-const device = z.enum(["phone", "stage", "laptop"]);
+const role = z.enum(["customer_agent", "store_agent"]).catch("customer_agent");
 export const NetModeSchema = z.enum(["normal", "low", "offline"]);
 export type NetMode = z.infer<typeof NetModeSchema>;
+/** chat (typed) · voice (push-to-talk / negotiation instruction) · live (Gemini Live transcript) */
+const msgMode = z.enum(["chat", "voice", "live"]).catch("chat");
+
+export const UiActionKindSchema = z.enum([
+  "navigate",
+  "scroll_to",
+  "highlight",
+  "click",
+  "open_stage",
+  "show_compare",
+  // D-026: the agent uses real app features
+  "type",
+  "submit",
+  "set_filter",
+  "select",
+  "open_negotiation",
+]);
+export type UiActionKind = z.infer<typeof UiActionKindSchema>;
 
 // ---- data schemas per event type -----------------------------------------------------------
 export const EventDataSchemas = {
   // Conversation
-  "message.delta": z.object({
-    conversation_id: z.string(),
-    message_id: z.string(),
+  "message.delta": z.looseObject({
+    conversation_id: str,
+    message_id: str,
     role,
-    agent_id: z.string(),
-    text_delta: z.string(),
+    agent_id: strish,
+    text_delta: strish,
   }),
-  "message.done": z.object({
-    conversation_id: z.string(),
-    message_id: z.string(),
+  "message.done": z.looseObject({
+    conversation_id: str,
+    message_id: str,
     role,
-    agent_id: z.string(),
-    text: z.string(),
-    voice_id: z.string().optional(),
+    agent_id: strish,
+    text: strish,
+    voice_id: opt(z.string()),
+    mode: opt(msgMode),
   }),
-  "message.user": z.object({
-    conversation_id: z.string(),
-    message_id: z.string(),
-    text: z.string(),
-    mode: z.enum(["chat", "voice"]),
-    device: z.string(),
+  "message.user": z.looseObject({
+    conversation_id: str,
+    message_id: str,
+    text: str,
+    mode: msgMode,
+    device: z.string().nullish().transform((v) => v ?? "phone"),
   }),
-  "search.results": z.object({ query: z.string(), products: z.array(ProductCardSchema) }),
+  "search.results": z.looseObject({ query: strish, products: z.array(EventProductSchema) }),
 
   // Computer use
-  "ui.action": z.object({
-    action: z.enum(["navigate", "scroll_to", "highlight", "click", "open_stage", "show_compare"]),
-    target: z.string(),
-    path: z.string().optional(),
-    say: z.string().optional(),
-    ms: z.number().optional(),
+  "ui.action": z.looseObject({
+    action: UiActionKindSchema,
+    target: strish,
+    path: opt(z.string()),
+    say: opt(z.string()),
+    ms: opt(z.number()),
+    /** `type`: text typed into the target input */
+    text: opt(z.string()),
+    /** `set_filter`: value for the target control */
+    value: opt(z.union([z.string(), z.number()])),
+    /** which brain emitted it (caimex chat / gemini live) */
+    source: opt(z.string()),
   }),
 
   // Negotiation
-  "negotiation.started": z.object({
-    negotiation_id: z.string(),
-    product: ProductCardSchema,
+  "negotiation.started": z.looseObject({
+    negotiation_id: str,
+    product: EventProductSchema,
     shop: NegotiationShopSchema,
     max_budget: int,
   }),
-  "negotiation.move": z.object({
-    negotiation_id: z.string(),
+  "negotiation.move": z.looseObject({
+    negotiation_id: str,
     seq: int,
     actor: z.enum(["buyer", "seller"]),
     move: MoveKindSchema,
-    amount: int.nullable(),
-    text: z.string(),
-    voice_id: z.string(),
+    amount: int.nullish().transform((v) => v ?? null),
+    text: strish,
+    voice_id: strish,
+    /** server-synthesised speech: play `${apiUrl}${audio_url}`, then send tts.done */
+    audio_url: opt(z.string()),
   }),
-  "negotiation.human": z.object({
-    negotiation_id: z.string(),
-    instruction: z.string(),
-    new_max_budget: int.optional(),
+  "negotiation.human": z.looseObject({
+    negotiation_id: str,
+    instruction: strish,
+    new_max_budget: opt(int),
+    walk: opt(z.boolean()),
   }),
-  "negotiation.settled": z.object({
-    negotiation_id: z.string(),
+  "negotiation.settled": z.looseObject({
+    negotiation_id: str,
     status: z.enum(["settled", "walked"]),
-    final_price: int.optional(),
-    saved: int.optional(),
+    final_price: opt(int),
+    saved: opt(int),
   }),
 
   // Money
-  "wallet.updated": z.object({ balance: int, held: int }),
-  "escrow.locked": z.object({ escrow_id: z.string(), negotiation_id: z.string(), amount: int }),
-  "escrow.released": z.object({ escrow_id: z.string(), amount: int, ledger_n: int }),
-  "escrow.refunded": z.object({ escrow_id: z.string(), amount: int, ledger_n: int }),
-  "approval.requested": z.object({
+  "wallet.updated": z.looseObject({ balance: int, held: int.nullish().transform((v) => v ?? 0) }),
+  "escrow.locked": z.looseObject({ escrow_id: str, negotiation_id: strish, amount: int }),
+  "escrow.released": z.looseObject({ escrow_id: str, amount: int, ledger_n: opt(int) }),
+  "escrow.refunded": z.looseObject({ escrow_id: str, amount: int, ledger_n: opt(int) }),
+  "approval.requested": z.looseObject({
     kind: z.enum(["escrow", "exchange"]),
-    ref_id: z.string(),
+    ref_id: str,
     amount: int,
-    summary: z.string(),
+    summary: strish,
   }),
-  "order.updated": z.object({ order: OrderSchema }),
-  "handover.completed": z.object({ order_id: z.string(), amount: int, shop_id: z.string(), ledger_n: int }),
-  "agent.fuel": z.object({
-    agent_type: z.enum(["sales", "customer"]),
-    agent_ref: z.string(),
-    remaining_usd: z.string().nullable(),
-    can_spend: z.boolean(),
-    cost_usd_last: z.string().optional(),
+  "order.updated": z.looseObject({ order: OrderSchema }),
+  "handover.completed": z.looseObject({ order_id: str, amount: int, shop_id: strish, ledger_n: opt(int) }),
+  "agent.fuel": z.looseObject({
+    agent_type: z.enum(["sales", "customer"]).catch("customer"),
+    agent_ref: str,
+    remaining_usd: z.string().nullable().catch(null),
+    can_spend: z.boolean().catch(true),
+    cost_usd_last: opt(z.string()),
   }),
-  "booking.created": z.object({
-    booking_id: z.string(),
-    ref: z.string(),
-    shop_name: z.string(),
-    starts_at: z.string(),
-    kind: z.string(),
+  "booking.created": z.looseObject({
+    booking_id: str,
+    ref: strish,
+    shop_name: strish,
+    starts_at: str,
+    kind: strish,
   }),
-  "payment.paid": z.object({ invoice_id: z.string(), usd: z.string(), ait: int }),
-  "exchange.status": z.object({
-    order_id: z.string(),
-    plan: z.object({ slug: z.string(), name: z.string(), price_usd: z.string() }),
+  "payment.paid": z.looseObject({ invoice_id: str, usd: z.union([z.string(), z.number()]).transform(String), ait: int }),
+  "exchange.status": z.looseObject({
+    order_id: str,
+    /** plan | refuel | … (RAIL) */
+    kind: opt(z.string()),
+    plan: z.looseObject({ slug: str, name: str, price_usd: z.union([z.string(), z.number()]).transform(String).nullish() }).nullish().transform((v) => v ?? null),
     ait_cost: int,
-    status: z.enum(["quoted", "held", "purchasing", "completed", "failed", "refunded"]),
-    error: z.string().optional(),
+    usd: opt(z.union([z.string(), z.number()]).transform(String)),
+    agent_ref: opt(z.string()),
+    status: z.string(),
+    error: opt(z.string()),
   }),
-  "caimex.account": z.object({
+  "caimex.account": z.looseObject({
     status: z.enum(["created", "pending_sign_in", "active", "exists_elsewhere"]),
-    credentials_sent: z.boolean(),
+    credentials_sent: z.boolean().catch(false),
   }),
 
   // System
-  presence: z.object({ devices: z.array(z.object({ id: z.string(), label: device })) }),
-  "net.mode": z.object({ mode: NetModeSchema, device: z.string() }),
-  error: z.object({ code: z.string(), message: z.string(), retry: z.boolean().optional() }),
+  presence: z.looseObject({ devices: z.array(z.looseObject({ id: str, label: strish })) }),
+  "net.mode": z.looseObject({ mode: NetModeSchema, device: strish }),
+  error: z.looseObject({ code: strish, message: strish, retry: opt(z.boolean()) }),
 } as const;
 
 export type EventType = keyof typeof EventDataSchemas;
 export type EventData<T extends EventType> = z.infer<(typeof EventDataSchemas)[T]>;
 
+/** `id` is null for ephemeral events (presence): mapped to -1. `ts` null → now. */
 export const EnvelopeSchema = z.object({
-  id: int,
+  id: int.nullish().transform((v) => v ?? -1),
   type: z.string(),
-  room: z.string(),
-  ts: z.string(),
+  room: strish,
+  ts: z.string().nullish().transform((v) => v ?? new Date().toISOString()),
   data: z.unknown(),
 });
 

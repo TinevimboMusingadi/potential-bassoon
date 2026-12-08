@@ -1,43 +1,127 @@
 "use client";
-import { motion } from "framer-motion";
-import { Mic } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Mic, MonitorSmartphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { formatAit } from "@/lib/utils";
-import { selectLiveNegotiation, selectPendingApproval, useRealtime } from "@/realtime/store";
-import { Orb } from "@/visuals/Orb";
+import { selectActiveNegotiation, selectPendingApproval, useRealtime } from "@/realtime/store";
+import { useGhostStatus } from "@/visuals/ghost/ghost";
+import { LiveNegotiationTheatre } from "@/visuals/live/LiveTheatre";
+import { AgentOrb } from "@/visuals/orb/AgentOrb";
 
-/** Floating glass dock: the always-available door to your agent. Reflects live agent activity. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 719px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
+/** How long a finished negotiation stays on screen (settle burst / walk-away). */
+const LINGER_MS = 9000;
+
+/**
+ * Floating glass dock: the always-available door to your agent. Reflects live agent activity:
+ * the ghost cursor driving (thinking orb), a live negotiation (compact Negotiation Theatre above the pill),
+ * a pending approval. Also the "Pair a screen" entry for the projector (/pair).
+ */
 export function AgentDock() {
   const pathname = usePathname();
-  const live = useRealtime(selectLiveNegotiation);
+  const nego = useRealtime(selectActiveNegotiation);
   const pending = useRealtime(selectPendingApproval);
+  const driving = useGhostStatus((s) => s.running);
+  const narrow = useNarrow();
+  const live = nego?.status === "live" ? nego : undefined;
+
+  // Show the theatre while live, and for a beat after it settles.
+  const [lingering, setLingering] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!nego || nego.status === "live") return;
+    setLingering(nego.id);
+    const t = setTimeout(() => setLingering(null), LINGER_MS);
+    return () => clearTimeout(t);
+  }, [nego?.id, nego?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (pathname.startsWith("/agent") || pathname.startsWith("/design")) return null;
+  const showTheatre = !!nego && (nego.status === "live" || lingering === nego.id);
+  const open = showTheatre && collapsed !== nego?.id;
+
   const label = pending
     ? `Approve ${formatAit(pending.amount)} AIT`
     : live
       ? `Negotiating with ${live.shop.agent_name}…`
-      : "Talk to your agent";
+      : driving
+        ? "Your agent is browsing…"
+        : "Talk to your agent";
+  const orbState = live ? "speaking" : pending ? "listening" : driving ? "thinking" : "idle";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 400, damping: 40, delay: 0.25 }}
-      className="pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-3 px-4"
     >
-      <Link
-        href="/agent"
-        data-agent-id="agent-dock"
-        className={`glass group pointer-events-auto flex items-center gap-3 rounded-full border py-2 pl-2 pr-2 shadow-pop transition-transform duration-200 hover:-translate-y-0.5 ${live || pending ? "ai-ring" : "border-border"}`}
-      >
-        <Orb size={36} tint={live && !pending ? live.shop.theme_color : undefined} />
-        <span className="pr-1 text-sm font-medium tracking-[-0.01em] text-fg" aria-live="polite">
-          {label}
-        </span>
-        <span className="grid size-9 place-items-center rounded-full bg-accent text-accent-fg transition-transform group-hover:scale-105">
-          <Mic className="size-4" strokeWidth={2} />
-        </span>
-      </Link>
+      <AnimatePresence>
+        {open && nego && (
+          <motion.div
+            key={nego.id}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            data-agent-id="dock-theatre"
+            className="glass pointer-events-auto relative w-[min(680px,calc(100vw-32px))] overflow-hidden rounded-[28px] border border-border shadow-pop"
+          >
+            <button
+              type="button"
+              onClick={() => setCollapsed(nego.id)}
+              aria-label="Hide the negotiation"
+              className="absolute right-3 top-3 z-10 grid size-8 place-items-center rounded-full border border-border bg-surface text-muted hover:text-fg"
+            >
+              <ChevronDown className="size-4" />
+            </button>
+            <LiveNegotiationTheatre negotiationId={nego.id} height={narrow ? 520 : 470} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <div className="flex items-center gap-2">
+        <Link
+          href="/agent"
+          data-agent-id="agent-dock"
+          onClick={(e) => {
+            // While a negotiation is live but hidden, the first tap brings the theatre back.
+            if (showTheatre && !open && nego) {
+              e.preventDefault();
+              setCollapsed(null);
+            }
+          }}
+          className={`glass group pointer-events-auto flex items-center gap-3 rounded-full border py-2 pl-2 pr-2 shadow-pop transition-transform duration-200 hover:-translate-y-0.5 ${live || pending || driving ? "ai-ring" : "border-border"}`}
+        >
+          <AgentOrb size={36} state={orbState} hue={live && !pending ? live.shop.theme_color : undefined} aria-label="" />
+          <span className="pr-1 text-sm font-medium tracking-[-0.01em] text-fg" aria-live="polite">
+            {label}
+          </span>
+          <span className="grid size-9 place-items-center rounded-full bg-accent text-accent-fg transition-transform group-hover:scale-105">
+            <Mic className="size-4" strokeWidth={2} />
+          </span>
+        </Link>
+        <Link
+          href="/pair?as=phone"
+          data-agent-id="pair-screen"
+          aria-label="Pair a screen (show the agent on a projector)"
+          title="Pair a screen"
+          className="glass pointer-events-auto grid size-[52px] place-items-center rounded-full border border-border text-muted shadow-pop transition-colors hover:text-fg"
+        >
+          <MonitorSmartphone className="size-[18px]" strokeWidth={1.75} />
+        </Link>
+      </div>
     </motion.div>
   );
 }

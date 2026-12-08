@@ -52,20 +52,69 @@ function aimPoint(el: HTMLElement): Pt {
 
 type Ripple = { id: number; x: number; y: number };
 
+/** Same route? Compares pathname + query params (order and `+`/`%20` insensitive). */
+function samePath(a: string, b: string) {
+  try {
+    const x = new URL(a, "http://x");
+    const y = new URL(b, "http://x");
+    if (x.pathname.replace(/\/$/, "") !== y.pathname.replace(/\/$/, "")) return false;
+    const norm = (u: URL) => [...u.searchParams.entries()].map(([k, v]) => `${k}=${v}`).sort().join("&");
+    return norm(x) === norm(y);
+  } catch {
+    return a === b;
+  }
+}
+
+type FieldEl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+/** The form control for a target: the element itself, or the first control inside it. */
+function fieldOf(el: HTMLElement): FieldEl | null {
+  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return el;
+  return el.querySelector<FieldEl>("input, textarea, select");
+}
+
+/** Set a React-controlled field's value so React sees it (native setter + input/change event). */
+function setFieldValue(el: FieldEl, value: string) {
+  const proto =
+    el instanceof HTMLSelectElement
+      ? HTMLSelectElement.prototype
+      : el instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, value);
+  el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+}
+
+/** Option value for a loose match ("suit" ~ "Suits", "NAVY" ~ "navy"). */
+function matchOption(sel: HTMLSelectElement, want: string): string | undefined {
+  const n = (s: string) => s.toLowerCase().trim().replace(/s$/, "");
+  const w = n(want);
+  const opts = [...sel.options];
+  return (opts.find((o) => n(o.value) === w || n(o.text) === w) ?? opts.find((o) => o.value && n(o.value).includes(w)))
+    ?.value;
+}
+
 export type GhostCursorLayerProps = {
-  /** Called for `navigate` actions (e.g. `(p) => router.push(p)`). */
-  navigate?: (path: string) => void;
+  /** Called for `navigate` actions (e.g. `(p) => router.push(p)`). Return false if the path was not followed. */
+  navigate?: (path: string) => void | boolean;
   /** Called for `open_stage` / `show_compare` (and every action, after its motion). */
   onAction?: (a: UiAction) => void;
-  /** Actually call element.click() on `click` actions. Default true. */
+  /** Actually call element.click() on `click` / `select` actions. Default true. */
   performClicks?: boolean;
+  /** Also click links on `click` (default true). The live driver turns this off: the server sends `navigate`. */
+  followLinks?: boolean;
 };
 
 /**
  * The ghost cursor (§3.3): mount once near the root. Drive it with `ghost.run(actions)`.
  * Glide (bezier, 500–700 ms) → glow ring on the target → click ripple → action. Real pointer/touch input pauses it 2 s.
  */
-export function GhostCursorLayer({ navigate, onAction, performClicks = true }: GhostCursorLayerProps) {
+export function GhostCursorLayer({
+  navigate,
+  onAction,
+  performClicks = true,
+  followLinks = true,
+}: GhostCursorLayerProps) {
   const mounted = useMounted();
   const reduced = usePrefersReducedMotion();
   const cursorEl = useRef<HTMLDivElement>(null);
@@ -81,8 +130,8 @@ export function GhostCursorLayer({ navigate, onAction, performClicks = true }: G
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const [shown, setShown] = useState(false);
   const [paused, setPaused] = useState(false);
-  const cbs = useRef({ navigate, onAction, performClicks, reduced });
-  cbs.current = { navigate, onAction, performClicks, reduced };
+  const cbs = useRef({ navigate, onAction, performClicks, followLinks, reduced });
+  cbs.current = { navigate, onAction, performClicks, followLinks, reduced };
 
   // ---- the human always wins: real input pauses the ghost for 2 s ----
   useEffect(() => {
@@ -279,52 +328,164 @@ export function GhostCursorLayer({ navigate, onAction, performClicks = true }: G
       }
     };
 
+    /** Shorter beats when the agent is far ahead of the cursor (many queued runs). */
+    const pace = (ms: number) => (cbs.current.reduced ? Math.min(ms, 250) : ghost.backlog > 4 ? ms * 0.4 : ms);
+
+    const waitFor = async (id: string, signal: AbortSignal, ms = 2500) => {
+      const t0 = performance.now();
+      let el = find(id);
+      while (!el && !signal.aborted && performance.now() - t0 < ms) {
+        await sleep(80, signal);
+        el = find(id);
+      }
+      return el;
+    };
+
+    const isHere = (path: string) => samePath(path, window.location.pathname + window.location.search);
+    /** Navigate (if not already there) and wait until the URL commits, so the next target is the new page's. */
+    const go = async (path: string, signal: AbortSignal) => {
+      const cb = cbs.current;
+      if (!cb.navigate || isHere(path)) return false;
+      if (cb.navigate(path) === false) return false;
+      const t0 = performance.now();
+      while (!signal.aborted && !isHere(path) && performance.now() - t0 < 5000) await sleep(60, signal);
+      await sleep(pace(250), signal);
+      return true;
+    };
+
+    /** Type into a (React-controlled) field, one character at a time, so it is visible. */
+    const typeInto = async (field: FieldEl, text: string, signal: AbortSignal, perChar = 60) => {
+      field.focus({ preventScroll: true });
+      if (cbs.current.reduced || field instanceof HTMLSelectElement) {
+        setFieldValue(field, text);
+        return;
+      }
+      // clear what's there (fast backspaces), then type with a little human jitter
+      let v = field.value;
+      while (v.length && !signal.aborted) {
+        v = v.slice(0, -Math.max(1, Math.ceil(v.length / 6)));
+        setFieldValue(field, v);
+        await sleep(pace(28), signal);
+      }
+      for (let i = 1; i <= text.length && !signal.aborted; i++) {
+        setFieldValue(field, text.slice(0, i));
+        await sleep(pace(perChar * (0.6 + Math.random() * 0.8)), signal);
+      }
+      if (signal.aborted) setFieldValue(field, text);
+    };
+
     const runOne = async (a: UiAction, signal: AbortSignal) => {
       await waitWhilePaused(signal);
       useGhostStatus.setState({ current: a, say: a.say ?? null });
       if (a.say) setSay(a.say);
-      const el = a.target ? find(a.target) : null;
-      if (el) {
-        await ensureInView(el, signal);
-        await glideTo(el, signal);
+      const cb = cbs.current;
+
+      // Actions whose target lives on another page: go there first (the agent "opens" it).
+      let el: HTMLElement | null = a.target ? find(a.target) : null;
+      if (!el && a.target && a.action !== "navigate") {
+        if (a.action === "type" && a.path) {
+          // the search box: open /search (bare) so the typing is visible, then fill it
+          await go(a.path.split("?")[0], signal);
+        } else if (a.action === "open_negotiation" && a.path) {
+          await go(a.path, signal);
+        }
+        const wait = a.action === "type" || a.action === "open_negotiation" ? 4500 : 2500;
+        el = await waitFor(a.target, signal, wait);
+      }
+      if (signal.aborted) return;
+
+      // glide target: forms aim at their submit button
+      const aim =
+        a.action === "submit" && el ? (el.querySelector<HTMLElement>("[type=submit]") ?? el) : el;
+      if (aim) {
+        await ensureInView(aim, signal);
+        await glideTo(aim, signal);
         await waitWhilePaused(signal);
         if (signal.aborted) return;
-        ring(el);
+        ring(aim);
       }
-      const cb = cbs.current;
       switch (a.action) {
         case "scroll_to":
-          await sleep(a.ms ?? 700, signal);
+          await sleep(pace(a.ms ?? 700), signal);
           break;
         case "highlight":
-          await sleep(a.ms ?? 1500, signal);
+          await sleep(pace(a.ms ?? 1500), signal);
           break;
         case "click":
-          await sleep(220, signal);
+          await sleep(pace(220), signal);
+          if (el) await ripple(signal);
+          // links are followed by an explicit `navigate` from the server; only click real controls
+          if (el && cb.performClicks && !signal.aborted && (cb.followLinks || !el.closest("a[href]"))) el.click();
+          await sleep(pace(a.ms ?? 500), signal);
+          break;
+        case "select":
+          await sleep(pace(180), signal);
           if (el) await ripple(signal);
           if (el && cb.performClicks && !signal.aborted) el.click();
-          await sleep(a.ms ?? 500, signal);
+          await sleep(pace(a.ms ?? 600), signal);
+          break;
+        case "type": {
+          const field = el ? fieldOf(el) : null;
+          if (field) {
+            await ripple(signal);
+            await typeInto(field, a.text ?? "", signal);
+          }
+          await sleep(pace(a.ms ?? 350), signal);
+          break;
+        }
+        case "set_filter": {
+          const field = el ? fieldOf(el) : null;
+          if (field && a.value != null) {
+            await ripple(signal);
+            const v =
+              field instanceof HTMLSelectElement ? (matchOption(field, String(a.value)) ?? null) : String(a.value);
+            if (v != null) await typeInto(field, v, signal, 45);
+          }
+          await sleep(pace(a.ms ?? 450), signal);
+          break;
+        }
+        case "submit": {
+          if (aim) {
+            await sleep(pace(160), signal);
+            await ripple(signal);
+          }
+          if (!signal.aborted) {
+            ring(null);
+            const form = el instanceof HTMLFormElement ? el : el?.closest("form");
+            if (a.path) await go(a.path, signal);
+            else form?.requestSubmit();
+          }
+          await sleep(pace(a.ms ?? 900), signal);
+          break;
+        }
+        case "open_negotiation":
+          if (el) {
+            await sleep(pace(200), signal);
+            await ripple(signal);
+          }
+          // visual only: the negotiation itself arrives as negotiation.* events
+          await sleep(pace(a.ms ?? 1100), signal);
           break;
         case "navigate":
           if (el) {
-            await sleep(200, signal);
+            await sleep(pace(200), signal);
             await ripple(signal);
           }
           if (!signal.aborted) {
             const path = a.path ?? el?.getAttribute("href") ?? null;
             ring(null);
-            if (path && cb.navigate) cb.navigate(path);
+            if (path && cb.navigate) await go(path, signal);
             else if (el && cb.performClicks) el.click();
           }
-          await sleep(a.ms ?? 900, signal);
+          await sleep(pace(a.ms ?? 600), signal);
           break;
         case "open_stage":
         case "show_compare":
           if (el) {
-            await sleep(200, signal);
+            await sleep(pace(200), signal);
             await ripple(signal);
           }
-          await sleep(a.ms ?? 600, signal);
+          await sleep(pace(a.ms ?? 600), signal);
           break;
       }
       if (!signal.aborted) cb.onAction?.(a);

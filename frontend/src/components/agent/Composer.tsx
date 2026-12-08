@@ -6,6 +6,7 @@ import { useNet } from "@/net/network";
 import { sendUserText } from "@/realtime/actions";
 import { selectLiveNegotiation, useRealtime } from "@/realtime/store";
 import { useVoice } from "@/voice/store";
+import { useLiveToggle } from "./useLiveToggle";
 
 /** Chat composer: Enter sends, Shift+Enter breaks a line. The waveform button switches to voice. */
 export function Composer({ autoFocus, className }: { autoFocus?: boolean; className?: string }) {
@@ -14,6 +15,7 @@ export function Composer({ autoFocus, className }: { autoFocus?: boolean; classN
   const net = useNet((s) => s.effective);
   const live = useRealtime(selectLiveNegotiation);
   const setMode = useVoice((s) => s.setUiMode);
+  const liveVoice = useLiveToggle();
 
   const placeholder =
     net === "offline"
@@ -79,8 +81,12 @@ export function Composer({ autoFocus, className }: { autoFocus?: boolean; classN
       ) : (
         <button
           type="button"
-          aria-label="Switch to voice"
-          onClick={() => setMode("voice")}
+          aria-label={liveVoice.tierA ? "Talk live" : "Switch to voice"}
+          onClick={() => {
+            setMode("voice");
+            // Tier A: one tap opens a hands-free Gemini Live session (inside the user gesture).
+            if (liveVoice.tierA && !liveVoice.active) void liveVoice.toggle();
+          }}
           data-agent-id="composer-voice"
           className="grid size-10 shrink-0 place-items-center rounded-full border-[1.5px] border-transparent text-accent-fg [background:linear-gradient(var(--accent),var(--accent))_padding-box,var(--musika-glow)_border-box] transition-transform active:scale-95"
         >

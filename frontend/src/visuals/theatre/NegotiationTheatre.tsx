@@ -32,6 +32,8 @@ export type NegotiationTheatreProps = {
   buyerLabel?: string;
   /** Force the stage theme (e.g. "dark" on the projector). Default: inherit. */
   theme?: "light" | "dark";
+  /** Fixed height in px (default: derived from the width; 700 in the vertical layout). */
+  height?: number;
   className?: string;
 };
 
@@ -64,6 +66,7 @@ export function NegotiationTheatre({
   onSettledAnimationDone,
   buyerLabel = "Your agent",
   theme,
+  height,
   className,
 }: NegotiationTheatreProps) {
   const lite = useLiteVisuals();
@@ -135,7 +138,7 @@ export function NegotiationTheatre({
   // ---------- geometry ----------
   const width = W || 1200;
   const vertical = width < 640;
-  const H = vertical ? 700 : clamp(width * 0.46, 500, 620);
+  const H = height ?? (vertical ? 700 : clamp(width * 0.46, 500, 620));
   const orb = vertical ? 92 : clamp(width * 0.125, 112, 196);
   const buyerP = vertical ? { x: 64, y: H - 200 } : { x: width * 0.17, y: H * 0.46 };
   const sellerP = vertical ? { x: 64, y: 168 } : { x: width * 0.83, y: H * 0.46 };

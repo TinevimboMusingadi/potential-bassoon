@@ -1,14 +1,15 @@
 "use client";
 import { motion } from "framer-motion";
-import { ArrowUpRight, CalendarDays, Check, Coins, LoaderCircle, Lock, Package, Smartphone, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, Coins, Handshake, LoaderCircle, Lock, Package, Smartphone, X } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
 import { apiUrl, isMockApi } from "@/api/config";
 import { ProductCard } from "@/components/catalogue/ProductCard";
 import { Button } from "@/components/ui/button";
 import { cn, formatAit } from "@/lib/utils";
-import { decide } from "@/realtime/actions";
+import { decide, haggle } from "@/realtime/actions";
 import type { Order } from "@/realtime/events";
-import type { Approval, Booking, ExchangeOrder, SearchResult } from "@/realtime/store";
+import { selectLiveNegotiation, useRealtime, type Approval, type Booking, type ExchangeOrder, type SearchResult } from "@/realtime/store";
 import { useSettings } from "@/stores/settings";
 
 const shell = "rounded-[var(--radius-card)] border border-border bg-surface shadow-card";
@@ -31,10 +32,44 @@ export function SearchResultsCard({ result }: { result: SearchResult }) {
             className="w-[150px] shrink-0 snap-start sm:w-[168px]"
           >
             <ProductCard product={p} lowData={low} />
+            <HaggleButton product={p} />
           </motion.div>
         ))}
       </div>
     </div>
+  );
+}
+
+function HaggleButton({ product }: { product: SearchResult["products"][number] }) {
+  const live = useRealtime(selectLiveNegotiation);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const mine = live?.product.id === product.id;
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="mt-2 h-8 w-full text-[12.5px]"
+        disabled={busy || !!live}
+        data-agent-id={`haggle-${product.id}`}
+        onClick={async () => {
+          setBusy(true);
+          setErr(null);
+          try {
+            await haggle(product);
+          } catch (e) {
+            setErr((e as Error).message || "Couldn't start");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? <LoaderCircle className="animate-spin" /> : <Handshake />}
+        {mine ? "Haggling…" : "Haggle for me"}
+      </Button>
+      {err && <p className="mt-1 text-[11px] text-danger">{err}</p>}
+    </>
   );
 }
 
@@ -215,8 +250,8 @@ export function ExchangeCard({ exchange: x }: { exchange: ExchangeOrder }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="eyebrow">Token exchange</p>
-          <p className="truncate text-[14px] font-medium text-fg">{x.plan.name}</p>
-          <p className="text-[12px] text-muted">${x.plan.price_usd} value</p>
+          <p className="truncate text-[14px] font-medium text-fg">{x.plan?.name ?? (x.kind === "refuel" ? "Agent refuel" : "Caimex plan")}</p>
+          <p className="text-[12px] text-muted">${x.plan?.price_usd ?? x.usd ?? "–"} value</p>
         </div>
         <p className="tabular text-[18px] font-medium text-fg">
           {formatAit(x.ait_cost)}

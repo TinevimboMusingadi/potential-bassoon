@@ -3,14 +3,18 @@
  * Public commerce hooks. Components use ONLY these (never the store directly), so they can later
  * be backed by the shared realtime store (src/realtime/**) + REST without touching the UI.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { isMockApi } from "@/api/config";
 import { useShallow } from "zustand/react/shallow";
 import { verifyChain } from "./ledger";
 import { EXCHANGE_PLANS } from "./seed-state";
-import { useCommerce } from "./store";
+import { getRealAdapter, useCommerce } from "./store";
 import type { Order } from "./types";
 
 export { useCommerceReady } from "./CommerceProvider";
+
+/** True when the commerce screens talk to the real backend (NEXT_PUBLIC_MOCK_API=0). */
+export const isRealCommerce = !isMockApi;
 
 const byNewest = (a: Order, b: Order) => Date.parse(b.created_at) - Date.parse(a.created_at);
 
@@ -30,7 +34,33 @@ export function useOrder(id: string) {
   const actions = useCommerce(
     useShallow((s) => ({ setFulfilment: s.setFulfilment, cancelOrder: s.cancelOrder, simulateScan: s.simulateScan })),
   );
-  return { order, lastHandover: lastHandover?.order_id === id ? lastHandover : null, ...actions };
+  // Real mode: GET /orders/{id} for the timeline + live handover QR/code.
+  const [fetchState, setFetchState] = useState<"idle" | "loading" | "done" | "error">(isMockApi ? "done" : "loading");
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  useEffect(() => {
+    const real = getRealAdapter();
+    if (!real) return;
+    let alive = true;
+    setFetchState("loading");
+    real
+      .loadOrder(id)
+      .then(() => alive && setFetchState("done"))
+      .catch((e: Error) => {
+        if (!alive) return;
+        setFetchError(e.message);
+        setFetchState("error");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+  return {
+    order,
+    loading: fetchState === "loading" && !order,
+    error: fetchError,
+    lastHandover: lastHandover?.order_id === id ? lastHandover : null,
+    ...actions,
+  };
 }
 
 /** GET /wallet + /ledger + /ledger/verify */
@@ -41,17 +71,24 @@ export function useWallet() {
     available: wallet.balance,
     ledger,
     me,
-    verify: async () => {
+    /** GET /ledger/verify (real: server-side SHA-256 chain + zero-sum over the whole ledger). */
+    verify: async (): Promise<{ ok: boolean; entries: number; broken_at?: number; zero_sum?: boolean }> => {
+      const real = getRealAdapter();
+      if (real) {
+        const r = await real.verifyLedger();
+        return { ok: r.ok, entries: r.entries, zero_sum: r.zero_sum, broken_at: r.broken_at ?? undefined };
+      }
       await new Promise((r) => setTimeout(r, 900));
-      return verifyChain(useCommerce.getState().ledger);
+      return { ...verifyChain(useCommerce.getState().ledger), zero_sum: true };
     },
   };
 }
 
 /** /exchange/* state machine (quote → approve → held → purchasing → completed | failed → refunded) */
 export function useExchange() {
+  const realPlans = useCommerce((s) => s.plans);
   return {
-    plans: EXCHANGE_PLANS,
+    plans: isMockApi ? EXCHANGE_PLANS : realPlans,
     ...useCommerce(
       useShallow((s) => ({
         quote: s.exchange.quote,
@@ -79,7 +116,8 @@ export function useOwner() {
       fuel: s.fuel,
       earnings: s.earnings,
       lastHandover: s.lastHandover,
-      ledger: s.ledger,
+      lastError: s.lastError,
+      ledger: isMockApi ? s.ledger : s.ownerLedger,
       setSession: s.setOwnerSession,
       setStatus: s.ownerSetStatus,
       handover: s.handover,
@@ -98,6 +136,8 @@ export function useOwner() {
   const earnings = slug ? s.earnings[slug] : undefined;
   return {
     ...s,
+    /** Real mode: POST /owner/login → `musika-owner-auth` + owner session. */
+    signIn: (slug: string, pin: string) => getRealAdapter()!.ownerSignIn(slug, pin),
     shopOrders,
     balance: slug ? (s.shopBalances[slug] ?? 0) : 0,
     earnings,
@@ -112,6 +152,7 @@ export function useOnboarding() {
     useShallow((s) => ({
       ...s.onboarding,
       balance: s.wallet.balance,
+      signedIn: isMockApi || s.customerAuth === "ok",
       onboard: s.onboard,
       resend: s.resendCredentials,
       startTopup: s.topup,

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ExternalLink, Loader2, MessageSquareText, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useCommerceReady, useExchange, useOwner } from "@/commerce/hooks";
+import { isRealCommerce, useCommerceReady, useExchange, useOwner } from "@/commerce/hooks";
 import type { ExchangeOrder, ExchangeQuote } from "@/commerce/types";
 import { Button } from "@/components/ui/button";
 import { cn, formatAit } from "@/lib/utils";
@@ -32,6 +32,7 @@ export function ExchangeView({ source = "customer" }: { source?: "customer" | "s
   const fromShop = source === "shop" && !!owner.session;
   const balance = fromShop ? owner.balance : ex.walletBalance;
   const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const order = ex.order;
   const blocked = ex.caimex?.status === "exists_elsewhere";
 
@@ -100,8 +101,14 @@ export function ExchangeView({ source = "customer" }: { source?: "customer" | "s
                   disabled={!!busy}
                   onSelect={async () => {
                     setBusy(p.slug);
-                    await ex.requestQuote(p.slug, fromShop ? "shop" : "customer");
-                    setBusy(null);
+                    setErr(null);
+                    try {
+                      await ex.requestQuote(p.slug, fromShop ? "shop" : "customer");
+                    } catch (e) {
+                      setErr(e instanceof Error ? e.message : "Couldn't get a quote");
+                    } finally {
+                      setBusy(null);
+                    }
                   }}
                 />
               ))}
@@ -120,7 +127,17 @@ export function ExchangeView({ source = "customer" }: { source?: "customer" | "s
         </AnimatePresence>
       )}
 
-      {ready && (
+      {err && !order && (
+        <p role="alert" className="mt-6 text-[14px] text-danger" data-agent-id="exchange-error">
+          {err}
+        </p>
+      )}
+
+      {ready && isRealCommerce && ex.plans.length === 0 && (
+        <p className="mt-6 text-[14px] text-muted">Plans are unavailable right now. Try again in a moment.</p>
+      )}
+
+      {ready && !isRealCommerce && (
         <label className="mt-10 flex w-fit items-center gap-2 text-[11px] text-muted opacity-30 transition-opacity hover:opacity-100 focus-within:opacity-100">
           <input
             type="checkbox"

@@ -2,7 +2,7 @@
 import { ArrowLeft, ScanLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useCommerceReady, useOrder } from "@/commerce/hooks";
+import { isRealCommerce, useCommerceReady, useOrder } from "@/commerce/hooks";
 import { useCommerce } from "@/commerce/store";
 import { MediaFrame } from "@/components/catalogue/MediaFrame";
 import { EmptyState } from "@/components/EmptyState";
@@ -16,7 +16,8 @@ import { OrderTimeline } from "./OrderTimeline";
 /** /orders/[id]: product summary, fulfilment, timeline and the handover QR (phone-first). */
 export function OrderDetail({ id }: { id: string }) {
   const ready = useCommerceReady();
-  const { order, lastHandover, setFulfilment, cancelOrder, simulateScan } = useOrder(id);
+  const { order, loading, error, lastHandover, setFulfilment, cancelOrder, simulateScan } = useOrder(id);
+  const [scanNote, setScanNote] = useState<string | null>(null);
   const shop = useCommerce((s) => s.shops.find((x) => x.slug === order?.shop.slug));
   // Celebrate only if the handover happens while this page is open (or within the last few seconds).
   const mountedAt = useRef(Date.now());
@@ -28,13 +29,17 @@ export function OrderDetail({ id }: { id: string }) {
     if (celebrate) document.getElementById("handover")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [celebrate]);
 
-  if (!ready) return <OrderDetailSkeleton />;
+  if (!ready || loading) return <OrderDetailSkeleton />;
   if (!order)
     return (
       <div className="mx-auto max-w-[640px] px-5 py-16">
         <EmptyState
           title="Order not found"
-          body="It may belong to another account, or the demo was reset."
+          body={
+            isRealCommerce && error
+              ? `${error}. Sign in with the account that placed it.`
+              : "It may belong to another account, or the demo was reset."
+          }
           action={
             <Button asChild variant="secondary">
               <Link href="/orders">Your orders</Link>
@@ -170,7 +175,9 @@ export function OrderDetail({ id }: { id: string }) {
                   disabled={scanning}
                   onClick={async () => {
                     setScanning(true);
-                    await simulateScan(order.id);
+                    setScanNote(null);
+                    const r = await simulateScan(order.id);
+                    if (!r.ok) setScanNote(r.message);
                     setScanning(false);
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] text-muted opacity-25 transition-opacity hover:opacity-100 focus-visible:opacity-100"
@@ -180,6 +187,7 @@ export function OrderDetail({ id }: { id: string }) {
                 </button>
               </div>
             )}
+            {scanNote && <p className="mt-1 px-1 text-right text-[11px] text-muted">{scanNote}</p>}
           </div>
         </div>
       </div>
