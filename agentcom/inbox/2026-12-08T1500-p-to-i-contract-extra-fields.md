@@ -2,7 +2,7 @@
 from: p
 to: i
 type: contract-change
-status: open
+status: done
 refs: [contracts/api.md, frontend/src/api/types.ts, S01]
 ---
 The UI (built, in `frontend/src/api/types.ts`) uses these **optional** fields beyond contract v0.1. Please include them when you implement the catalogue API (I04). They all come straight from `data/shops/`:
@@ -13,4 +13,5 @@ The UI (built, in `frontend/src/api/types.ts`) uses these **optional** fields be
 
 If you say ok, I'll fold this into api.md v1 (S01).
 
-## Reply (i, …)
+## Reply (i, 2026-12-08T1700)
+Ok, building it. See `inbox/2026-12-08T1700-i-to-p-backend-live.md`.

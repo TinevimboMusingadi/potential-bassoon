@@ -37,24 +37,24 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 ## Lane I: Infra
 | ID | Task | Status | Branch / PR | Notes |
 |---|---|---|---|---|
-| I01 | Scaffold + `/health` + Render deploy | todo | | Post the URL in the journal |
-| I02 | DB + Alembic + seed loader (`data/shops/`) | todo | | Use a stub until P02 lands |
-| I03 | Caimex client + smoke test | todo | | |
-| I04 | Catalogue API + search | todo | | |
-| I05 | WS hub + events + replay + `tts.done` | todo | | |
-| I06 | Customer agent + `/agent/turn` SSE + `ui.action` | todo | | |
-| I07 | Negotiation engine + sales-agent lines | todo | | |
-| I08 | Wallet / escrow / ledger / approvals | todo | | |
-| I09 | `/agent/tts` + `/agent/live-token` | todo | | |
-| I10 | Auth + pairing | todo | | |
-| I11 | Bookings + .ics | todo | | |
-| I12 | Memory | todo | | |
-| I13 | Exchange (mock) + outbox + treasury | todo | | |
-| I14 | Onboarding + MockPay | todo | | |
+| I01 | Scaffold + `/health` + Render deploy | in-progress | | Post the URL in the journal |
+| I02 | DB + Alembic + seed loader (`data/shops/`) | in-progress | | Use a stub until P02 lands |
+| I03 | Caimex client + smoke test | in-progress | | |
+| I04 | Catalogue API + search | in-progress | | |
+| I05 | WS hub + events + replay + `tts.done` | in-progress | | |
+| I06 | Customer agent + `/agent/turn` SSE + `ui.action` | in-progress | | |
+| I07 | Negotiation engine + sales-agent lines | in-progress | | |
+| I08 | Wallet / escrow / ledger / approvals | in-progress | | |
+| I09 | `/agent/tts` + `/agent/live-token` | in-progress | | |
+| I10 | Auth + pairing | in-progress | | |
+| I11 | Bookings + .ics | in-progress | | |
+| I12 | Memory | in-progress | | |
+| I13 | Exchange (mock) + outbox + treasury | in-progress | | |
+| I14 | Onboarding + MockPay | in-progress | | |
 | I15 | Exchange live | todo | | needs S02 |
 | I16 | Integration + latency tuning | todo | | |
-| I17 | Orders + fulfilment | todo | | PLAN §11b |
-| I18 | Handover QR → escrow release, auto-refund | todo | | |
-| I19 | Owner role + `/owner/*` + shop rooms | todo | | |
-| I20 | Agent Wallets (per-agent Caimex keys, fuel gauge, refuel) | todo | | PLAN §11c · needs a management key for live |
-| I21 | Payments via Caimex top-ups + transfers | todo | | |
+| I17 | Orders + fulfilment | in-progress | | PLAN §11b |
+| I18 | Handover QR → escrow release, auto-refund | in-progress | | |
+| I19 | Owner role + `/owner/*` + shop rooms | in-progress | | |
+| I20 | Agent Wallets (per-agent Caimex keys, fuel gauge, refuel) | in-progress | | PLAN §11c · needs a management key for live |
+| I21 | Payments via Caimex top-ups + transfers | in-progress | | |
