@@ -24,7 +24,7 @@ import { HaggleEngine, parseHumanRule, r5 } from "./negotiation";
 
 export const CUSTOMER_AGENT = { agent_id: "customer:musika", voice_id: "marin" } as const;
 const STORAGE_KEY = "musika-mock-v1";
-const START_BALANCE = 1000;
+const START_BALANCE = 2000;
 
 type Listener = (ev: RealtimeEvent) => void;
 export type TurnRequest = { conversation_id?: string; text: string; mode: "chat" | "voice"; net: "normal" | "low" };

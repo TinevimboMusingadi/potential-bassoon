@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     ait_usd: float = 0.01
     exchange_spread: float = 0.05
     commission_rate: float = 0.03
-    welcome_ait: int = 1000
+    welcome_ait: int = 2000
     promo_budget_ait: int = 200_000
     treasury_low_watermark_usd: float = 5.0
     key_encryption_secret: str = ""

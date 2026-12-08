@@ -7,6 +7,7 @@ os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{_db}")
 os.environ.setdefault("SEED_ON_START", "true")
 os.environ.setdefault("RUN_BACKGROUND", "false")
 os.environ.setdefault("TTS_PROVIDER", "caimex")  # tests mock the Caimex path; no real Gemini calls
+os.environ.setdefault("WELCOME_AIT", "1000")  # test fixtures assume 1000
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
