@@ -64,6 +64,7 @@ class Settings(BaseSettings):
     blob_backend: str = "local"  # local | s3
     blob_dir: str = str(BACKEND_DIR / "blobs")
     public_api_url: str = "http://localhost:8000"
+    public_web_url: str = ""  # frontend origin; /console loads shop images from it
     data_dir: str = str(REPO_DIR / "data" / "shops")
     seed_on_start: bool = True
     run_background: bool = True  # outbox worker, auto-refund; tests turn this off

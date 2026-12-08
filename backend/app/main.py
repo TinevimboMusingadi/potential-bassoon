@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import admin, auth, catalogue, errors
+from app import admin, auth, catalogue, console, errors
 from app.agents import router as agents_router
 from app.config import settings
 from app.db.session import create_all
@@ -50,7 +50,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_origi
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 for r in (auth.router, catalogue.router, hub.router, agents_router.router, negotiation_router.router, voice_router.router,
-          money_router.router, rail_router.router, storage_router.router, admin.router):
+          money_router.router, rail_router.router, storage_router.router, admin.router, console.router):
     app.include_router(r)
 
 
