@@ -103,6 +103,9 @@ async def ws_endpoint(ws: WebSocket, room: str, token: str = "", since: int | No
 
     user = await user_from_token(token) if token else None
     if not room_allowed(user, room):
+        # accept first so the browser actually sees code 1008 (a pre-accept close is a bare HTTP 403 → code 1006),
+        # which tells the client to drop its stale token and sign in again instead of retrying forever.
+        await ws.accept()
         await ws.close(code=1008)
         return
     await ws.accept()
