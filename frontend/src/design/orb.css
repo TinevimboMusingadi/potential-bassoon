@@ -1,0 +1,92 @@
+/*
+ * CSS Orb (static/fallback body of the agent, PLAN-PRODUCT §3.1).
+ * The WebGL Orb arrives in P05; this is the low-data / reduced-motion / placeholder version.
+ * Size via --orb-size; optional brand tint via --orb-a/--orb-b/--orb-c.
+ */
+.orb {
+  --orb-size: 40px;
+  --orb-a: var(--glow-a);
+  --orb-b: var(--glow-b);
+  --orb-c: var(--glow-c);
+  position: relative;
+  width: var(--orb-size);
+  height: var(--orb-size);
+  flex: none;
+  border-radius: 999px;
+  isolation: isolate;
+}
+.orb::before {
+  /* soft halo */
+  content: "";
+  position: absolute;
+  inset: -35%;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--orb-b) 55%, transparent), transparent 72%);
+  filter: blur(calc(var(--orb-size) * 0.12));
+  opacity: 0.55;
+  z-index: -1;
+  animation: orb-breathe 4s ease-in-out infinite;
+}
+.orb__body {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 60% at 30% 28%, rgb(255 255 255 / 0.85), transparent 60%),
+    radial-gradient(70% 70% at 75% 70%, var(--orb-c), transparent 70%),
+    radial-gradient(80% 80% at 20% 80%, var(--orb-b), transparent 70%),
+    radial-gradient(90% 90% at 70% 20%, var(--orb-a), transparent 75%),
+    var(--orb-b);
+  box-shadow:
+    inset 0 0 calc(var(--orb-size) * 0.18) rgb(255 255 255 / 0.35),
+    inset 0 calc(var(--orb-size) * -0.08) calc(var(--orb-size) * 0.2) color-mix(in oklab, var(--orb-c) 70%, black 30%);
+  animation: orb-breathe-body 4s ease-in-out infinite;
+}
+.orb__swirl {
+  position: absolute;
+  inset: -20%;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, transparent 0 20%, rgb(255 255 255 / 0.35) 30%, transparent 45% 70%, rgb(255 255 255 / 0.2) 80%, transparent 90%);
+  filter: blur(calc(var(--orb-size) * 0.08));
+  mix-blend-mode: soft-light;
+  animation: orb-spin 14s linear infinite;
+}
+.orb--static::before,
+.orb--static .orb__body,
+.orb--static .orb__swirl {
+  animation: none;
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.7;
+  }
+}
+@keyframes orb-breathe-body {
+  0%,
+  100% {
+    transform: scale(0.985);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb::before,
+  .orb__body,
+  .orb__swirl {
+    animation: none !important;
+  }
+}

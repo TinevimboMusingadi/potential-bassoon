@@ -1,0 +1,304 @@
+[
+  {
+    "id": "kk-p01",
+    "title": "Cloud White Leather Low",
+    "description": "Cut from full-grain leather with a low profile and tonal stitching, this court silhouette keeps its shape through daily wear. Pair with denim or tailoring from Monday to Sunday.",
+    "category": "sneaker",
+    "color": "white",
+    "tags": [
+      "white",
+      "full-grain leather",
+      "court",
+      "everyday",
+      "minimal",
+      "sneaker"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 195,
+    "floor_price": 154,
+    "stock": 9,
+    "rating": 4.8,
+    "reviews": 127,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Full-grain leather upper",
+      "Tonal stitching throughout",
+      "Low-profile court shape"
+    ],
+    "materials": "Full-grain leather, leather lining, cupsole"
+  },
+  {
+    "id": "kk-p02",
+    "title": "Ember Orange Runner",
+    "description": "A breathable engineered knit in ember orange over responsive foam cushioning. Light on the foot for long city days, with a white midsole that sharpens the colour.",
+    "category": "sneaker",
+    "color": "orange and white",
+    "tags": [
+      "orange",
+      "runner",
+      "knit",
+      "foam",
+      "lightweight",
+      "athleisure",
+      "sneaker"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 235,
+    "floor_price": 176,
+    "stock": 2,
+    "rating": 4.4,
+    "reviews": 78,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Engineered knit upper",
+      "Responsive foam cushioning",
+      "White midsole contrast"
+    ],
+    "materials": "Engineered knit, EVA foam, rubber outsole"
+  },
+  {
+    "id": "kk-p03",
+    "title": "Charcoal Suede Trainer",
+    "description": "Brushed charcoal suede sits on a honey-toned gum sole, a pairing that lifts denim and twill alike. A quiet trainer with texture, made for weekends and easy Fridays.",
+    "category": "sneaker",
+    "color": "charcoal",
+    "tags": [
+      "charcoal",
+      "suede",
+      "gum sole",
+      "casual",
+      "weekend",
+      "sneaker"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 190,
+    "floor_price": 137,
+    "stock": 2,
+    "rating": 4.2,
+    "reviews": 33,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Brushed charcoal suede",
+      "Natural gum rubber sole",
+      "Low-profile everyday shape"
+    ],
+    "materials": "Cow suede, gum rubber sole"
+  },
+  {
+    "id": "kk-p04",
+    "title": "Black Leather High-Top",
+    "description": "Smooth black leather rises to a padded collar that cushions the ankle, finished with waxed laces and a stitched toe. Wear it with cuffed denim or under a field jacket.",
+    "category": "sneaker",
+    "color": "black",
+    "tags": [
+      "black",
+      "leather",
+      "high-top",
+      "padded collar",
+      "streetwear",
+      "evening",
+      "sneaker"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 265,
+    "floor_price": 197,
+    "stock": 24,
+    "rating": 4.4,
+    "reviews": 24,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Padded ankle collar",
+      "Smooth black leather",
+      "Waxed cotton laces"
+    ],
+    "materials": "Smooth leather, padded collar, rubber cupsole"
+  },
+  {
+    "id": "kk-p05",
+    "title": "Sand Canvas Classic",
+    "description": "Woven from organic canvas in a sand beige that pairs with everything, this lace-up keeps things simple. A summer staple for markets, campuses and long walks home.",
+    "category": "sneaker",
+    "color": "sand beige",
+    "tags": [
+      "sand",
+      "canvas",
+      "organic cotton",
+      "casual",
+      "summer",
+      "everyday",
+      "sneaker"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 140,
+    "floor_price": 98,
+    "stock": 7,
+    "rating": 4.3,
+    "reviews": 57,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Organic cotton canvas",
+      "Vulcanised rubber sole",
+      "Six-eyelet lace-up"
+    ],
+    "materials": "Organic cotton canvas, vulcanised rubber sole"
+  },
+  {
+    "id": "kk-p06",
+    "title": "Navy Trail Runner",
+    "description": "A water-resistant ripstop and mesh upper in navy and grey, over a lugged outsole that grips wet pavement and loose gravel alike. Built for rainy commutes and weekend trails.",
+    "category": "sneaker",
+    "color": "navy and grey",
+    "tags": [
+      "navy",
+      "trail",
+      "water-resistant",
+      "outdoor",
+      "running",
+      "grip",
+      "sneaker"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 275,
+    "floor_price": 184,
+    "stock": 3,
+    "rating": 4.6,
+    "reviews": 83,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Water-resistant ripstop upper",
+      "Lugged rubber outsole",
+      "Cushioned trail midsole"
+    ],
+    "materials": "Ripstop nylon, mesh, water-resistant membrane, lugged rubber"
+  },
+  {
+    "id": "kk-p07",
+    "title": "Cream Retro Court",
+    "description": "A cream leather court shoe with green accents at the heel and eyestay, cut on a slim vintage last. Sits easily beneath wide trousers or cropped denim.",
+    "category": "sneaker",
+    "color": "cream with green accents",
+    "tags": [
+      "cream",
+      "retro",
+      "court",
+      "leather",
+      "green accents",
+      "vintage",
+      "sneaker"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 185,
+    "floor_price": 146,
+    "stock": 14,
+    "rating": 4.2,
+    "reviews": 31,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Vintage court silhouette",
+      "Cream leather, green accents",
+      "Slim retro last"
+    ],
+    "materials": "Tumbled leather, rubber cupsole"
+  },
+  {
+    "id": "kk-p08",
+    "title": "Tan Suede Chelsea Boot",
+    "description": "Soft tan suede with elasticated gores and a pull tab, this Chelsea slips between tailoring and denim without effort. A smart-casual anchor for the cooler months.",
+    "category": "boot",
+    "color": "tan",
+    "tags": [
+      "tan",
+      "suede",
+      "chelsea boot",
+      "smart-casual",
+      "slip-on",
+      "winter",
+      "boot"
+    ],
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10",
+      "UK 11"
+    ],
+    "list_price": 270,
+    "floor_price": 189,
+    "stock": 23,
+    "rating": 4.3,
+    "reviews": 92,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Elasticated side gores",
+      "Rear pull tab",
+      "Soft tan suede"
+    ],
+    "materials": "Suede upper, leather lining, rubber sole"
+  }
+]

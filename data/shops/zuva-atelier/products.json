@@ -1,0 +1,298 @@
+[
+  {
+    "id": "za-p01",
+    "title": "Rose Silk Wrap Gown",
+    "description": "Bias-cut from lustrous silk satin that falls in fluid folds, this wrap gown ties at the waist and skims the figure. Made for weddings, galas and evenings that call for quiet drama.",
+    "category": "dress",
+    "color": "rose pink",
+    "tags": [
+      "silk",
+      "wrap gown",
+      "rose pink",
+      "wedding",
+      "gala",
+      "evening",
+      "dress",
+      "rose"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 445,
+    "floor_price": 352,
+    "stock": 9,
+    "rating": 4.7,
+    "reviews": 173,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Bias-cut silk satin",
+      "Adjustable wrap waist tie",
+      "Floor-skimming fluid drape"
+    ],
+    "materials": "100% silk satin, French seams"
+  },
+  {
+    "id": "za-p02",
+    "title": "Emerald Satin Midi",
+    "description": "A sculpted midi in heavy emerald satin, cut with a defined waist and gently flared hem. Structured enough for cocktail hours, supple enough to dance in.",
+    "category": "dress",
+    "color": "emerald green",
+    "tags": [
+      "satin",
+      "midi",
+      "emerald green",
+      "cocktail",
+      "party",
+      "dress",
+      "emerald"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 330,
+    "floor_price": 221,
+    "stock": 24,
+    "rating": 4.4,
+    "reviews": 9,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Heavy-weight emerald satin",
+      "Defined waist, flared hem",
+      "Below-the-knee cocktail length"
+    ],
+    "materials": "Heavyweight satin, fully lined"
+  },
+  {
+    "id": "za-p03",
+    "title": "Black Crepe Column Dress",
+    "description": "Cut on the column line from matte black crepe, with a discreet back zip and clean seams. The kind of evening dress that answers every invitation.",
+    "category": "dress",
+    "color": "black",
+    "tags": [
+      "crepe",
+      "column dress",
+      "black",
+      "evening",
+      "formal",
+      "dress"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 310,
+    "floor_price": 217,
+    "stock": 14,
+    "rating": 4.8,
+    "reviews": 12,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Matte stretch crepe",
+      "Clean column silhouette",
+      "Discreet concealed back zip"
+    ],
+    "materials": "Stretch crepe, fully lined"
+  },
+  {
+    "id": "za-p04",
+    "title": "Wax-Print Fit-and-Flare",
+    "description": "Dutch wax cotton in indigo and gold, tailored to a fitted bodice and full, swinging skirt. Cut for celebrations, from engagement parties to graduation photographs.",
+    "category": "dress",
+    "color": "indigo and gold wax print",
+    "tags": [
+      "wax print",
+      "cotton",
+      "fit and flare",
+      "indigo",
+      "celebration",
+      "gold",
+      "dress"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 250,
+    "floor_price": 170,
+    "stock": 19,
+    "rating": 4.4,
+    "reviews": 70,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Authentic Dutch wax cotton",
+      "Fitted bodice, full skirt",
+      "Indigo and gold pattern"
+    ],
+    "materials": "100% Dutch wax cotton"
+  },
+  {
+    "id": "za-p05",
+    "title": "Ivory Chiffon Maxi",
+    "description": "Layers of ivory silk chiffon float over a lined bodice, moving with every breeze. A considered choice for garden weddings and open-air ceremonies.",
+    "category": "dress",
+    "color": "ivory",
+    "tags": [
+      "chiffon",
+      "maxi",
+      "ivory",
+      "wedding guest",
+      "garden party",
+      "dress"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 360,
+    "floor_price": 255,
+    "stock": 18,
+    "rating": 4.4,
+    "reviews": 23,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Layered silk chiffon",
+      "Lined, opaque bodice",
+      "Soft floating maxi hem"
+    ],
+    "materials": "Silk chiffon over crepe lining"
+  },
+  {
+    "id": "za-p06",
+    "title": "Sapphire Off-Shoulder Gown",
+    "description": "Deep sapphire crepe holds an off-shoulder neckline, the bodice boned for structure and the skirt falling straight to the floor. Made for galas and formal evenings.",
+    "category": "dress",
+    "color": "sapphire blue",
+    "tags": [
+      "gown",
+      "sapphire blue",
+      "off-shoulder",
+      "gala",
+      "crepe",
+      "formal",
+      "dress",
+      "sapphire"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 460,
+    "floor_price": 337,
+    "stock": 7,
+    "rating": 4.4,
+    "reviews": 93,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Boned off-shoulder bodice",
+      "Deep sapphire crepe",
+      "Floor-length straight skirt"
+    ],
+    "materials": "Heavy crepe, internal boning"
+  },
+  {
+    "id": "za-p07",
+    "title": "Blush Pleated Midi",
+    "description": "Fine knife pleats in blush georgette fall from a softly gathered waist, light enough for daytime. Equally at home at graduations, luncheons and registry weddings.",
+    "category": "dress",
+    "color": "blush",
+    "tags": [
+      "pleated",
+      "midi",
+      "blush",
+      "georgette",
+      "graduation",
+      "daytime",
+      "dress"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 210,
+    "floor_price": 158,
+    "stock": 15,
+    "rating": 4.4,
+    "reviews": 19,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Fine knife pleats",
+      "Softly gathered waist",
+      "Light daytime georgette"
+    ],
+    "materials": "Pleated georgette, lined skirt"
+  },
+  {
+    "id": "za-p08",
+    "title": "Gold Sequin Cocktail Dress",
+    "description": "Champagne-gold sequins are hand-applied to a stretch-tulle base, catching light without shouting. A cocktail dress for parties that run past midnight.",
+    "category": "dress",
+    "color": "champagne gold",
+    "tags": [
+      "sequin",
+      "cocktail",
+      "champagne gold",
+      "party",
+      "evening",
+      "dress",
+      "champagne"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "list_price": 380,
+    "floor_price": 264,
+    "stock": 19,
+    "rating": 4.7,
+    "reviews": 59,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Hand-applied sequins",
+      "Stretch-tulle foundation",
+      "Champagne gold shimmer"
+    ],
+    "materials": "Sequins on stretch tulle, lined"
+  }
+]
