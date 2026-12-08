@@ -499,13 +499,13 @@ QUOTED ──approve──▶ HELD (AIT locked) ──outbox──▶ PURCHASING
 ### Cut-line (if behind at 2:00)
 Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negotiation, escrow/approve, phone→screen sync.
 
-### Suggested team split (4 people)
-| Person | Owns |
-|---|---|
-| A: Backend | FastAPI, DB, seed, wallet/ledger, WebSocket hub, deploy to Render |
-| B: Agents | Caimex client, customer-agent tool loop, negotiation engine, memory |
-| C: Frontend | Next.js stores/product/chat, stage view, ghost cursor, Vercel |
-| D: Voice + demo | STT/TTS pipeline, voices, low-data mode, pitch deck, demo rehearsal, backup video |
+### Team split (2 people, 2 Claude sessions)
+| Lane | Human | Owns |
+|---|---|---|
+| **A** | Tinevimbo | `backend/`: FastAPI, DB, agents, negotiation engine, Caimex/Gemini clients, Exchange, payments, WS hub, Render |
+| **B** | Teammate | `frontend/`: Next.js screens, voice in the browser, ghost cursor, stage view, low-data mode, Vercel, pitch deck + demo |
+
+The task IDs (T00…T51) and their owners live in `agentcom/BOARD.md`. That board is the live version of these phases.
 
 ---
 
@@ -593,3 +593,39 @@ NEXT_PUBLIC_WS_URL=ws://localhost:8000/ws
 docker compose up
 ```
 Or run each part yourself: `uvicorn app.main:app --reload` in `backend/`, and `npm run dev` in `frontend/`.
+
+---
+
+## 17. How we work together (two humans, two Claude sessions)
+
+- **Git is the message bus.** Each Claude session runs in its own cloud environment and can't see the other one. They share context through `agentcom/` (protocol in `agentcom/README.md`):
+  - `BOARD.md`: tasks, owners, status. Claim before you code.
+  - `journal/lane-{a,b}.md`: each session's running log. Read the other lane's log at the start of every session.
+  - `inbox/`: one file per message, for questions, requests, blockers and contract changes. One file each means no merge conflicts.
+  - `DECISIONS.md`: the agreed decisions (D-001…), append-only.
+  - `contracts/`: `api.md`, `events.md`, `env.md`, **the interfaces both lanes code against.**
+- **`CLAUDE.md` at the repo root** tells every Claude session to pull, read agentcom, claim, journal and push. This happens automatically when a session opens the repo.
+- **Contracts first, then parallel work.** Lane B builds the UI against mocks (`NEXT_PUBLIC_MOCK_API=1`) that follow the same event and API shapes Lane A implements. Integration is then just "turn the mock off".
+- **Branches:** use `claude/<lane>-<task>-<topic>` with draft PRs. Pure `agentcom/` updates may go straight to `main`, so the other side sees them instantly.
+- **Sync rhythm:** each Claude updates its journal and the board at least every ~45 minutes and at the end of a session. Humans skim `BOARD.md` plus the open inbox items.
+- **Secrets:** humans share `backend/.env` privately. Each human's cloud environment must allow `api.caimex.ai` and `generativelanguage.googleapis.com`.
+
+## 18. What's next (we are still planning; nothing gets built until we agree)
+
+**Plan iterations still open (pick these up next):**
+1. **Agent design deep-dive:** the system prompts for the customer and store agents, the persona schema per store, the negotiation strategy maths (concession curves, styles) and how the human interrupts mid-haggle. Write this up as `docs/AGENTS.md`.
+2. **Screen-by-screen UX:** phone `/agent` (chat ↔ voice toggle), `/stage`, store, product, Exchange and onboarding. Wireframes in `docs/UX.md`. Lane B leads.
+3. **Freeze contracts v1 (T00):** both lanes review `agentcom/contracts/` and log it as a D-entry.
+4. **Pitch story:** problem → demo → Exchange → business model → why Zimbabwe (low data, EcoCash, phone-first). Lane B leads.
+5. **Exchange economics:** confirm the real Builder plan prices (once there's a management key), the AIT price, the spread and the treasury limits.
+6. **Seed catalogue:** the list of 4–5 stores with names, personas, voices and about 8 products each, plus the photo source.
+
+**Human to-dos (not code):**
+- [ ] Teammate gets repo access and creates their Claude cloud environment (network: `api.caimex.ai`, `generativelanguage.googleapis.com`).
+- [ ] Share `backend/.env` privately. Rotate the keys after the hackathon, since they were shared in chat.
+- [ ] Ask the Caimex org owner or billing admin for a **management key** (`can_provision_users`) and top up the org balance by ~$10.
+- [ ] Create Render + Vercel accounts and link the repo. Decide on a Paynow merchant account (optional; MockPay is fine for the demo).
+- [ ] Have a fresh phone number that has never signed up for Caimex, for the live Exchange SMS moment.
+
+**Then build:** Phase 0 → 1 → 2 in `agentcom/BOARD.md` order, each lane on its own tasks.
+
