@@ -10,27 +10,29 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 | ID | Task | Lane | Status | Notes |
 |---|---|---|---|---|
 | S01 | Freeze contracts v1 (`api`, `events`, `env`, `data`) | P+I | todo | Each lane replies in the inbox; then add a D-entry |
-| S02 | Get a Caimex **management key** + top up the org (~$10) | Human | todo | Needed only for I15 |
+| S02 | Get Caimex **management key(s)**: key management + *create phone users and buy plans* + *take payments and send money to members*; top up the org (~$10) | Human | todo | Needed for I15, I20, I21 live |
 | S03 | End-to-end demo rehearsal ×3 + backup video | P+I | todo | |
 
 ## Lane P: Product
 | ID | Task | Status | Branch / PR | Notes |
 |---|---|---|---|---|
-| P01 | Design system (tokens, fonts, dark/light, `/design` page) | todo | | |
-| P02 | Synthetic shop data → `data/shops/` | todo | | Unblocks I02 |
-| P03 | Next.js scaffold, PWA, Vercel, mock server | todo | | |
-| P04 | Home / Shop / Product pages | todo | | |
-| P05 | The Orb (WebGL + CSS fallback), audio-reactive | todo | | |
-| P06 | `/agent` chat ⇄ voice | todo | | |
-| P07 | Voice client (STT, TTS player, tiers, Gemini Live client) | todo | | needs I09 |
-| P08 | Negotiation Theatre | todo | | |
-| P09 | Ghost cursor + `data-agent-id` | todo | | |
+| P01 | Design system (tokens, fonts, dark/light, `/design` page) | done | claude/p-P01-P04-foundation | |
+| P02 | Synthetic shop data → `data/shops/` | done | claude/p-P01-P04-foundation | Unblocks I02 |
+| P03 | Next.js scaffold, PWA, Vercel, mock server | done | claude/p-P01-P04-foundation | |
+| P04 | Home / Shop / Product pages | done | claude/p-P01-P04-foundation | |
+| P05 | The Orb (WebGL + CSS fallback), audio-reactive | in-progress | | |
+| P06 | `/agent` chat ⇄ voice | in-progress | | |
+| P07 | Voice client (STT, TTS player, tiers, Gemini Live client) | in-progress | | needs I09 |
+| P08 | Negotiation Theatre | in-progress | | |
+| P09 | Ghost cursor + `data-agent-id` | in-progress | | |
 | P10 | `/stage` + sync + `/pair` | todo | | needs I05 |
-| P11 | Wallet / ledger / approvals / booking cards | todo | | |
-| P12 | Exchange + `/welcome` onboarding | todo | | |
-| P13 | Low-data mode | todo | | |
+| P11 | Wallet / ledger / approvals / booking cards | in-progress | | |
+| P12 | Exchange + `/welcome` onboarding | in-progress | | |
+| P13 | Low-data mode | in-progress | | |
 | P14 | Mock → real API integration | todo | | needs Lane I |
 | P15 | Demo script, pitch deck | todo | | |
+| P16 | Orders UI + handover QR | in-progress | | |
+| P17 | Shop-owner dashboard + QR scanner | in-progress | | needs I19 |
 
 ## Lane I: Infra
 | ID | Task | Status | Branch / PR | Notes |
@@ -51,3 +53,8 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 | I14 | Onboarding + MockPay | todo | | |
 | I15 | Exchange live | todo | | needs S02 |
 | I16 | Integration + latency tuning | todo | | |
+| I17 | Orders + fulfilment | todo | | PLAN §11b |
+| I18 | Handover QR → escrow release, auto-refund | todo | | |
+| I19 | Owner role + `/owner/*` + shop rooms | todo | | |
+| I20 | Agent Wallets (per-agent Caimex keys, fuel gauge, refuel) | todo | | PLAN §11c · needs a management key for live |
+| I21 | Payments via Caimex top-ups + transfers | todo | | |

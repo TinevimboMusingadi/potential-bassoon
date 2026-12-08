@@ -1,0 +1,262 @@
+[
+  {
+    "id": "ml-p01",
+    "title": "Cognac Leather Briefcase",
+    "description": "Cut from full-grain vegetable-tanned hide and closed with hand saddle-stitching, this briefcase houses a padded laptop sleeve beneath its flap. Solid brass fittings and a cognac patina that deepens with daily wear.",
+    "category": "bag",
+    "color": "cognac brown",
+    "tags": [
+      "briefcase",
+      "laptop bag",
+      "office",
+      "cognac",
+      "work",
+      "leather",
+      "bag"
+    ],
+    "sizes": [],
+    "list_price": 325,
+    "floor_price": 235,
+    "stock": 8,
+    "rating": 4.7,
+    "reviews": 172,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Hand saddle-stitched in Harare",
+      "Padded laptop sleeve",
+      "Solid brass hardware"
+    ],
+    "materials": "Full-grain vegetable-tanned leather, solid brass"
+  },
+  {
+    "id": "ml-p02",
+    "title": "Dark Brown Dress Belt",
+    "description": "Cut from a single length of full-grain hide, with hand-burnished edges and a brushed steel buckle. A quiet, dark brown finish that sits neatly beneath a tailored waistband.",
+    "category": "belt",
+    "color": "dark brown",
+    "tags": [
+      "dress belt",
+      "suit",
+      "formal",
+      "dark brown",
+      "wedding",
+      "leather",
+      "belt"
+    ],
+    "sizes": [
+      "30",
+      "32",
+      "34",
+      "36",
+      "38"
+    ],
+    "list_price": 85,
+    "floor_price": 58,
+    "stock": 8,
+    "rating": 4.4,
+    "reviews": 9,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Single length of hide",
+      "Hand-burnished edges",
+      "Brushed steel buckle"
+    ],
+    "materials": "Full-grain vegetable-tanned hide, brushed steel buckle"
+  },
+  {
+    "id": "ml-p03",
+    "title": "Black Bifold Wallet",
+    "description": "A slim bifold skived down at the edges, with six card slots and two note compartments. Cut from vegetable-tanned hide, it softens to the shape of your pocket.",
+    "category": "wallet",
+    "color": "black",
+    "tags": [
+      "bifold wallet",
+      "black",
+      "everyday carry",
+      "slim",
+      "leather",
+      "gift",
+      "wallet"
+    ],
+    "sizes": [],
+    "list_price": 75,
+    "floor_price": 49,
+    "stock": 13,
+    "rating": 4.3,
+    "reviews": 62,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Six card slots",
+      "Edges skived for slimness",
+      "Saddle-stitched by hand"
+    ],
+    "materials": "Full-grain vegetable-tanned leather"
+  },
+  {
+    "id": "ml-p04",
+    "title": "Tan Weekender Holdall",
+    "description": "Sized to slip into an overhead locker, this holdall carries two days of clothing in thick vegetable-tanned hide. Hand saddle-stitched seams, solid brass fittings and a detachable shoulder strap take the strain.",
+    "category": "bag",
+    "color": "tan",
+    "tags": [
+      "weekender",
+      "holdall",
+      "travel",
+      "cabin bag",
+      "tan",
+      "leather",
+      "bag"
+    ],
+    "sizes": [],
+    "list_price": 335,
+    "floor_price": 265,
+    "stock": 12,
+    "rating": 4.7,
+    "reviews": 24,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Sized for overhead lockers",
+      "Detachable shoulder strap",
+      "Solid brass fittings"
+    ],
+    "materials": "Full-grain vegetable-tanned hide, brass fittings"
+  },
+  {
+    "id": "ml-p05",
+    "title": "Chestnut Messenger Bag",
+    "description": "A chestnut messenger for the daily round, with a padded sleeve for a laptop and a wide adjustable strap. Vegetable-tanned hide, saddle-stitched, with solid brass hardware throughout.",
+    "category": "bag",
+    "color": "chestnut brown",
+    "tags": [
+      "messenger bag",
+      "everyday carry",
+      "commute",
+      "crossbody",
+      "chestnut",
+      "leather",
+      "bag"
+    ],
+    "sizes": [],
+    "list_price": 255,
+    "floor_price": 179,
+    "stock": 6,
+    "rating": 4.7,
+    "reviews": 47,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Wide adjustable shoulder strap",
+      "Padded laptop or tablet sleeve",
+      "Saddle-stitched main seams"
+    ],
+    "materials": "Full-grain vegetable-tanned leather, brass hardware"
+  },
+  {
+    "id": "ml-p06",
+    "title": "Oxblood Card Holder",
+    "description": "Pared back to four card slots and a centre pocket for folded notes. Cut from oxblood vegetable-tanned hide, it burnishes at the edges with years of handling.",
+    "category": "wallet",
+    "color": "oxblood",
+    "tags": [
+      "card holder",
+      "minimal",
+      "oxblood",
+      "front pocket",
+      "leather",
+      "gift",
+      "wallet"
+    ],
+    "sizes": [],
+    "list_price": 68,
+    "floor_price": 54,
+    "stock": 2,
+    "rating": 4.3,
+    "reviews": 88,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Four slots, one pocket",
+      "Slips into front pockets",
+      "Edges burnished by hand"
+    ],
+    "materials": "Full-grain vegetable-tanned leather"
+  },
+  {
+    "id": "ml-p07",
+    "title": "Natural Leather Tote",
+    "description": "Left unlined so the natural tan darkens and softens with use. Wide enough for a laptop, a folio and the day's essentials.",
+    "category": "bag",
+    "color": "natural tan",
+    "tags": [
+      "tote",
+      "unlined",
+      "natural tan",
+      "work bag",
+      "everyday",
+      "leather",
+      "bag"
+    ],
+    "sizes": [],
+    "list_price": 215,
+    "floor_price": 165,
+    "stock": 6,
+    "rating": 4.9,
+    "reviews": 61,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Unlined single-hide construction",
+      "Develops patina with use",
+      "Hand-stitched handles"
+    ],
+    "materials": "Unlined full-grain vegetable-tanned leather"
+  },
+  {
+    "id": "ml-p08",
+    "title": "Braided Casual Belt",
+    "description": "Hand-braided from strips of vegetable-tanned hide, this tan belt flexes with denim and chinos alike. A brass buckle and leather keeper keep the look understated.",
+    "category": "belt",
+    "color": "tan",
+    "tags": [
+      "braided belt",
+      "casual",
+      "tan",
+      "denim",
+      "weekend",
+      "leather",
+      "belt"
+    ],
+    "sizes": [
+      "30",
+      "32",
+      "34",
+      "36",
+      "38"
+    ],
+    "list_price": 80,
+    "floor_price": 59,
+    "stock": 6,
+    "rating": 4.6,
+    "reviews": 8,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Hand-braided leather strands",
+      "Flexes with movement",
+      "Brass buckle, leather keeper"
+    ],
+    "materials": "Braided vegetable-tanned leather, brass buckle"
+  }
+]

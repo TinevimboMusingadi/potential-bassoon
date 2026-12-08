@@ -1,0 +1,409 @@
+[
+  {
+    "id": "ht-p01",
+    "title": "Navy Slim-Fit Two-Piece",
+    "description": "Cut from Super 110s wool with a half-canvas front, this navy two-piece holds a clean line through long days. Equally at home in the office, at interviews and at weddings.",
+    "category": "suit",
+    "color": "navy",
+    "tags": [
+      "suit",
+      "navy",
+      "wedding",
+      "business",
+      "wool",
+      "slim-fit"
+    ],
+    "sizes": [
+      "38R",
+      "40R",
+      "42R",
+      "44R",
+      "46R"
+    ],
+    "list_price": 450,
+    "floor_price": 342,
+    "stock": 7,
+    "rating": 4.7,
+    "reviews": 167,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Super 110s wool",
+      "Half-canvas construction",
+      "Weddings, office, interviews"
+    ],
+    "materials": "Super 110s wool, half-canvas"
+  },
+  {
+    "id": "ht-p02",
+    "title": "Charcoal Three-Piece Suit",
+    "description": "Super 120s worsted gives this charcoal three-piece a dry, precise finish, with a matching waistcoat for colder rooms and longer evenings. Wear it to board meetings, winter weddings and formal dinners.",
+    "category": "suit",
+    "color": "charcoal grey",
+    "tags": [
+      "suit",
+      "charcoal",
+      "three-piece",
+      "worsted",
+      "formal",
+      "winter"
+    ],
+    "sizes": [
+      "38R",
+      "40R",
+      "42R",
+      "44R",
+      "46R"
+    ],
+    "list_price": 560,
+    "floor_price": 445,
+    "stock": 15,
+    "rating": 4.5,
+    "reviews": 86,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Super 120s worsted",
+      "Matching waistcoat included",
+      "Dry, precise finish"
+    ],
+    "materials": "Super 120s worsted wool, half-canvas"
+  },
+  {
+    "id": "ht-p03",
+    "title": "Midnight Shawl-Collar Tuxedo",
+    "description": "Satin-faced shawl lapels and a deep midnight blue that reads darker than black under evening light. Half-canvas construction keeps the chest clean through a long night of black tie.",
+    "category": "suit",
+    "color": "midnight blue",
+    "tags": [
+      "tuxedo",
+      "black-tie",
+      "midnight-blue",
+      "evening",
+      "satin",
+      "suit"
+    ],
+    "sizes": [
+      "38R",
+      "40R",
+      "42R",
+      "44R",
+      "46R"
+    ],
+    "list_price": 620,
+    "floor_price": 406,
+    "stock": 13,
+    "rating": 4.8,
+    "reviews": 37,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Satin shawl lapels",
+      "Deep midnight blue",
+      "Made for black tie"
+    ],
+    "materials": "Wool with satin facings, half-canvas"
+  },
+  {
+    "id": "ht-p04",
+    "title": "Ivory Linen Summer Suit",
+    "description": "Woven from Irish linen and left unlined, this ivory suit is built for heat and daylight. Wear it to outdoor weddings and long lunches, and let the creasing be part of it.",
+    "category": "suit",
+    "color": "ivory",
+    "tags": [
+      "suit",
+      "linen",
+      "ivory",
+      "summer",
+      "wedding",
+      "unlined"
+    ],
+    "sizes": [
+      "38R",
+      "40R",
+      "42R",
+      "44R",
+      "46R"
+    ],
+    "list_price": 370,
+    "floor_price": 269,
+    "stock": 18,
+    "rating": 4.5,
+    "reviews": 66,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Irish linen, unlined",
+      "Built for heat",
+      "Outdoor weddings and lunches"
+    ],
+    "materials": "Irish linen, unlined"
+  },
+  {
+    "id": "ht-p05",
+    "title": "Tan Glen-Check Suit",
+    "description": "A wool-silk blend softens the glen check and gives the tan ground a quiet sheen. Half-canvas tailoring made for daytime weddings, race days and garden parties.",
+    "category": "suit",
+    "color": "tan with subtle glen check",
+    "tags": [
+      "suit",
+      "tan",
+      "glen-check",
+      "wool-silk",
+      "daytime"
+    ],
+    "sizes": [
+      "38R",
+      "40R",
+      "42R",
+      "44R",
+      "46R"
+    ],
+    "list_price": 480,
+    "floor_price": 324,
+    "stock": 13,
+    "rating": 4.8,
+    "reviews": 63,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Wool-silk blend cloth",
+      "Subtle tan glen check",
+      "Made for daytime events"
+    ],
+    "materials": "Wool-silk blend, half-canvas"
+  },
+  {
+    "id": "ht-p06",
+    "title": "Grey Flannel Double-Breasted Suit",
+    "description": "Brushed mid-grey flannel with peak lapels and a double-breasted front that sits close and warm. A cool-season suit for winter weddings, dinners and the colder end of the office.",
+    "category": "suit",
+    "color": "mid grey",
+    "tags": [
+      "suit",
+      "flannel",
+      "grey",
+      "double-breasted",
+      "winter"
+    ],
+    "sizes": [
+      "38R",
+      "40R",
+      "42R",
+      "44R",
+      "46R"
+    ],
+    "list_price": 540,
+    "floor_price": 402,
+    "stock": 11,
+    "rating": 4.5,
+    "reviews": 95,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Brushed mid-grey flannel",
+      "Peak lapels, double-breasted",
+      "Cool-season weight"
+    ],
+    "materials": "Brushed wool flannel, half-canvas"
+  },
+  {
+    "id": "ht-p07",
+    "title": "Navy Hopsack Blazer",
+    "description": "An open hopsack weave lets air move through, so this navy blazer holds up in heat and travel. Wear it with chinos and an open-collar shirt, from the office to dinner.",
+    "category": "blazer",
+    "color": "navy",
+    "tags": [
+      "blazer",
+      "navy",
+      "hopsack",
+      "summer",
+      "smart-casual"
+    ],
+    "sizes": [
+      "38R",
+      "40R",
+      "42R",
+      "44R",
+      "46R"
+    ],
+    "list_price": 310,
+    "floor_price": 217,
+    "stock": 2,
+    "rating": 4.5,
+    "reviews": 38,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Breathable open hopsack weave",
+      "Half-canvas construction",
+      "Pairs with chinos"
+    ],
+    "materials": "Hopsack wool, half-canvas"
+  },
+  {
+    "id": "ht-p08",
+    "title": "White Poplin Dress Shirt",
+    "description": "Two-ply cotton poplin with a spread collar, cut clean enough for a tie and calm enough without one. The shirt to reach for at interviews, weddings and any morning that matters.",
+    "category": "shirt",
+    "color": "white",
+    "tags": [
+      "shirt",
+      "white",
+      "poplin",
+      "formal",
+      "cotton"
+    ],
+    "sizes": [
+      "15",
+      "15.5",
+      "16",
+      "16.5",
+      "17"
+    ],
+    "list_price": 85,
+    "floor_price": 59,
+    "stock": 2,
+    "rating": 4.6,
+    "reviews": 13,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Two-ply cotton poplin",
+      "Spread collar",
+      "Takes a tie well"
+    ],
+    "materials": "Two-ply cotton poplin"
+  },
+  {
+    "id": "ht-p09",
+    "title": "Light-Blue Oxford Shirt",
+    "description": "Woven in light-blue oxford cotton with a button-down collar, soft from the first wear and better with washing. Made for smart-casual days: chinos, knitwear, weekends that still require a collar.",
+    "category": "shirt",
+    "color": "light blue",
+    "tags": [
+      "shirt",
+      "oxford",
+      "light-blue",
+      "button-down",
+      "casual"
+    ],
+    "sizes": [
+      "15",
+      "15.5",
+      "16",
+      "16.5",
+      "17"
+    ],
+    "list_price": 72,
+    "floor_price": 46,
+    "stock": 8,
+    "rating": 4.2,
+    "reviews": 70,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Light-blue oxford cotton",
+      "Button-down collar",
+      "Softens with washing"
+    ],
+    "materials": "Oxford cotton"
+  },
+  {
+    "id": "ht-p10",
+    "title": "Burgundy Silk Tie",
+    "description": "A seven-fold silk tie, folded from a single length of cloth so it carries weight without a lining. The burgundy is deep enough for business, warm enough for winter weddings.",
+    "category": "tie",
+    "color": "burgundy",
+    "tags": [
+      "tie",
+      "silk",
+      "burgundy",
+      "seven-fold",
+      "formal"
+    ],
+    "sizes": [],
+    "list_price": 55,
+    "floor_price": 40,
+    "stock": 4,
+    "rating": 4.8,
+    "reviews": 31,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Seven-fold silk",
+      "Unlined, single length",
+      "Deep burgundy tone"
+    ],
+    "materials": "Seven-fold silk"
+  },
+  {
+    "id": "ht-p11",
+    "title": "Navy Grenadine Silk Tie",
+    "description": "Italian grenadine silk, woven with a fine open texture that gives the navy depth without pattern. It knots firmly and reads well with a navy or grey suit, at work or after.",
+    "category": "tie",
+    "color": "navy",
+    "tags": [
+      "tie",
+      "grenadine",
+      "navy",
+      "silk",
+      "business"
+    ],
+    "sizes": [],
+    "list_price": 60,
+    "floor_price": 40,
+    "stock": 4,
+    "rating": 4.4,
+    "reviews": 63,
+    "image": "images/p11.webp",
+    "thumb": "images/p11_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Italian grenadine silk",
+      "Fine open texture",
+      "Knots firmly"
+    ],
+    "materials": "Italian grenadine silk"
+  },
+  {
+    "id": "ht-p12",
+    "title": "Silk Pocket Square Set",
+    "description": "Three silk pocket squares, in white, navy and burgundy, each finished with a hand-rolled edge. A simple way to lift a jacket, whether you fold a crisp line or a loose puff.",
+    "category": "accessory",
+    "color": "white, navy and burgundy",
+    "tags": [
+      "accessory",
+      "pocket-square",
+      "silk",
+      "set",
+      "wedding",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 50,
+    "floor_price": 35,
+    "stock": 3,
+    "rating": 4.7,
+    "reviews": 78,
+    "image": "images/p12.webp",
+    "thumb": "images/p12_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Set of three",
+      "Hand-rolled edges",
+      "White, navy, burgundy"
+    ],
+    "materials": "Silk, hand-rolled edges"
+  }
+]
