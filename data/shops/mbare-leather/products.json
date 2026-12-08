@@ -33,7 +33,7 @@
   {
     "id": "ml-p02",
     "title": "Dark Brown Dress Belt",
-    "description": "Cut from a single length of full-grain hide, with hand-burnished edges and a solid brass buckle. A quiet, dark brown finish that sits neatly beneath a tailored waistband.",
+    "description": "Cut from a single length of full-grain hide, with hand-burnished edges and a brushed steel buckle. A quiet, dark brown finish that sits neatly beneath a tailored waistband.",
     "category": "belt",
     "color": "dark brown",
     "tags": [
@@ -43,8 +43,7 @@
       "dark brown",
       "wedding",
       "leather",
-      "belt",
-      "dark"
+      "belt"
     ],
     "sizes": [
       "30",
@@ -64,9 +63,9 @@
     "highlights": [
       "Single length of hide",
       "Hand-burnished edges",
-      "Solid brass buckle"
+      "Brushed steel buckle"
     ],
-    "materials": "Full-grain vegetable-tanned hide, brass buckle"
+    "materials": "Full-grain vegetable-tanned hide, brushed steel buckle"
   },
   {
     "id": "ml-p03",
@@ -205,8 +204,7 @@
       "work bag",
       "everyday",
       "leather",
-      "bag",
-      "natural"
+      "bag"
     ],
     "sizes": [],
     "list_price": 215,

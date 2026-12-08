@@ -43,7 +43,7 @@ NEG = "no watermark, no hands, no faces"
 def product_prompt(style, b, p):
     extra = ""
     if p["category"] in ("watch", "smartwatch", "gift set"):
-        extra = ", sharp focus on the dial, realistic proportions, legible hands but no brand name on the dial"
+        extra = ", sharp focus on the dial, realistic proportions, clean dial with no writing, no numerals and no brand name"
     elif p["category"] in ("suit", "blazer", "dress"):
         extra = ", garment shown full length, neatly pressed, realistic tailoring details"
     subject = b["photo"]

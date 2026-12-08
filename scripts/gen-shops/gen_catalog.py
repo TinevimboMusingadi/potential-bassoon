@@ -59,6 +59,36 @@ def clean_str(s, maxlen=400):
     return s[:maxlen]
 
 
+COLOR_SKIP = {"mid", "light", "dark", "deep", "natural", "midnight", "rose", "champagne", "steel",
+              "silver", "graphite", "two-tone"}
+
+
+def norm_tags(raw, b):
+    """Lowercase, de-duplicate, max 6 model tags + category + a base colour word."""
+    tags = []
+    for t in raw:
+        t = re.sub(r"[^a-z0-9 \-]", "", clean_str(t, 30).lower()).strip()
+        if t and t not in tags and t not in COLOR_SKIP:
+            tags.append(t)
+    tags = tags[:6]
+    if b["category"] not in tags:
+        tags.append(b["category"])
+    col = re.sub(r"[^a-z\-]", "", b["color"].split()[0].lower())
+    if col and col not in COLOR_SKIP and not any(col in t for t in tags):
+        tags.append(col)
+    return tags
+
+
+def normalize(brief):
+    """Re-apply deterministic clean-up to an existing products.json (no LLM call)."""
+    pfile = DATA / brief["slug"] / "products.json"
+    prods = json.loads(pfile.read_text())
+    for b, p in zip(brief["products"], prods):
+        p["tags"] = norm_tags(p["tags"], b)
+    pfile.write_text(json.dumps(prods, indent=2, ensure_ascii=False) + "\n")
+    print(f"[{brief['slug']}] normalized")
+
+
 def build(brief, force=False):
     slug, prefix = brief["slug"], brief["prefix"]
     out = DATA / slug
@@ -100,10 +130,7 @@ def build(brief, force=False):
         price = int(round(price / 5.0) * 5) if price >= 100 else price
         ratio = rng.uniform(0.65, 0.80)
         floor = min(int(price * ratio), price - 1)
-        tags = [clean_str(t, 30).lower() for t in g.get("tags", [])][:6]
-        for t in (b["category"], b["color"].split()[0].lower()):
-            if t not in tags:
-                tags.append(t)
+        tags = norm_tags(g.get("tags", []), b)
         hl = [clean_str(h, 60).rstrip(".") for h in g.get("highlights", [])][:3]
         nn = f"{i:02d}"
         products.append({
@@ -133,13 +160,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--shop")
+    ap.add_argument("--normalize", action="store_true", help="only re-clean existing products.json")
     a = ap.parse_args()
     briefs = json.loads((HERE / "briefs.json").read_text())["shops"]
     DATA.mkdir(parents=True, exist_ok=True)
     for b in briefs:
         if a.shop and b["slug"] != a.shop:
             continue
-        build(b, a.force)
+        normalize(b) if a.normalize else build(b, a.force)
     (DATA / "index.json").write_text(json.dumps([b["slug"] for b in briefs], indent=2) + "\n")
 
 

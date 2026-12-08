@@ -9,11 +9,9 @@
       "automatic",
       "sapphire",
       "blue dial",
-      "steel",
       "everyday",
       "office",
-      "watch",
-      "silver"
+      "watch"
     ],
     "sizes": [],
     "list_price": 600,
@@ -71,7 +69,6 @@
     "tags": [
       "chronograph",
       "automatic",
-      "steel",
       "black dial",
       "sport",
       "motorsport",
@@ -137,8 +134,7 @@
       "dress",
       "gift",
       "elegant",
-      "watch",
-      "rose"
+      "watch"
     ],
     "sizes": [],
     "list_price": 420,
@@ -169,8 +165,7 @@
       "quartz",
       "everyday",
       "summer",
-      "watch",
-      "silver"
+      "watch"
     ],
     "sizes": [],
     "list_price": 185,
@@ -201,8 +196,7 @@
       "rugged",
       "everyday",
       "casual",
-      "watch",
-      "steel"
+      "watch"
     ],
     "sizes": [],
     "list_price": 230,
@@ -231,8 +225,7 @@
       "titanium",
       "health tracking",
       "fitness",
-      "lightweight",
-      "graphite"
+      "lightweight"
     ],
     "sizes": [],
     "list_price": 470,
@@ -259,12 +252,10 @@
     "tags": [
       "gmt",
       "traveller",
-      "two-tone",
       "black dial",
       "business",
       "gold",
-      "watch",
-      "steel"
+      "watch"
     ],
     "sizes": [],
     "list_price": 880,
@@ -292,7 +283,6 @@
       "skeleton",
       "automatic",
       "mechanical",
-      "steel",
       "statement",
       "evening",
       "watch"
@@ -325,8 +315,7 @@
       "presentation box",
       "interchangeable strap",
       "birthday",
-      "christmas",
-      "silver"
+      "christmas"
     ],
     "sizes": [],
     "list_price": 320,

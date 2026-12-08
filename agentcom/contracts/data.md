@@ -41,3 +41,11 @@ data/shops/
 
 ## URLs
 The seed loader turns `images/p01.webp` into **`/shops/<slug>/p01.webp`**. The frontend serves that path from `frontend/public/shops/<slug>/`, copied at build time. The API returns these paths unchanged.
+
+## Optional product fields (added by Lane P, v0.1.1; safe to ignore)
+| field | type | notes |
+|---|---|---|
+| highlights | string[] | 3 short bullet points for the product page |
+| materials | string | short phrase, e.g. "Super 110s wool, half-canvas" |
+
+`index.json` is an array of slugs in home-page order. Images: product 1200×1500 ≤180 KB, thumb 320×400 ≤25 KB, hero 1600×900 ≤250 KB, agent 512×512 ≤60 KB, all WebP.

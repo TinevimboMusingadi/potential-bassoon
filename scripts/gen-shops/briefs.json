@@ -2,136 +2,749 @@
   "photo_style": "Studio product photograph of {subject}, {color}, {materials}, centered, on a seamless warm light-grey backdrop, soft diffused key light, subtle shadow, premium e-commerce catalogue, 4:5 portrait, no text, no logos, no people, no mannequin head{extra}",
   "shops": [
     {
-      "slug": "harare-tailoring", "prefix": "ht",
+      "slug": "harare-tailoring",
+      "prefix": "ht",
       "shop": {
-        "name": "Harare Tailoring Co.", "tagline": "Sharp suits, cut in Harare.", "category": "suits",
-        "theme_color": "#1E3A8A", "city": "Harare",
-        "agent": {"name": "Tendai", "title": "Head Tailor Agent", "voice_id": "onyx", "style": "firm",
+        "name": "Harare Tailoring Co.",
+        "tagline": "Sharp suits, cut in Harare.",
+        "category": "suits",
+        "theme_color": "#1E3A8A",
+        "city": "Harare",
+        "agent": {
+          "name": "Tendai",
+          "title": "Head Tailor Agent",
+          "voice_id": "onyx",
+          "style": "firm",
           "persona": "Smooth, confident master tailor's agent. Proud of the cut, the cloth and the finishing. Speaks calmly, gives honest fit advice, holds firm on price at first, then rewards a decisive buyer. Uses light Shona phrases.",
           "greeting": "Mhoro! Welcome to Harare Tailoring. What's the occasion?",
-          "catchphrases": ["Quality speaks for itself.", "Eish, you drive a hard bargain!", "A good suit is cut, not bought."]},
-        "policies": {"fitting_call_minutes": 20, "delivery_days": 3}
+          "catchphrases": [
+            "Quality speaks for itself.",
+            "Eish, you drive a hard bargain!",
+            "A good suit is cut, not bought."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 20,
+          "delivery_days": 3
+        }
       },
       "hero_scene": "an elegant tailoring atelier still life: a navy suit jacket on a wooden valet stand, bolts of fine wool cloth, brass tailor's shears, a measuring tape and chalk on a dark walnut cutting table, warm window light, shallow depth of field",
       "avatar": "a friendly, confident Black Zimbabwean man in his thirties, neat short hair, wearing a tailored navy suit with a measuring tape draped around his neck",
       "voice_brief": "Premium menswear house. Super-fine wools, half-canvas construction, horn buttons, made-to-measure finishing in Harare.",
       "products": [
-        {"title": "Navy Slim-Fit Two-Piece", "category": "suit", "color": "navy", "band": [420, 480], "hero": true, "sizes": "suit", "photo": "a navy slim-fit two-piece suit, notch lapels, two buttons, displayed on an invisible ghost mannequin with matching trousers, crisp white shirt", "note": "Super 110s wool, half-canvas, the shop's signature; weddings, office, interviews"},
-        {"title": "Charcoal Three-Piece Suit", "category": "suit", "color": "charcoal grey", "band": [520, 600], "sizes": "suit", "photo": "a charcoal grey three-piece suit with matching waistcoat, on an invisible ghost mannequin, white shirt", "note": "Super 120s worsted, waistcoat included"},
-        {"title": "Midnight Shawl-Collar Tuxedo", "category": "suit", "color": "midnight blue", "band": [580, 650], "sizes": "suit", "photo": "a midnight-blue dinner jacket tuxedo with black satin shawl collar and matching trousers, on an invisible ghost mannequin, white dress shirt and black bow tie", "note": "black tie, satin facings"},
-        {"title": "Ivory Linen Summer Suit", "category": "suit", "color": "ivory", "band": [340, 400], "sizes": "suit", "photo": "an ivory linen two-piece summer suit, softly unstructured, on an invisible ghost mannequin, light blue shirt open collar", "note": "Irish linen, unlined, outdoor weddings, heat"},
-        {"title": "Tan Glen-Check Suit", "category": "suit", "color": "tan with subtle glen check", "band": [440, 520], "sizes": "suit", "photo": "a tan glen-check two-piece suit, on an invisible ghost mannequin, white shirt and brown knit tie", "note": "wool-silk blend, daytime events"},
-        {"title": "Grey Flannel Double-Breasted Suit", "category": "suit", "color": "mid grey", "band": [500, 580], "sizes": "suit", "photo": "a mid-grey flannel double-breasted six-button suit with peak lapels, on an invisible ghost mannequin, white shirt and navy tie", "note": "brushed flannel, peak lapels, cool-season"},
-        {"title": "Navy Hopsack Blazer", "category": "blazer", "color": "navy", "band": [280, 340], "sizes": "suit", "photo": "a single navy hopsack blazer with polished brass buttons, on an invisible ghost mannequin, no trousers visible, white open-collar shirt", "note": "breathable open weave, pairs with chinos"},
-        {"title": "White Poplin Dress Shirt", "category": "shirt", "color": "white", "band": [70, 95], "sizes": "shirt", "photo": "a crisp white cotton poplin dress shirt, neatly folded with collar up, mother-of-pearl buttons", "note": "two-ply cotton poplin, spread collar"},
-        {"title": "Light-Blue Oxford Shirt", "category": "shirt", "color": "light blue", "band": [60, 85], "sizes": "shirt", "photo": "a light-blue cotton oxford button-down shirt, neatly folded with collar up", "note": "button-down collar, smart casual"},
-        {"title": "Burgundy Silk Tie", "category": "tie", "color": "burgundy", "band": [45, 65], "sizes": "none", "photo": "a burgundy silk necktie with fine woven texture, loosely rolled and laid flat", "note": "seven-fold silk"},
-        {"title": "Navy Grenadine Silk Tie", "category": "tie", "color": "navy", "band": [50, 70], "sizes": "none", "photo": "a navy silk grenadine necktie with open-weave texture, laid flat in a gentle S curve", "note": "Italian grenadine"},
-        {"title": "Silk Pocket Square Set", "category": "accessory", "color": "white, navy and burgundy", "band": [40, 60], "sizes": "none", "photo": "a set of three folded silk pocket squares in white, navy and burgundy, fanned out neatly on a small linen-covered box", "note": "set of three, hand-rolled edges"}
+        {
+          "title": "Navy Slim-Fit Two-Piece",
+          "category": "suit",
+          "color": "navy",
+          "band": [
+            420,
+            480
+          ],
+          "hero": true,
+          "sizes": "suit",
+          "photo": "a navy slim-fit two-piece suit, notch lapels, two buttons, displayed on an invisible ghost mannequin with matching trousers, crisp white shirt",
+          "note": "Super 110s wool, half-canvas, the shop's signature; weddings, office, interviews"
+        },
+        {
+          "title": "Charcoal Three-Piece Suit",
+          "category": "suit",
+          "color": "charcoal grey",
+          "band": [
+            520,
+            600
+          ],
+          "sizes": "suit",
+          "photo": "a charcoal grey three-piece suit with matching waistcoat, on an invisible ghost mannequin, white shirt",
+          "note": "Super 120s worsted, waistcoat included"
+        },
+        {
+          "title": "Midnight Shawl-Collar Tuxedo",
+          "category": "suit",
+          "color": "midnight blue",
+          "band": [
+            580,
+            650
+          ],
+          "sizes": "suit",
+          "photo": "a midnight-blue dinner jacket tuxedo with black satin shawl collar and matching trousers, on an invisible ghost mannequin, white dress shirt and black bow tie",
+          "note": "black tie, satin facings"
+        },
+        {
+          "title": "Ivory Linen Summer Suit",
+          "category": "suit",
+          "color": "ivory",
+          "band": [
+            340,
+            400
+          ],
+          "sizes": "suit",
+          "photo": "an ivory linen two-piece summer suit, softly unstructured, on an invisible ghost mannequin, light blue shirt open collar",
+          "note": "Irish linen, unlined, outdoor weddings, heat"
+        },
+        {
+          "title": "Tan Glen-Check Suit",
+          "category": "suit",
+          "color": "tan with subtle glen check",
+          "band": [
+            440,
+            520
+          ],
+          "sizes": "suit",
+          "photo": "a tan glen-check two-piece suit, on an invisible ghost mannequin, white shirt and brown knit tie",
+          "note": "wool-silk blend, daytime events"
+        },
+        {
+          "title": "Grey Flannel Double-Breasted Suit",
+          "category": "suit",
+          "color": "mid grey",
+          "band": [
+            500,
+            580
+          ],
+          "sizes": "suit",
+          "photo": "a mid-grey flannel double-breasted six-button suit with peak lapels, on an invisible ghost mannequin, white shirt and navy tie",
+          "note": "brushed flannel, peak lapels, cool-season"
+        },
+        {
+          "title": "Navy Hopsack Blazer",
+          "category": "blazer",
+          "color": "navy",
+          "band": [
+            280,
+            340
+          ],
+          "sizes": "suit",
+          "photo": "a single navy hopsack blazer with polished brass buttons, on an invisible ghost mannequin, no trousers visible, white open-collar shirt",
+          "note": "breathable open weave, pairs with chinos"
+        },
+        {
+          "title": "White Poplin Dress Shirt",
+          "category": "shirt",
+          "color": "white",
+          "band": [
+            70,
+            95
+          ],
+          "sizes": "shirt",
+          "photo": "a crisp white cotton poplin dress shirt, neatly folded with spread collar up, mother-of-pearl buttons, no labels",
+          "note": "two-ply cotton poplin, spread collar"
+        },
+        {
+          "title": "Light-Blue Oxford Shirt",
+          "category": "shirt",
+          "color": "light blue",
+          "band": [
+            60,
+            85
+          ],
+          "sizes": "shirt",
+          "photo": "a light-blue cotton oxford button-down shirt, neatly folded with collar up",
+          "note": "button-down collar, smart casual"
+        },
+        {
+          "title": "Burgundy Silk Tie",
+          "category": "tie",
+          "color": "burgundy",
+          "band": [
+            45,
+            65
+          ],
+          "sizes": "none",
+          "photo": "a burgundy silk necktie with fine woven texture, laid flat in a gentle S curve, full length visible",
+          "note": "seven-fold silk"
+        },
+        {
+          "title": "Navy Grenadine Silk Tie",
+          "category": "tie",
+          "color": "navy",
+          "band": [
+            50,
+            70
+          ],
+          "sizes": "none",
+          "photo": "a navy silk grenadine necktie with open-weave texture, laid flat in a gentle S curve",
+          "note": "Italian grenadine"
+        },
+        {
+          "title": "Silk Pocket Square Set",
+          "category": "accessory",
+          "color": "white, navy and burgundy",
+          "band": [
+            40,
+            60
+          ],
+          "sizes": "none",
+          "photo": "a set of three folded silk pocket squares in white, navy and burgundy, fanned out neatly on a small linen-covered box",
+          "note": "set of three, hand-rolled edges"
+        }
       ]
     },
     {
-      "slug": "sable-and-steel", "prefix": "ss",
+      "slug": "sable-and-steel",
+      "prefix": "ss",
       "shop": {
-        "name": "Sable & Steel", "tagline": "Time, beautifully kept.", "category": "watches",
-        "theme_color": "#A1A1AA", "city": "Bulawayo",
-        "agent": {"name": "Rufaro", "title": "Watch Concierge Agent", "voice_id": "echo", "style": "flexible",
+        "name": "Sable & Steel",
+        "tagline": "Time, beautifully kept.",
+        "category": "watches",
+        "theme_color": "#A1A1AA",
+        "city": "Bulawayo",
+        "agent": {
+          "name": "Rufaro",
+          "title": "Watch Concierge Agent",
+          "voice_id": "echo",
+          "style": "flexible",
           "persona": "Energetic, upbeat deal-maker who loves watches and loves a bundle even more. Knows movements, sapphire and water ratings, and explains them simply. Quick to offer a strap or gift box to close a deal.",
           "greeting": "Makadii! Welcome to Sable & Steel. Looking for an everyday watch or something special?",
-          "catchphrases": ["Let's make it a bundle!", "Now that's a watch that turns heads.", "Tell you what, I'll throw in a strap."]},
-        "policies": {"fitting_call_minutes": 10, "delivery_days": 2}
+          "catchphrases": [
+            "Let's make it a bundle!",
+            "Now that's a watch that turns heads.",
+            "Tell you what, I'll throw in a strap."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 10,
+          "delivery_days": 2
+        }
       },
-      "hero_scene": "a refined watchmaker's still life: a silver automatic watch with blue dial resting on a dark slate surface beside a leather watch roll, a loupe and fine tools, cool steel-toned side light, shallow depth of field",
-      "avatar": "an energetic, smiling young Black Zimbabwean man in his late twenties with a short fade haircut, wearing a charcoal knit polo and a steel wristwatch",
+      "hero_scene": "a refined watchmaker's still life: a silver automatic watch with a plain sunburst blue dial with baton markers (no writing on the dial) resting on a dark slate surface beside a cognac leather watch roll and a brass loupe, cool steel-toned side light, shallow depth of field",
+      "avatar": "a cheerful young Black Zimbabwean man in his late twenties with a short fade haircut and a warm natural smile, natural proportions, wearing a charcoal knit polo shirt",
       "voice_brief": "Independent watch boutique. Sapphire crystals, Swiss and Japanese automatic movements, honest water ratings, steel, titanium and gold-tone cases.",
       "products": [
-        {"title": "Silver Automatic, Blue Dial", "category": "watch", "color": "silver steel with sunburst blue dial", "band": [560, 640], "hero": true, "sizes": "none", "photo": "a men's silver stainless-steel automatic wristwatch with a deep sunburst blue dial, polished baton hour markers, three hands, steel link bracelet, shown at a three-quarter angle", "note": "the hero; 40 mm, sapphire, 100 m, automatic with exhibition caseback"},
-        {"title": "Gold Dress Watch, Brown Leather", "category": "watch", "color": "gold-tone with cream dial", "band": [480, 560], "sizes": "none", "photo": "a slim gold-tone dress wristwatch with a cream dial and thin markers on a brown alligator-grain leather strap, three-quarter angle", "note": "38 mm, slim, quartz"},
-        {"title": "Steel Racing Chronograph", "category": "watch", "color": "steel with black dial and white sub-dials", "band": [640, 760], "sizes": "none", "photo": "a stainless-steel chronograph wristwatch with black dial, three white sub-dials, tachymeter bezel, steel bracelet, three-quarter angle", "note": "42 mm, automatic chronograph"},
-        {"title": "Black Ceramic Diver", "category": "watch", "color": "black", "band": [560, 680], "sizes": "none", "photo": "a black dive wristwatch with a black ceramic rotating bezel, luminous markers, on a black rubber strap, three-quarter angle", "note": "300 m, ceramic bezel, rubber strap"},
-        {"title": "Rose-Gold Ladies' Watch", "category": "watch", "color": "rose gold with mother-of-pearl dial", "band": [380, 460], "sizes": "none", "photo": "a petite rose-gold ladies' wristwatch with a mother-of-pearl dial and fine rose-gold mesh bracelet, three-quarter angle", "note": "32 mm, mother-of-pearl"},
-        {"title": "Minimalist White Dial, Mesh", "category": "watch", "color": "silver with white dial", "band": [150, 220], "sizes": "none", "photo": "a minimalist thin silver wristwatch with a clean white dial, thin black hands, no numerals, on a silver milanese mesh strap, three-quarter angle", "note": "Scandinavian minimal, quartz"},
-        {"title": "Field Watch on Olive Canvas", "category": "watch", "color": "steel with black dial, olive strap", "band": [190, 260], "sizes": "none", "photo": "a brushed steel field wristwatch with a black dial, large white Arabic numerals, on an olive green canvas strap, three-quarter angle", "note": "38 mm, rugged everyday"},
-        {"title": "Titanium Smartwatch", "category": "smartwatch", "color": "graphite titanium", "band": [420, 520], "sizes": "none", "photo": "a premium graphite titanium smartwatch with a rounded rectangular case and black screen turned off, on a dark grey sport band, three-quarter angle", "note": "health tracking, 5-day battery"},
-        {"title": "Two-Tone GMT", "category": "watch", "color": "steel and gold with black dial", "band": [820, 950], "sizes": "none", "photo": "a two-tone steel and gold GMT wristwatch with black dial, a blue and red bi-colour 24-hour bezel, jubilee-style bracelet, three-quarter angle", "note": "second time zone for travellers"},
-        {"title": "Skeleton Automatic", "category": "watch", "color": "steel with open skeleton dial", "band": [700, 820], "sizes": "none", "photo": "a stainless-steel skeleton automatic wristwatch with an open-worked dial revealing gears and balance wheel, black leather strap, three-quarter angle", "note": "visible movement"},
-        {"title": "Gift Watch Box Set", "category": "gift set", "color": "silver with navy dial", "band": [280, 360], "sizes": "none", "photo": "an open black presentation gift box holding a silver wristwatch with navy dial and a spare brown leather strap with strap-change tool", "note": "watch plus spare strap, gift-ready"},
-        {"title": "Italian Leather Watch Strap", "category": "accessory", "color": "cognac brown", "band": [60, 95], "sizes": "strap", "photo": "a single cognac brown Italian leather watch strap with contrast stitching and a brushed steel buckle, laid in a gentle curve", "note": "quick-release pins"}
+        {
+          "title": "Silver Automatic, Blue Dial",
+          "category": "watch",
+          "color": "silver steel with sunburst blue dial",
+          "band": [
+            560,
+            640
+          ],
+          "hero": true,
+          "sizes": "none",
+          "photo": "a men's silver stainless-steel automatic wristwatch with a deep sunburst blue dial, polished baton hour markers, three hands, steel link bracelet, shown at a three-quarter angle",
+          "note": "the hero; 40 mm, sapphire, 100 m, automatic with exhibition caseback"
+        },
+        {
+          "title": "Gold Dress Watch, Brown Leather",
+          "category": "watch",
+          "color": "gold-tone with cream dial",
+          "band": [
+            480,
+            560
+          ],
+          "sizes": "none",
+          "photo": "a slim gold-tone dress wristwatch with a cream dial and thin markers on a brown alligator-grain leather strap, three-quarter angle",
+          "note": "38 mm, slim, quartz"
+        },
+        {
+          "title": "Steel Racing Chronograph",
+          "category": "watch",
+          "color": "steel with black dial and white sub-dials",
+          "band": [
+            640,
+            760
+          ],
+          "sizes": "none",
+          "photo": "a stainless-steel chronograph wristwatch with black dial, three white sub-dials, tachymeter bezel, steel bracelet, three-quarter angle",
+          "note": "42 mm, automatic chronograph"
+        },
+        {
+          "title": "Black Ceramic Diver",
+          "category": "watch",
+          "color": "black",
+          "band": [
+            560,
+            680
+          ],
+          "sizes": "none",
+          "photo": "a black dive wristwatch with a black ceramic rotating bezel, luminous markers, on a black rubber strap, three-quarter angle",
+          "note": "300 m, ceramic bezel, rubber strap"
+        },
+        {
+          "title": "Rose-Gold Ladies' Watch",
+          "category": "watch",
+          "color": "rose gold with mother-of-pearl dial",
+          "band": [
+            380,
+            460
+          ],
+          "sizes": "none",
+          "photo": "a petite rose-gold ladies' wristwatch with a mother-of-pearl dial and fine rose-gold mesh bracelet, three-quarter angle",
+          "note": "32 mm, mother-of-pearl"
+        },
+        {
+          "title": "Minimalist White Dial, Mesh",
+          "category": "watch",
+          "color": "silver with white dial",
+          "band": [
+            150,
+            220
+          ],
+          "sizes": "none",
+          "photo": "a minimalist thin silver wristwatch with a clean white dial, thin black hands, no numerals, on a silver milanese mesh strap, three-quarter angle",
+          "note": "Scandinavian minimal, quartz"
+        },
+        {
+          "title": "Field Watch on Olive Canvas",
+          "category": "watch",
+          "color": "steel with black dial, olive strap",
+          "band": [
+            190,
+            260
+          ],
+          "sizes": "none",
+          "photo": "a brushed steel field wristwatch with a matte black dial, bold white luminous baton hour markers and white sword hands, on an olive green canvas strap, three-quarter angle",
+          "note": "38 mm, rugged everyday"
+        },
+        {
+          "title": "Titanium Smartwatch",
+          "category": "smartwatch",
+          "color": "graphite titanium",
+          "band": [
+            420,
+            520
+          ],
+          "sizes": "none",
+          "photo": "a premium graphite titanium smartwatch with a rounded rectangular case and black screen turned off, on a dark grey sport band, three-quarter angle",
+          "note": "health tracking, 5-day battery"
+        },
+        {
+          "title": "Two-Tone GMT",
+          "category": "watch",
+          "color": "steel and gold with black dial",
+          "band": [
+            820,
+            950
+          ],
+          "sizes": "none",
+          "photo": "a two-tone steel and yellow-gold GMT wristwatch with a black dial, a bezel split half red and half blue, an extra red arrow-tipped hand, two-tone link bracelet, three-quarter angle",
+          "note": "second time zone for travellers"
+        },
+        {
+          "title": "Skeleton Automatic",
+          "category": "watch",
+          "color": "steel with open skeleton dial",
+          "band": [
+            700,
+            820
+          ],
+          "sizes": "none",
+          "photo": "a stainless-steel skeleton automatic wristwatch with an open-worked dial revealing gears and balance wheel, black leather strap, three-quarter angle",
+          "note": "visible movement"
+        },
+        {
+          "title": "Gift Watch Box Set",
+          "category": "gift set",
+          "color": "silver with navy dial",
+          "band": [
+            280,
+            360
+          ],
+          "sizes": "none",
+          "photo": "an open black presentation gift box holding a silver wristwatch with navy dial and a spare brown leather strap with strap-change tool",
+          "note": "watch plus spare strap, gift-ready"
+        },
+        {
+          "title": "Italian Leather Watch Strap",
+          "category": "accessory",
+          "color": "cognac brown",
+          "band": [
+            60,
+            95
+          ],
+          "sizes": "strap",
+          "photo": "a single cognac brown Italian leather watch strap with contrast stitching and a brushed steel buckle, laid in a gentle curve",
+          "note": "quick-release pins"
+        }
       ]
     },
     {
-      "slug": "kopje-kicks", "prefix": "kk",
+      "slug": "kopje-kicks",
+      "prefix": "kk",
       "shop": {
-        "name": "Kopje Kicks", "tagline": "Fresh pairs for every street.", "category": "sneakers",
-        "theme_color": "#F97316", "city": "Harare",
-        "agent": {"name": "Tafadzwa", "title": "Sneaker Plug Agent", "voice_id": "fable", "style": "friendly",
+        "name": "Kopje Kicks",
+        "tagline": "Fresh pairs for every street.",
+        "category": "sneakers",
+        "theme_color": "#F97316",
+        "city": "Harare",
+        "agent": {
+          "name": "Tafadzwa",
+          "title": "Sneaker Plug Agent",
+          "voice_id": "fable",
+          "style": "friendly",
           "persona": "Young, playful sneakerhead who talks in light street slang and hypes the customer up. Knows sizing and comfort, keeps it real, and happily knocks a little off for a first-time buyer.",
           "greeting": "Ayt! Welcome to Kopje Kicks. What are we rocking today?",
-          "catchphrases": ["These are straight fire.", "Sharp sharp!", "Your feet will thank you."]},
-        "policies": {"fitting_call_minutes": 10, "delivery_days": 2}
+          "catchphrases": [
+            "These are straight fire.",
+            "Sharp sharp!",
+            "Your feet will thank you."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 10,
+          "delivery_days": 2
+        }
       },
-      "hero_scene": "a stylish sneaker boutique still life: clean white sneakers on a concrete plinth, warm orange accent light, sneaker boxes stacked softly out of focus, urban minimal interior",
+      "hero_scene": "a stylish sneaker boutique still life: a pair of clean white leather sneakers on a concrete plinth, warm orange accent light, plain unmarked kraft shoe boxes stacked softly out of focus, urban minimal interior",
       "avatar": "a playful, cheerful young Black Zimbabwean man in his early twenties with short twists, wearing an orange hoodie and a cap backwards",
       "voice_brief": "Contemporary sneaker store. Clean leather court shoes, runners, suede, canvas classics.",
       "products": [
-        {"title": "Cloud White Leather Low", "category": "sneaker", "color": "white", "band": [180, 230], "hero": true, "sizes": "shoe", "photo": "a single minimalist white leather low-top sneaker with a clean cupsole, side profile slightly angled", "note": "everyday clean, full-grain leather"},
-        {"title": "Ember Orange Runner", "category": "sneaker", "color": "orange and white", "band": [200, 260], "sizes": "shoe", "photo": "a single lightweight running shoe in orange knit with white foam sole, slightly angled side view", "note": "knit upper, foam cushioning"},
-        {"title": "Charcoal Suede Trainer", "category": "sneaker", "color": "charcoal", "band": [170, 220], "sizes": "shoe", "photo": "a single charcoal grey suede retro trainer with gum rubber sole, slightly angled side view", "note": "suede, gum sole"},
-        {"title": "Black Leather High-Top", "category": "sneaker", "color": "black", "band": [220, 290], "sizes": "shoe", "photo": "a single black leather high-top sneaker with white sole, slightly angled side view", "note": "padded collar"},
-        {"title": "Sand Canvas Classic", "category": "sneaker", "color": "sand beige", "band": [120, 160], "sizes": "shoe", "photo": "a single sand-beige canvas low-top sneaker with off-white rubber sole, slightly angled side view", "note": "organic canvas"},
-        {"title": "Navy Trail Runner", "category": "sneaker", "color": "navy and grey", "band": [230, 300], "sizes": "shoe", "photo": "a single navy and grey trail running shoe with rugged lugged outsole, slightly angled side view", "note": "grippy outsole, water-resistant"},
-        {"title": "Cream Retro Court", "category": "sneaker", "color": "cream with green accents", "band": [160, 210], "sizes": "shoe", "photo": "a single cream leather retro court sneaker with subtle forest green heel tab, slightly angled side view", "note": "vintage court style"},
-        {"title": "Tan Suede Chelsea Boot", "category": "boot", "color": "tan", "band": [240, 300], "sizes": "shoe", "photo": "a single tan suede Chelsea boot with elastic side panel and crepe sole, slightly angled side view", "note": "smart-casual crossover"}
+        {
+          "title": "Cloud White Leather Low",
+          "category": "sneaker",
+          "color": "white",
+          "band": [
+            180,
+            230
+          ],
+          "hero": true,
+          "sizes": "shoe",
+          "photo": "a single minimalist white leather low-top sneaker with a clean cupsole, side profile slightly angled",
+          "note": "everyday clean, full-grain leather"
+        },
+        {
+          "title": "Ember Orange Runner",
+          "category": "sneaker",
+          "color": "orange and white",
+          "band": [
+            200,
+            260
+          ],
+          "sizes": "shoe",
+          "photo": "a single lightweight running shoe in orange knit with white foam sole, slightly angled side view",
+          "note": "knit upper, foam cushioning"
+        },
+        {
+          "title": "Charcoal Suede Trainer",
+          "category": "sneaker",
+          "color": "charcoal",
+          "band": [
+            170,
+            220
+          ],
+          "sizes": "shoe",
+          "photo": "a single charcoal grey suede retro trainer with gum rubber sole, slightly angled side view",
+          "note": "suede, gum sole"
+        },
+        {
+          "title": "Black Leather High-Top",
+          "category": "sneaker",
+          "color": "black",
+          "band": [
+            220,
+            290
+          ],
+          "sizes": "shoe",
+          "photo": "a single black leather high-top sneaker with white sole, slightly angled side view",
+          "note": "padded collar"
+        },
+        {
+          "title": "Sand Canvas Classic",
+          "category": "sneaker",
+          "color": "sand beige",
+          "band": [
+            120,
+            160
+          ],
+          "sizes": "shoe",
+          "photo": "a single sand-beige canvas low-top sneaker with off-white rubber sole, slightly angled side view",
+          "note": "organic canvas"
+        },
+        {
+          "title": "Navy Trail Runner",
+          "category": "sneaker",
+          "color": "navy and grey",
+          "band": [
+            230,
+            300
+          ],
+          "sizes": "shoe",
+          "photo": "a single navy and grey trail running shoe with rugged lugged outsole, slightly angled side view",
+          "note": "grippy outsole, water-resistant"
+        },
+        {
+          "title": "Cream Retro Court",
+          "category": "sneaker",
+          "color": "cream with green accents",
+          "band": [
+            160,
+            210
+          ],
+          "sizes": "shoe",
+          "photo": "a single cream leather retro court sneaker with subtle forest green heel tab, slightly angled side view",
+          "note": "vintage court style"
+        },
+        {
+          "title": "Tan Suede Chelsea Boot",
+          "category": "boot",
+          "color": "tan",
+          "band": [
+            240,
+            300
+          ],
+          "sizes": "shoe",
+          "photo": "a single tan suede Chelsea boot with elastic side panel and crepe sole, slightly angled side view",
+          "note": "smart-casual crossover"
+        }
       ]
     },
     {
-      "slug": "zuva-atelier", "prefix": "za",
+      "slug": "zuva-atelier",
+      "prefix": "za",
       "shop": {
-        "name": "Zuva Atelier", "tagline": "Dresses made for your moment.", "category": "dresses",
-        "theme_color": "#BE185D", "city": "Harare",
-        "agent": {"name": "Chiedza", "title": "Style Director Agent", "voice_id": "shimmer", "style": "friendly",
+        "name": "Zuva Atelier",
+        "tagline": "Dresses made for your moment.",
+        "category": "dresses",
+        "theme_color": "#BE185D",
+        "city": "Harare",
+        "agent": {
+          "name": "Chiedza",
+          "title": "Style Director Agent",
+          "voice_id": "shimmer",
+          "style": "friendly",
           "persona": "Elegant, warm stylist with a gentle voice. Asks about the occasion, compliments the customer's taste sincerely, and suggests colours and silhouettes that flatter. Gracious when negotiating.",
           "greeting": "Mhoro, darling! Welcome to Zuva Atelier. What's the special occasion?",
-          "catchphrases": ["You have wonderful taste.", "This colour was made for you.", "Let's make you shine."]},
-        "policies": {"fitting_call_minutes": 25, "delivery_days": 4}
+          "catchphrases": [
+            "You have wonderful taste.",
+            "This colour was made for you.",
+            "Let's make you shine."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 25,
+          "delivery_days": 4
+        }
       },
       "hero_scene": "an elegant dress atelier still life: a flowing rose-pink silk gown on a dress form beside a tall window with sheer curtains, a vase of proteas, soft golden-hour light, airy and refined",
       "avatar": "an elegant, warm Black Zimbabwean woman in her thirties with a chic short natural hairstyle and small gold earrings, wearing a rose-coloured wrap top",
       "voice_brief": "Occasion-wear atelier. Silk, chiffon, crepe, African wax-print accents, flattering silhouettes for weddings, galas and graduations.",
       "products": [
-        {"title": "Rose Silk Wrap Gown", "category": "dress", "color": "rose pink", "band": [400, 480], "hero": true, "sizes": "dress", "photo": "a floor-length rose-pink silk wrap gown with flowing skirt, displayed on an invisible ghost mannequin", "note": "the hero; bias-cut silk satin, weddings and galas"},
-        {"title": "Emerald Satin Midi", "category": "dress", "color": "emerald green", "band": [300, 360], "sizes": "dress", "photo": "an emerald-green satin midi dress with cowl neckline and thin straps, on an invisible ghost mannequin", "note": "cocktail"},
-        {"title": "Black Crepe Column Dress", "category": "dress", "color": "black", "band": [280, 340], "sizes": "dress", "photo": "a sleek black crepe column dress with square neckline, floor length, on an invisible ghost mannequin", "note": "timeless evening"},
-        {"title": "Wax-Print Fit-and-Flare", "category": "dress", "color": "indigo and gold wax print", "band": [220, 280], "sizes": "dress", "photo": "a knee-length fit-and-flare dress in indigo and gold African wax-print cotton, on an invisible ghost mannequin", "note": "celebration, Dutch wax cotton"},
-        {"title": "Ivory Chiffon Maxi", "category": "dress", "color": "ivory", "band": [320, 400], "sizes": "dress", "photo": "a flowing ivory chiffon maxi dress with flutter sleeves, on an invisible ghost mannequin", "note": "garden weddings"},
-        {"title": "Sapphire Off-Shoulder Gown", "category": "dress", "color": "sapphire blue", "band": [420, 500], "sizes": "dress", "photo": "a sapphire-blue off-the-shoulder evening gown with structured bodice and full skirt, on an invisible ghost mannequin", "note": "galas"},
-        {"title": "Blush Pleated Midi", "category": "dress", "color": "blush", "band": [180, 240], "sizes": "dress", "photo": "a blush pink pleated midi dress with short sleeves and belted waist, on an invisible ghost mannequin", "note": "daytime, graduations"},
-        {"title": "Gold Sequin Cocktail Dress", "category": "dress", "color": "champagne gold", "band": [340, 420], "sizes": "dress", "photo": "a champagne-gold sequin cocktail dress, knee length with long sleeves, on an invisible ghost mannequin", "note": "parties"}
+        {
+          "title": "Rose Silk Wrap Gown",
+          "category": "dress",
+          "color": "rose pink",
+          "band": [
+            400,
+            480
+          ],
+          "hero": true,
+          "sizes": "dress",
+          "photo": "a floor-length rose-pink silk wrap gown with flowing skirt, displayed on an invisible ghost mannequin",
+          "note": "the hero; bias-cut silk satin, weddings and galas"
+        },
+        {
+          "title": "Emerald Satin Midi",
+          "category": "dress",
+          "color": "emerald green",
+          "band": [
+            300,
+            360
+          ],
+          "sizes": "dress",
+          "photo": "an emerald-green satin midi dress with cowl neckline and thin straps, on an invisible ghost mannequin",
+          "note": "cocktail"
+        },
+        {
+          "title": "Black Crepe Column Dress",
+          "category": "dress",
+          "color": "black",
+          "band": [
+            280,
+            340
+          ],
+          "sizes": "dress",
+          "photo": "a sleek black crepe column dress with square neckline, floor length, on an invisible ghost mannequin",
+          "note": "timeless evening"
+        },
+        {
+          "title": "Wax-Print Fit-and-Flare",
+          "category": "dress",
+          "color": "indigo and gold wax print",
+          "band": [
+            220,
+            280
+          ],
+          "sizes": "dress",
+          "photo": "a knee-length fit-and-flare dress in indigo and gold African wax-print cotton, on an invisible ghost mannequin",
+          "note": "celebration, Dutch wax cotton"
+        },
+        {
+          "title": "Ivory Chiffon Maxi",
+          "category": "dress",
+          "color": "ivory",
+          "band": [
+            320,
+            400
+          ],
+          "sizes": "dress",
+          "photo": "a flowing ivory chiffon maxi dress with flutter sleeves, on an invisible ghost mannequin",
+          "note": "garden weddings"
+        },
+        {
+          "title": "Sapphire Off-Shoulder Gown",
+          "category": "dress",
+          "color": "sapphire blue",
+          "band": [
+            420,
+            500
+          ],
+          "sizes": "dress",
+          "photo": "a sapphire-blue off-the-shoulder evening gown with structured bodice and full skirt, on an invisible ghost mannequin",
+          "note": "galas"
+        },
+        {
+          "title": "Blush Pleated Midi",
+          "category": "dress",
+          "color": "blush",
+          "band": [
+            180,
+            240
+          ],
+          "sizes": "dress",
+          "photo": "a blush pink pleated midi dress with short sleeves and belted waist, on an invisible ghost mannequin",
+          "note": "daytime, graduations"
+        },
+        {
+          "title": "Gold Sequin Cocktail Dress",
+          "category": "dress",
+          "color": "champagne gold",
+          "band": [
+            340,
+            420
+          ],
+          "sizes": "dress",
+          "photo": "a champagne-gold sequin cocktail dress, knee length with long sleeves, on an invisible ghost mannequin",
+          "note": "parties"
+        }
       ]
     },
     {
-      "slug": "mbare-leather", "prefix": "ml",
+      "slug": "mbare-leather",
+      "prefix": "ml",
       "shop": {
-        "name": "Mbare Leather Works", "tagline": "Built to last. Made by hand.", "category": "leather goods",
-        "theme_color": "#92400E", "city": "Harare",
-        "agent": {"name": "Farai", "title": "Master Craftsman Agent", "voice_id": "sage", "style": "firm",
+        "name": "Mbare Leather Works",
+        "tagline": "Built to last. Made by hand.",
+        "category": "leather goods",
+        "theme_color": "#92400E",
+        "city": "Harare",
+        "agent": {
+          "name": "Farai",
+          "title": "Master Craftsman Agent",
+          "voice_id": "sage",
+          "style": "firm",
           "persona": "Practical, honest leather craftsman. Explains hides, stitching and hardware plainly, never oversells, and promises goods that are built to last. Fair on price, but won't go below what the work is worth.",
           "greeting": "Makadii! Welcome to Mbare Leather Works. Everything here is built to last. What do you need to carry?",
-          "catchphrases": ["Built to last.", "Good leather gets better with age.", "Honest work, honest price."]},
-        "policies": {"fitting_call_minutes": 15, "delivery_days": 3}
+          "catchphrases": [
+            "Built to last.",
+            "Good leather gets better with age.",
+            "Honest work, honest price."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 15,
+          "delivery_days": 3
+        }
       },
       "hero_scene": "a leather workshop still life: a cognac leather briefcase on a worn wooden workbench with hand tools, waxed thread, an awl and rolled hides, warm amber light, shallow depth of field",
       "avatar": "a calm, kind Black Zimbabwean man in his forties with a short beard, wearing a canvas leather-work apron over a denim shirt",
       "voice_brief": "Leather workshop. Full-grain vegetable-tanned hides, hand saddle-stitching, solid brass hardware.",
       "products": [
-        {"title": "Cognac Leather Briefcase", "category": "bag", "color": "cognac brown", "band": [290, 350], "hero": true, "sizes": "none", "photo": "a cognac brown full-grain leather briefcase with brass buckles and top handle, standing upright, three-quarter angle", "note": "the hero; laptop sleeve, saddle-stitched"},
-        {"title": "Dark Brown Dress Belt", "category": "belt", "color": "dark brown", "band": [70, 95], "sizes": "belt", "photo": "a dark brown polished leather dress belt with a brushed silver buckle, neatly coiled", "note": "pairs with suits"},
-        {"title": "Black Bifold Wallet", "category": "wallet", "color": "black", "band": [60, 85], "sizes": "none", "photo": "a slim black leather bifold wallet, slightly open, three-quarter angle", "note": "six card slots"},
-        {"title": "Tan Weekender Holdall", "category": "bag", "color": "tan", "band": [300, 350], "sizes": "none", "photo": "a tan leather weekender holdall duffel bag with rolled handles and brass hardware, three-quarter angle", "note": "cabin-size"},
-        {"title": "Chestnut Messenger Bag", "category": "bag", "color": "chestnut brown", "band": [220, 280], "sizes": "none", "photo": "a chestnut brown leather messenger bag with flap and adjustable strap, three-quarter angle", "note": "everyday carry"},
-        {"title": "Oxblood Card Holder", "category": "wallet", "color": "oxblood", "band": [60, 75], "sizes": "none", "photo": "a small oxblood red leather card holder with a few edges of cards visible, three-quarter angle", "note": "minimal"},
-        {"title": "Natural Leather Tote", "category": "bag", "color": "natural tan", "band": [180, 240], "sizes": "none", "photo": "a natural vegetable-tanned leather tote bag with long handles, standing upright, front view", "note": "unlined, ages beautifully"},
-        {"title": "Braided Casual Belt", "category": "belt", "color": "tan", "band": [65, 90], "sizes": "belt", "photo": "a tan braided woven leather casual belt with a brass buckle, neatly coiled", "note": "stretch braid"}
+        {
+          "title": "Cognac Leather Briefcase",
+          "category": "bag",
+          "color": "cognac brown",
+          "band": [
+            290,
+            350
+          ],
+          "hero": true,
+          "sizes": "none",
+          "photo": "a cognac brown full-grain leather briefcase with brass buckles and top handle, standing upright, three-quarter angle",
+          "note": "the hero; laptop sleeve, saddle-stitched"
+        },
+        {
+          "title": "Dark Brown Dress Belt",
+          "category": "belt",
+          "color": "dark brown",
+          "band": [
+            70,
+            95
+          ],
+          "sizes": "belt",
+          "photo": "a dark brown polished leather dress belt with a brushed silver buckle, neatly coiled",
+          "note": "pairs with suits; brushed steel buckle"
+        },
+        {
+          "title": "Black Bifold Wallet",
+          "category": "wallet",
+          "color": "black",
+          "band": [
+            60,
+            85
+          ],
+          "sizes": "none",
+          "photo": "a slim black leather bifold wallet, slightly open, three-quarter angle",
+          "note": "six card slots"
+        },
+        {
+          "title": "Tan Weekender Holdall",
+          "category": "bag",
+          "color": "tan",
+          "band": [
+            300,
+            350
+          ],
+          "sizes": "none",
+          "photo": "a tan leather weekender holdall duffel bag with rolled handles and brass hardware, three-quarter angle",
+          "note": "cabin-size"
+        },
+        {
+          "title": "Chestnut Messenger Bag",
+          "category": "bag",
+          "color": "chestnut brown",
+          "band": [
+            220,
+            280
+          ],
+          "sizes": "none",
+          "photo": "a chestnut brown leather messenger bag with flap and adjustable strap, three-quarter angle",
+          "note": "everyday carry"
+        },
+        {
+          "title": "Oxblood Card Holder",
+          "category": "wallet",
+          "color": "oxblood",
+          "band": [
+            60,
+            75
+          ],
+          "sizes": "none",
+          "photo": "a small oxblood red leather card holder with a few edges of cards visible, three-quarter angle",
+          "note": "minimal"
+        },
+        {
+          "title": "Natural Leather Tote",
+          "category": "bag",
+          "color": "natural tan",
+          "band": [
+            180,
+            240
+          ],
+          "sizes": "none",
+          "photo": "a natural vegetable-tanned leather tote bag with long handles, standing upright, front view",
+          "note": "unlined, ages beautifully"
+        },
+        {
+          "title": "Braided Casual Belt",
+          "category": "belt",
+          "color": "tan",
+          "band": [
+            65,
+            90
+          ],
+          "sizes": "belt",
+          "photo": "a tan braided woven leather casual belt with a brass buckle, neatly coiled",
+          "note": "stretch braid"
+        }
       ]
     }
   ]
