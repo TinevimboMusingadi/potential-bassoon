@@ -25,6 +25,11 @@ log = logging.getLogger("musika")
 #   from app.main import BACKGROUND; BACKGROUND.append(my_coroutine_fn)
 BACKGROUND: list = []
 
+from app.money.orders import auto_refund_loop  # noqa: E402  (refund orders past their handover window)
+from app.money.outbox import outbox_loop  # noqa: E402  (exchange purchases, top-up polling)
+
+BACKGROUND += [outbox_loop, auto_refund_loop]
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

@@ -38,6 +38,7 @@ HUMAN_WAIT_S = 10.0
 LINE_TIMEOUT_S = 9.0
 LINE_MAX_TOKENS = 900  # glm-5.3-flash reasons first (~500 tokens) even for one line
 LINE_MODEL: str | None = None  # None = settings.model_agent
+LOOKAHEAD = 2  # moves prepared ahead of the one being spoken
 LINE_EXTRA = {"reasoning_effort": "minimal"}
 TTS_ENABLED = True
 
@@ -238,19 +239,62 @@ async def settle(r: Runner) -> None:
 
 
 # ── the loop ────────────────────────────────────────────────────────────
-def _peek(eng: Engine) -> Move | None:
-    return copy.deepcopy(eng).next_move()
+def lookahead(eng: Engine, n: int) -> list[Move]:
+    """The next n moves if nobody interrupts (computed on a copy; the real engine is untouched)."""
+    sim, out = copy.deepcopy(eng), []
+    while len(out) < n and (m := sim.next_move()) is not None:
+        out.append(m)
+    return out
+
+
+class Pipeline:
+    """Speculatively prepares (line + audio) the next LOOKAHEAD moves while the current one is spoken."""
+
+    def __init__(self, r: Runner):
+        self.r = r
+        self.spec: dict[int, tuple[Move, asyncio.Task]] = {}
+
+    def schedule(self) -> None:
+        wanted = lookahead(self.r.engine, LOOKAHEAD)
+        keep = {m.seq for m in wanted}
+        for seq in [k for k in self.spec if k not in keep]:
+            self.spec.pop(seq)[1].cancel()
+        for m in wanted:
+            cur = self.spec.get(m.seq)
+            if cur is not None and cur[0].same_as(m):
+                continue
+            if cur is not None:
+                cur[1].cancel()
+            self.spec[m.seq] = (m, asyncio.create_task(prepare(self.r, m)))
+
+    async def take(self, move: Move) -> Prepared:
+        cur = self.spec.pop(move.seq, None)
+        if cur is not None and cur[0].same_as(move):
+            try:
+                p = await cur[1]
+                return Prepared(move, p.text, p.audio_url)
+            except Exception:
+                pass
+        elif cur is not None:
+            cur[1].cancel()
+        return await prepare(self.r, move)
+
+    def cancel(self) -> None:
+        for _, t in self.spec.values():
+            t.cancel()
+        self.spec.clear()
 
 
 async def run(r: Runner) -> None:
     eng = r.engine
+    pipe = Pipeline(r)
     try:
+        pipe.schedule()
         await publish_user(r.user_id, "negotiation.started", {
             "negotiation_id": r.negotiation_id, "product": r.product_card,
             "shop": {"id": r.shop.id, "slug": r.shop.slug, "name": r.shop.name, "agent_name": r.shop.agent_name,
                      "voice_id": r.shop.agent_voice_id, "theme_color": r.shop.theme_color},
             "max_budget": eng.B, "list_price": r.list_price, "conversation_id": r.conversation_id})
-        pending: asyncio.Task | None = None
         while not eng.done:
             move = eng.next_move()
             if move is None:  # waiting for the human
@@ -259,29 +303,15 @@ async def run(r: Runner) -> None:
                     await asyncio.wait_for(r.human_event.wait(), _scale(HUMAN_WAIT_S))
                 except asyncio.TimeoutError:
                     eng.human_update(walk=True)
-                if pending:
-                    pending.cancel()
-                    pending = None
+                pipe.schedule()
                 continue
-            prepared: Prepared | None = None
-            if pending is not None:
-                try:
-                    spec = await pending
-                    if spec.move.same_as(move):
-                        prepared = Prepared(move, spec.text, spec.audio_url)
-                except Exception:
-                    prepared = None
-                pending = None
-            if prepared is None:
-                prepared = await prepare(r, move)
+            prepared = await pipe.take(move)
             await emit_move(r, prepared)
-            nxt = _peek(eng) if not eng.done else None
-            if nxt is not None:
-                pending = asyncio.create_task(prepare(r, nxt))
+            pipe.schedule()
             if not eng.done:
                 await wait_spoken(r, prepared)
-        if pending:
-            pending.cancel()
+                pipe.schedule()  # a human interrupt during speech changes the future moves
+        pipe.cancel()
         await settle(r)
     except asyncio.CancelledError:
         raise
@@ -289,6 +319,7 @@ async def run(r: Runner) -> None:
         log.exception("director crashed for %s", r.negotiation_id)
         await publish_user(r.user_id, "error", {"code": "negotiation_failed", "message": "The negotiation hit a snag."})
     finally:
+        pipe.cancel()
         RUNNERS.pop(r.negotiation_id, None)
 
 

@@ -119,5 +119,6 @@ def _line_messages(persona: str, talking_to: str, title: str, move: str, amount:
     amt = (f"The amount is exactly {amount} tokens: write it as the digits {amount} and use no other numbers."
            if amount is not None else "Do not mention any numbers.")
     task = (f"You are talking to {talking_to} about: {title}. Your move: {MOVE_INTENT.get(move, move)} {amt} {extras_note}".strip())
-    return [{"role": "system", "content": persona + " Write ONE spoken line, at most 20 words, no quotes, no stage directions, no emojis."},
+    return [{"role": "system", "content": persona + " Write ONE spoken line, at most 20 words, no quotes, no stage directions, no emojis. "
+             "Never promise freebies, extras, discounts or prices you were not given."},
             {"role": "user", "content": task}]
