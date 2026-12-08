@@ -1,4 +1,10 @@
-# Agent Bazaar: build plan
+# MusikaAI: build plan (master overview)
+
+> **Two lane plans build on this one:**
+> - [PLAN-PRODUCT.md](PLAN-PRODUCT.md): **Lane P (Product)**: design system, UI (dark + light), Orb and voice visuals, ghost cursor, synthetic shop data, demo.
+> - [PLAN-INFRA.md](PLAN-INFRA.md): **Lane I (Infra)**: backend, DB, deploy, storage, agent orchestration, negotiation, money.
+>
+> *Musika* is Shona for "market". The name is local; the design is world-class.
 
 **Challenge:** Econet E-Novate Hackathon 2026, T3 "AI Agent Store" (AI agents bought and paid for with AI tokens)
 **Brain:** the Caimex AI gateway (`https://api.caimex.ai/v1`, OpenAI-compatible)
@@ -8,7 +14,7 @@
 
 ## 0. The product in one paragraph
 
-Agent Bazaar is a marketplace where **every store is an AI agent** and **every customer has their own AI agent**.
+MusikaAI is a marketplace where **every store is an AI agent** and **every customer has their own AI agent**.
 You talk to your agent by **chat or voice**, from your phone. It searches the stores and opens the products,
 and you can **watch it browse** the catalogue on your screen. It then **negotiates live, out loud** with the store's
 sales agent until they reach a settled price. Payment is in **AI tokens**: they are held in escrow and released only when you say "approve".
@@ -371,7 +377,7 @@ Python clients:
 ## 11. Token Exchange: payments, Caimex accounts and plan purchases 💱
 
 ### 11.1 The idea
-- **AIT (Agent Bazaar Token)** is the marketplace currency. It is used for haggling, escrow and agent purchases, and lives in our hash-chained ledger.
+- **AIT (MusikaAI Token)** is the marketplace currency. It is used for haggling, escrow and agent purchases, and lives in our hash-chained ledger.
 - **Caimex Builder plans** are real AI compute, owned by the person on their own Caimex account.
 - **The Exchange connects the two.** EcoCash → AIT → Caimex plan. A shopper turns haggling savings into AI. A store turns sales into AI to power its own agents.
 - Caimex sells to people **by phone number, no email needed**, which fits Zimbabwe perfectly. Our sign-up is phone-first too, so one identity runs end to end.
@@ -380,7 +386,7 @@ Python clients:
 All of these are under `https://api.caimex.ai` with a **management key** that has *Can create phone users and buy plans* turned on.
 Our current API key gets `403 Valid management key required`, as checked on 2026-12-08.
 
-| Call | Use in Agent Bazaar |
+| Call | Use in MusikaAI |
 |---|---|
 | `GET /api/v1/provisioning/plans` | Price list for the Exchange screen (`price_usd`, `credits_granted`, `is_package`, `period`) |
 | `POST /api/v1/provisioning/users {phone}` | Sign-up: creates the person's Caimex account; Caimex texts the login. Safe to retry (`created:false`) |
@@ -502,10 +508,10 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 ### Team split (2 people, 2 Claude sessions)
 | Lane | Human | Owns |
 |---|---|---|
-| **A** | Tinevimbo | `backend/`: FastAPI, DB, agents, negotiation engine, Caimex/Gemini clients, Exchange, payments, WS hub, Render |
-| **B** | Teammate | `frontend/`: Next.js screens, voice in the browser, ghost cursor, stage view, low-data mode, Vercel, pitch deck + demo |
+| **P** (Product) | Tinevimbo | `frontend/`, `data/shops/`: design system, all UI (dark + light), Orb and voice visuals, ghost cursor, stage, low-data mode, synthetic shop data, Vercel, demo + pitch. See [PLAN-PRODUCT.md](PLAN-PRODUCT.md) |
+| **I** (Infra) | Teammate | `backend/`: FastAPI, DB, Render, storage, customer + sales agent orchestration, negotiation engine, memory, wallet/ledger, Exchange, payments, WS hub. See [PLAN-INFRA.md](PLAN-INFRA.md) |
 
-The task IDs (T00…T51) and their owners live in `agentcom/BOARD.md`. That board is the live version of these phases.
+The task IDs (P01…P15, I01…I16) and their owners live in `agentcom/BOARD.md`. That board is the live version of these phases.
 
 ---
 
@@ -518,7 +524,7 @@ The task IDs (T00…T51) and their owners live in `agentcom/BOARD.md`. That boar
 
 | Time | You do / say (on the phone) | Audience sees / hears |
 |---|---|---|
-| 0:00 | "Every shop in Zim will have an AI salesperson. Every customer will have an AI that shops for them. Watch them meet." | Stage view: the Agent Bazaar mall, 4 branded stores |
+| 0:00 | "Every shop in Zim will have an AI salesperson. Every customer will have an AI that shops for them. Watch them meet." | Stage view: the MusikaAI mall, 4 branded stores |
 | 0:15 | 🎙️ *"Hey, I've got a wedding on Saturday and no suit. I need a suit and a watch. Budget 600 tokens."* | The words appear live. The agent replies by voice: *"Congrats! Let me look."* |
 | 0:30 | — | **Ghost cursor** opens *Harare Tailors* → scrolls → clicks the navy suit: *"I found a navy slim-fit suit. Last time you were a 40R, still right?"* (**memory**) |
 | 0:45 | 🎙️ *"Yes. And get me a silver watch too."* | The cursor opens *TimeKeeper* → silver watch card |
@@ -600,12 +606,12 @@ Or run each part yourself: `uvicorn app.main:app --reload` in `backend/`, and `n
 
 - **Git is the message bus.** Each Claude session runs in its own cloud environment and can't see the other one. They share context through `agentcom/` (protocol in `agentcom/README.md`):
   - `BOARD.md`: tasks, owners, status. Claim before you code.
-  - `journal/lane-{a,b}.md`: each session's running log. Read the other lane's log at the start of every session.
+  - `journal/lane-{p,i}.md`: each session's running log. Read the other lane's log at the start of every session.
   - `inbox/`: one file per message, for questions, requests, blockers and contract changes. One file each means no merge conflicts.
   - `DECISIONS.md`: the agreed decisions (D-001…), append-only.
   - `contracts/`: `api.md`, `events.md`, `env.md`, **the interfaces both lanes code against.**
 - **`CLAUDE.md` at the repo root** tells every Claude session to pull, read agentcom, claim, journal and push. This happens automatically when a session opens the repo.
-- **Contracts first, then parallel work.** Lane B builds the UI against mocks (`NEXT_PUBLIC_MOCK_API=1`) that follow the same event and API shapes Lane A implements. Integration is then just "turn the mock off".
+- **Contracts first, then parallel work.** Lane P builds the UI against mocks (`NEXT_PUBLIC_MOCK_API=1`) that follow the same event and API shapes Lane I implements. Integration is then just "turn the mock off".
 - **Branches:** use `claude/<lane>-<task>-<topic>` with draft PRs. Pure `agentcom/` updates may go straight to `main`, so the other side sees them instantly.
 - **Sync rhythm:** each Claude updates its journal and the board at least every ~45 minutes and at the end of a session. Humans skim `BOARD.md` plus the open inbox items.
 - **Secrets:** humans share `backend/.env` privately. Each human's cloud environment must allow `api.caimex.ai` and `generativelanguage.googleapis.com`.
@@ -614,9 +620,9 @@ Or run each part yourself: `uvicorn app.main:app --reload` in `backend/`, and `n
 
 **Plan iterations still open (pick these up next):**
 1. **Agent design deep-dive:** the system prompts for the customer and store agents, the persona schema per store, the negotiation strategy maths (concession curves, styles) and how the human interrupts mid-haggle. Write this up as `docs/AGENTS.md`.
-2. **Screen-by-screen UX:** phone `/agent` (chat ↔ voice toggle), `/stage`, store, product, Exchange and onboarding. Wireframes in `docs/UX.md`. Lane B leads.
+2. **Screen-by-screen UX:** phone `/agent` (chat ↔ voice toggle), `/stage`, store, product, Exchange and onboarding. Wireframes in `docs/UX.md`. Lane P leads.
 3. **Freeze contracts v1 (T00):** both lanes review `agentcom/contracts/` and log it as a D-entry.
-4. **Pitch story:** problem → demo → Exchange → business model → why Zimbabwe (low data, EcoCash, phone-first). Lane B leads.
+4. **Pitch story:** problem → demo → Exchange → business model → why Zimbabwe (low data, EcoCash, phone-first). Lane P leads.
 5. **Exchange economics:** confirm the real Builder plan prices (once there's a management key), the AIT price, the spread and the treasury limits.
 6. **Seed catalogue:** the list of 4–5 stores with names, personas, voices and about 8 products each, plus the photo source.
 

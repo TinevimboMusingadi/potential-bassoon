@@ -16,8 +16,8 @@
 ## Catalogue
 | Method | Path | Response |
 |---|---|---|
-| GET | `/stores` | `[{id, slug, name, tagline, logo_url, theme_color, agent_name, voice_id}]` |
-| GET | `/stores/{slug}` | `{store, products:[ProductCard]}` |
+| GET | `/shops` | `[{id, slug, name, tagline, logo_url, theme_color, agent_name, voice_id}]` |
+| GET | `/shops/{slug}` | `{shop, products:[ProductCard]}` |
 | GET | `/products/search?q=&max_price=&category=&color=` | `{products:[ProductCard]}` |
 | GET | `/products/{id}` | `{...ProductCard, description, sizes[], images[]}`. **`floor_price` is never returned** |
 

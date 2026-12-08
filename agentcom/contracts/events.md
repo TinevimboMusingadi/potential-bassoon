@@ -1,7 +1,13 @@
 # WebSocket events: contract v0.1 (DRAFT; freeze in T00)
 
 Connect: `WS {API}/ws?room=user:{user_id}&token={jwt}&since={last_event_id?}`
-The server first replays any events after `since`, then streams live events. The client may send `{"type":"ping"}`, and the server answers `pong`.
+The server first replays any events after `since`, then streams live events.
+
+**Client → server messages:**
+- `{"type":"ping"}` → `pong`
+- `{"type":"tts.done","negotiation_id","seq"}`: the stage finished speaking a move, so the engine can send the next one. The engine falls back to a timeout.
+- `{"type":"net.mode","mode"}`
+- `{"type":"hello","device":"phone"|"stage"}`
 
 **Envelope (every event):**
 ```json
@@ -23,12 +29,12 @@ The server first replays any events after `since`, then streams live events. The
 |---|---|
 | `ui.action` | `{action:"navigate"\|"scroll_to"\|"highlight"\|"click"\|"open_stage"\|"show_compare", target:string, path?:string, say?:string, ms?:number}` |
 
-`target` is a DOM `data-agent-id`, for example `store-harare-tailors`, `product-17` or `wallet`. Lane B adds these attributes to elements.
+`target` is a DOM `data-agent-id`, for example `shop-harare-tailoring`, `product-ht-p01` or `wallet`. Lane P adds these attributes to elements.
 
 ## Negotiation
 | type | data |
 |---|---|
-| `negotiation.started` | `{negotiation_id, product:ProductCard, store:{id,name,agent_name,voice_id}, max_budget}` |
+| `negotiation.started` | `{negotiation_id, product:ProductCard, shop:{id,slug,name,agent_name,voice_id,theme_color}, max_budget}` |
 | `negotiation.move` | `{negotiation_id, seq, actor:"buyer"\|"seller", move:"OPEN"\|"ASK"\|"OFFER"\|"COUNTER"\|"ACCEPT"\|"WALK"\|"ASK_HUMAN", amount:int\|null, text, voice_id}` |
 | `negotiation.human` | `{negotiation_id, instruction, new_max_budget?}` |
 | `negotiation.settled` | `{negotiation_id, status:"settled"\|"walked", final_price?, saved?}` |
@@ -40,7 +46,7 @@ The server first replays any events after `since`, then streams live events. The
 | `escrow.locked` | `{escrow_id, negotiation_id, amount}` |
 | `escrow.released` / `escrow.refunded` | `{escrow_id, amount, ledger_n}` |
 | `approval.requested` | `{kind:"escrow"\|"exchange", ref_id, amount, summary}`: show the approve card; the voice word is "approve" |
-| `booking.created` | `{booking_id, ref, store_name, starts_at, kind}` |
+| `booking.created` | `{booking_id, ref, shop_name, starts_at, kind}` |
 | `payment.paid` | `{invoice_id, usd, ait}` |
 | `exchange.status` | `{order_id, plan:{slug,name,price_usd}, ait_cost, status:"quoted"\|"held"\|"purchasing"\|"completed"\|"failed"\|"refunded", error?}` |
 | `caimex.account` | `{status:"created"\|"pending_sign_in"\|"active"\|"exists_elsewhere", credentials_sent}` |
@@ -54,6 +60,6 @@ The server first replays any events after `since`, then streams live events. The
 
 ## Shared shapes
 ```ts
-type ProductCard = { id: string; store_id: string; title: string; price: number; color?: string;
+type ProductCard = { id: string; shop_id: string; title: string; price: number; color?: string;
                      image_url: string; thumb_url: string; rating?: number }
 ```

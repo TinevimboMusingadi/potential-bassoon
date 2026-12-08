@@ -9,22 +9,24 @@ agentcom/
 ├── BOARD.md         task board: every task, its owner lane and status (single source of "who does what")
 ├── DECISIONS.md     agreed decisions, numbered (D-001…), never rewritten, only superseded
 ├── journal/
-│   ├── lane-a.md    Lane A's running log (only Lane A writes here)
-│   └── lane-b.md    Lane B's running log (only Lane B writes here)
+│   ├── lane-p.md    Lane P's running log (only Lane P writes here)
+│   └── lane-i.md    Lane I's running log (only Lane I writes here)
 ├── inbox/           one file per message → no merge conflicts
-│   └── 2026-12-08T1430-a-to-b-ws-event-shape.md
+│   └── 2026-12-08T1430-i-to-p-ws-event-shape.md
 └── contracts/       the interfaces both lanes code against
     ├── api.md       REST endpoints + request/response shapes
     ├── events.md    WebSocket event types + payloads
-    └── env.md       env vars + which service owns which key
+    ├── env.md       env vars + which service owns which key
+    └── data.md      data/shops/ format (Lane P writes, Lane I seeds)
+prompts/             kickoff prompts to paste into a new Claude session
 ```
 
 ## Lanes
 
 | Lane | Human | Owns (folders) | Focus |
 |---|---|---|---|
-| **A** | Tinevimbo | `backend/` | FastAPI, DB, agents + negotiation engine, Caimex/Gemini clients, Exchange + payments, WebSocket hub |
-| **B** | Teammate | `frontend/` | Next.js screens, voice (STT/TTS/Gemini Live in the browser), ghost cursor, stage view, low-data mode, PWA, demo + pitch |
+| **P** (Product) | Tinevimbo | `frontend/`, `data/shops/`, `scripts/gen-shops/` | Design system, all UI (dark + light), Orb and voice visuals, ghost cursor, stage, low-data mode, synthetic shop data, demo + pitch. Plan: `docs/PLAN-PRODUCT.md` |
+| **I** (Infra) | Teammate | `backend/`, `render.yaml`, `docker-compose.yml` | FastAPI, DB, Render deploy, storage, customer-agent + sales-agent orchestration, negotiation engine, memory, wallet/escrow/ledger, Exchange + payments, WS hub. Plan: `docs/PLAN-INFRA.md` |
 
 Shared: `agentcom/`, `docs/`. Either lane can edit these, but keep edits small and pull first.
 Swap or rename lanes by editing this table and adding a decision in `DECISIONS.md`.
@@ -34,18 +36,18 @@ One file per message: `inbox/<YYYY-MM-DDTHHMM>-<from>-to-<to>-<topic>.md`
 
 ```markdown
 ---
-from: a
-to: b            # a | b | all
+from: i
+to: p            # p | i | all
 type: question   # question | request | fyi | contract-change | blocker
 status: open     # open | done
 refs: [T04, contracts/events.md]
 ---
 The negotiation.move event will carry `amount` as an integer AIT. Can you render `null` as "—"?
 ```
-The reply goes in the **same file**, under a `## Reply (b, 2026-12-08T1500)` heading, and then the status is set to `done`.
+The reply goes in the **same file**, under a `## Reply (p, 2026-12-08T1500)` heading, and then the status is set to `done`.
 
 ## Contracts first
-Lanes A and B work in parallel against `contracts/`. Lane A builds the real thing, and Lane B builds against **mocks of the same shapes**.
+Lanes P and I work in parallel against `contracts/`. Lane I builds the real thing, and Lane P builds the UI against **mocks of the same shapes**.
 To change a contract:
 1. Send an inbox message of type `contract-change`.
 2. The other lane replies "ok".

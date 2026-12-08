@@ -16,7 +16,7 @@
 | `JWT_SECRET` | backend | ✅ | |
 | `CORS_ORIGINS` | backend | | localhost + the Vercel URL |
 | `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_WS_URL` | frontend | | public |
-| `NEXT_PUBLIC_MOCK_API` | frontend | | `1` = the frontend runs on mocks that match the contracts (Lane B can work before the backend exists) |
+| `NEXT_PUBLIC_MOCK_API` | frontend | | `1` = the frontend runs on mocks that match the contracts (Lane P can work before the backend exists) |
 
 **Cloud sessions:** each Claude cloud environment needs network access to `api.caimex.ai` and `generativelanguage.googleapis.com`.
-Lane A's environment is called `potential-bassoon`. Lane B's human should create a similar environment, or ask their Claude to set one up.
+Lane P's environment is called `potential-bassoon`. Lane I's human should create a similar environment, or ask their Claude to set one up (see `agentcom/prompts/INFRA_AGENT_PROMPT.md`).

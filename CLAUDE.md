@@ -1,4 +1,4 @@
-# Agent Bazaar: instructions for every Claude session
+# MusikaAI: instructions for every Claude session
 
 Two people work on this repo, each with their own Claude Code (cloud) session. The sessions coordinate **only through git**, in the `agentcom/` folder.
 
@@ -10,11 +10,13 @@ Two people work on this repo, each with their own Claude Code (cloud) session. T
    - your lane's journal in `agentcom/journal/`
    - any message in `agentcom/inbox/` addressed to your lane that has `status: open`
 3. Read `docs/PLAN.md` sections only as the task needs them. The plan is the source of truth for the product.
-4. If your human hasn't said which lane you are, ask them: **Lane A** or **Lane B** (see `agentcom/README.md`).
+4. Know your lane. If your human hasn't said, ask them:
+   - **Lane P (Product):** UI, design, voice visuals, synthetic shop data. Plan: `docs/PLAN-PRODUCT.md`.
+   - **Lane I (Infra):** backend, DB, deploy, agent orchestration, money. Plan: `docs/PLAN-INFRA.md`.
 
 ## While working
 - **Claim a task on `BOARD.md` before starting it.** Commit and push the claim right away, so the other lane sees it.
-- **Work on a branch:** `claude/<lane>-<task-id>-<short-topic>`, e.g. `claude/a-T03-negotiation-engine`. Open a draft PR to `main`.
+- **Work on a branch:** `claude/<lane>-<task-id>-<short-topic>`, e.g. `claude/i-I07-negotiation-engine` or `claude/p-P05-orb`. Open a draft PR to `main`.
 - **Never change a shared contract (`agentcom/contracts/`) silently.** Propose the change through the inbox, and record it in `DECISIONS.md` once it's agreed.
 - **Need something from the other lane?** Write an inbox message. Don't edit their files.
 
