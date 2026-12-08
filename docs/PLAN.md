@@ -292,25 +292,36 @@ WS   /ws?room=user:{id}&since={event_id}
 
 ---
 
-## 10. Caimex usage map
+## 10. AI providers: Caimex first, Gemini direct where Caimex lacks it (verified 2026-12-08)
 
-| Need | Caimex feature | Notes |
+**Rule:** everything goes through **Caimex** except live speech-to-speech, which uses **Gemini Live directly** (Caimex's catalogue has no Gemini Live model).
+Both keys stay server-side only, in `backend/.env` (git-ignored).
+
+| Need | Provider · model | Tested |
 |---|---|---|
-| Agent reasoning + tool calls | `POST /v1/chat/completions` with `tools`, `stream:true` | Keep the `extra_content.thought_signature` on Gemini 3 tool calls: append the assistant message **unchanged** to history |
-| Reliability | `fallback_models: [...]`, `caimex/auto` | Read `caimex_routing` in responses and show the served model in a debug badge |
-| JSON negotiation lines | `response_format` JSON schema | Only on models that support it, otherwise parse defensively |
-| Search | Embeddings & rerank endpoint | Embed products at seed time; rerank the top 20 at query time (VERIFY the paths) |
-| Spoken replies | `gpt-audio` + `modalities`/`audio` | Billed at audio rates, so use it only for agent voices on stage |
-| Live voice | Realtime endpoint | **VERIFY** the protocol, models (Gemini Live?) and browser auth |
-| Product photos | Images endpoint | Only at seed time, then cached in blob storage |
-| Translation (Shona/Ndebele) | Translation endpoint | Nice extra: "speak to me in Shona" |
-| Safety | Moderation endpoint | Run it on user input before tools |
-| Spend control | Limits & spend | Set a hard cap on the hackathon key |
+| Customer + store agent (tool calls) | Caimex · **`glm-5.3-flash`** (primary) | ✅ 1.5 s, correct `search_catalog(query, max_price)` call |
+| Fallback | Caimex · `deepseek-v4-flash` via `fallback_models` | ✅ 2.0 s, tools OK |
+| Premium reasoning (optional) | Caimex · `gemini-4-neon` ($3/$15 per 1M) | ✅ 5.2 s, too slow for live haggling |
+| ⚠️ Do **not** use `caimex/auto` with tools | it routed to a model without tool support → 400 | ❌ |
+| Negotiation lines (no tools) | Caimex · `glm-5.3-flash`, short `max_tokens` | — |
+| Text-to-speech (agent voices) | Caimex `POST /v1/audio/speech` · **`gpt-4o-mini-tts`** (mp3, 2.4 s) or **`gemini-3.8-flash-tts`** (wav, 3.2 s, $0.12/1M chars) | ✅ both |
+| Speech-to-text | Browser Web Speech (free) → fallback Caimex `/v1/audio/transcriptions` · `gpt-4o-mini-transcribe` / `whisper-1` | listed (VERIFY call) |
+| **Live voice (Tier A)** | **Gemini Live direct** · `gemini-3.1-flash-live-preview` / `gemini-2.5-flash-native-audio-latest` (also `gemini-4-live`) via the Live WebSocket API; the backend mints ephemeral tokens | models listed ✅ |
+| Alt. live voice | Caimex · `gpt-realtime-mini` / `gpt-realtime` (Realtime endpoint, VERIFY) | listed |
+| Embeddings (product + memory search) | Caimex `/v1/embeddings` · **`text-embedding-3-small`** (1536 dims) | ✅ 2.6 s |
+| Rerank | Caimex · `bge-reranker-v2-m3` | listed |
+| Product photos (seed time only) | Caimex · `flux-3-image-klein`, or Gemini `gemini-3.1-flash-image` direct | listed |
+| Shona/Ndebele translation | Caimex · `madlad400-3b-mt`, or Gemini Live translate | listed |
+| Moderation | Caimex · `omni-moderation-latest` (free) | listed |
 
-Python client: `openai.AsyncOpenAI(base_url="https://api.caimex.ai/v1", api_key=CAIMEX_API_KEY)`.
-`GET /v1/models` at startup → choose models from config and log what's available.
+**Notes:**
+- On Gemini 3 models through Caimex, keep `extra_content.thought_signature` on tool calls: append the assistant message to history unchanged.
+- Read `caimex_routing.served_model` on every reply and show it in a debug badge.
+- Set a spend cap on the hackathon key (Limits & spend).
 
-> ⚠️ The Caimex docs site could not be reached from the build environment. Items marked VERIFY must be checked against the docs (Models, Audio, Realtime, Embeddings, Limits pages) in the first 15 minutes.
+Python clients:
+- **Caimex:** `openai.AsyncOpenAI(base_url="https://api.caimex.ai/v1", api_key=CAIMEX_API_KEY)`
+- **Gemini Live:** `google-genai` (`client.aio.live.connect(model=..., config=...)`) on the server, or ephemeral tokens so the browser can connect directly.
 
 ---
 
@@ -424,10 +435,13 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 # backend
 CAIMEX_API_KEY=...
 CAIMEX_BASE_URL=https://api.caimex.ai/v1
-MODEL_AGENT=<fast tool-calling model from /v1/models>
-MODEL_FALLBACKS=<comma list>
-MODEL_TTS=gpt-audio
-MODEL_EMBED=<embeddings model>
+GEMINI_API_KEY=...                      # Gemini Live only
+MODEL_AGENT=glm-5.3-flash
+MODEL_FALLBACKS=deepseek-v4-flash
+MODEL_TTS=gpt-4o-mini-tts               # or gemini-3.8-flash-tts
+MODEL_STT=gpt-4o-mini-transcribe
+MODEL_EMBED=text-embedding-3-small
+MODEL_LIVE=gemini-3.1-flash-live-preview
 DATABASE_URL=sqlite:///./local.db        # Render: postgres://...
 BLOB_BACKEND=local                       # or vercel|s3|cloudinary
 REDIS_URL=                               # empty = in-memory
