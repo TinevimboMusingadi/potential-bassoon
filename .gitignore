@@ -5,3 +5,4 @@ __pycache__/
 .next/
 media/uploads/
 *.db
+.claude/worktrees/

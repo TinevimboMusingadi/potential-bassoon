@@ -193,7 +193,7 @@ There are 8–10 products per shop. Each has **one hero product** for the demo:
 ### 5.2 Folder format (contract: `agentcom/contracts/data.md`)
 ```
 data/shops/
-├── index.json                      [{slug, name, ...}] order of shops on the home page
+├── index.json                      ["harare-tailoring", ...] slugs, in home-page order
 └── harare-tailoring/
     ├── shop.json                   shop + sales-agent persona
     ├── products.json               catalogue

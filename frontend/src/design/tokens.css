@@ -1,0 +1,76 @@
+/*
+ * MusikaAI design tokens: PLAN-PRODUCT §2.2–2.5.
+ * Raw values live here as CSS variables; globals.css maps them into Tailwind v4 @theme.
+ * `.light` / `.dark` can also be applied to any subtree (used by /design to show both themes side by side).
+ */
+:root,
+.light {
+  color-scheme: light;
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f2;
+  --border: #e7e5e4;
+  --border-strong: #d6d3d1;
+  --text: #0c0a09;
+  --text-muted: #78716c; /* AA on --bg/--surface; avoid small muted text on --surface-2 */
+  --accent: #0c0a09;
+  --accent-fg: #fafaf9;
+  --success: #15803d;
+  --danger: #b91c1c;
+
+  --glow-a: #ff8a3d;
+  --glow-b: #ff3d81;
+  --glow-c: #7c5cff;
+  --agent-you-a: #3b82f6;
+  --agent-you-b: #7c5cff;
+
+  /* Seamless product backdrop (warm grey studio sweep) */
+  --backdrop-a: #efedea;
+  --backdrop-b: #e4e1dc;
+
+  --shadow-card: 0 1px 2px rgb(12 10 9 / 0.04), 0 8px 24px -12px rgb(12 10 9 / 0.12);
+  --shadow-pop: 0 1px 2px rgb(12 10 9 / 0.06), 0 24px 48px -24px rgb(12 10 9 / 0.28);
+  --glass: rgb(255 255 255 / 0.72);
+  --scrim: rgb(12 10 9 / 0.4);
+  --musika-glow: linear-gradient(120deg, var(--glow-a), var(--glow-b), var(--glow-c));
+  --agent-you: linear-gradient(120deg, var(--agent-you-a), var(--agent-you-b));
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --surface: #131316;
+  --surface-2: #1b1b20;
+  --border: #26262c;
+  --border-strong: #34343c;
+  --text: #f5f5f4;
+  --text-muted: #a1a1aa;
+  --accent: #f5f5f4;
+  --accent-fg: #0a0a0b;
+  --success: #4ade80;
+  --danger: #f87171;
+
+  --glow-a: #ff8a3d;
+  --glow-b: #ff4d8d;
+  --glow-c: #8b6cff;
+
+  --backdrop-a: #18181c;
+  --backdrop-b: #111114;
+
+  /* §2.4: no shadows in dark mode, borders carry the structure */
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-pop: 0 0 0 0 transparent;
+  --glass: rgb(19 19 22 / 0.68);
+  --scrim: rgb(0 0 0 / 0.6);
+  --musika-glow: linear-gradient(120deg, var(--glow-a), var(--glow-b), var(--glow-c));
+}
+
+:root {
+  --radius-card: 14px;
+  --radius-pill: 999px;
+
+  /* Motion §2.5 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+}

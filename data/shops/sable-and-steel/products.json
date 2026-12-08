@@ -1,0 +1,370 @@
+[
+  {
+    "id": "ss-p01",
+    "title": "Silver Automatic, Blue Dial",
+    "description": "A 40 mm steel case frames a sunburst blue dial that shifts with the light, while the exhibition caseback reveals the automatic movement within. Sapphire crystal and a 100 m rating make it as practical as it is composed.",
+    "category": "watch",
+    "color": "silver steel with sunburst blue dial",
+    "tags": [
+      "automatic",
+      "sapphire",
+      "blue dial",
+      "everyday",
+      "office",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 600,
+    "floor_price": 398,
+    "stock": 9,
+    "rating": 4.8,
+    "reviews": 168,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "40 mm steel case",
+      "Sunburst blue dial",
+      "100 m water resistance"
+    ],
+    "materials": "Stainless steel, sapphire crystal, automatic movement"
+  },
+  {
+    "id": "ss-p02",
+    "title": "Gold Dress Watch, Brown Leather",
+    "description": "A slim 38 mm gold-tone case and cream dial keep this dress watch quietly formal, finished with a brown leather strap that softens with wear. The quartz movement keeps time faithfully from boardroom to black tie.",
+    "category": "watch",
+    "color": "gold-tone with cream dial",
+    "tags": [
+      "dress watch",
+      "gold-tone",
+      "leather strap",
+      "quartz",
+      "formal",
+      "wedding",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 520,
+    "floor_price": 365,
+    "stock": 13,
+    "rating": 4.6,
+    "reviews": 62,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Slim 38 mm case",
+      "Cream dial, gold-tone case",
+      "Brown leather strap"
+    ],
+    "materials": "Gold-tone steel, leather strap, quartz movement"
+  },
+  {
+    "id": "ss-p03",
+    "title": "Steel Racing Chronograph",
+    "description": "Built around a 42 mm steel case, this automatic chronograph pairs a black dial with white sub-dials for clear readings at speed. Wear it with denim at the weekend or under a cuff on Monday.",
+    "category": "watch",
+    "color": "steel with black dial and white sub-dials",
+    "tags": [
+      "chronograph",
+      "automatic",
+      "black dial",
+      "sport",
+      "motorsport",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 700,
+    "floor_price": 509,
+    "stock": 10,
+    "rating": 4.2,
+    "reviews": 33,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "42 mm steel case",
+      "Automatic chronograph movement",
+      "Black dial, white sub-dials"
+    ],
+    "materials": "Stainless steel, automatic chronograph movement"
+  },
+  {
+    "id": "ss-p04",
+    "title": "Black Ceramic Diver",
+    "description": "A matte black ceramic bezel and dial give this diver a stealthy profile, while the 300 m water rating and rubber strap make it a genuine tool watch. Equally at home on the reef or the school run.",
+    "category": "watch",
+    "color": "black",
+    "tags": [
+      "diver",
+      "ceramic",
+      "rubber strap",
+      "black",
+      "water resistance",
+      "sport",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 620,
+    "floor_price": 405,
+    "stock": 2,
+    "rating": 4.3,
+    "reviews": 65,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "300 m water resistance",
+      "Black ceramic bezel",
+      "Matte black dial"
+    ],
+    "materials": "Ceramic bezel, rubber strap"
+  },
+  {
+    "id": "ss-p05",
+    "title": "Rose-Gold Ladies' Watch",
+    "description": "A 32 mm rose-gold case sets a mother-of-pearl dial that catches the light differently from every angle. Slim enough to slip under a cuff, it moves easily from daytime engagements to evening.",
+    "category": "watch",
+    "color": "rose gold with mother-of-pearl dial",
+    "tags": [
+      "ladies",
+      "rose gold",
+      "mother-of-pearl",
+      "dress",
+      "gift",
+      "elegant",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 420,
+    "floor_price": 326,
+    "stock": 22,
+    "rating": 4.9,
+    "reviews": 60,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "32 mm rose-gold case",
+      "Mother-of-pearl dial",
+      "Slim under-cuff profile"
+    ],
+    "materials": "Rose-gold tone case, mother-of-pearl dial"
+  },
+  {
+    "id": "ss-p06",
+    "title": "Minimalist White Dial, Mesh",
+    "description": "A clean white dial, slim indices and a silver mesh strap make this quartz watch an exercise in restraint. It slips beneath a shirt cuff unnoticed and suits everything from linen to tailoring.",
+    "category": "watch",
+    "color": "silver with white dial",
+    "tags": [
+      "minimalist",
+      "mesh strap",
+      "white dial",
+      "quartz",
+      "everyday",
+      "summer",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 185,
+    "floor_price": 130,
+    "stock": 9,
+    "rating": 4.7,
+    "reviews": 36,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Clean white dial",
+      "Silver mesh strap",
+      "Slim quartz movement"
+    ],
+    "materials": "Stainless steel mesh, quartz movement"
+  },
+  {
+    "id": "ss-p07",
+    "title": "Field Watch on Olive Canvas",
+    "description": "A legible black dial and rugged 38 mm steel case make this field watch a dependable daily companion, while the olive canvas strap softens with wear. Built for weekends outdoors and weekday commutes alike.",
+    "category": "watch",
+    "color": "steel with black dial, olive strap",
+    "tags": [
+      "field watch",
+      "canvas strap",
+      "olive",
+      "rugged",
+      "everyday",
+      "casual",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 230,
+    "floor_price": 171,
+    "stock": 10,
+    "rating": 4.4,
+    "reviews": 34,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "38 mm steel case",
+      "Olive canvas strap",
+      "Legible black dial"
+    ],
+    "materials": "Stainless steel, olive canvas strap"
+  },
+  {
+    "id": "ss-p08",
+    "title": "Titanium Smartwatch",
+    "description": "A graphite titanium case keeps this smartwatch light on the wrist and quietly understated, with health tracking and a five-day battery. It reads as a proper watch first and a device second.",
+    "category": "smartwatch",
+    "color": "graphite titanium",
+    "tags": [
+      "smartwatch",
+      "titanium",
+      "health tracking",
+      "fitness",
+      "lightweight"
+    ],
+    "sizes": [],
+    "list_price": 470,
+    "floor_price": 319,
+    "stock": 24,
+    "rating": 4.9,
+    "reviews": 62,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Graphite titanium case",
+      "Five-day battery life",
+      "Full health tracking"
+    ],
+    "materials": "Graphite titanium case"
+  },
+  {
+    "id": "ss-p09",
+    "title": "Two-Tone GMT",
+    "description": "Steel and gold-tone links frame a black dial with a second time zone, keeping two places in view at once. A considered companion for long-haul travel and the desk between trips.",
+    "category": "watch",
+    "color": "steel and gold with black dial",
+    "tags": [
+      "gmt",
+      "traveller",
+      "black dial",
+      "business",
+      "gold",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 880,
+    "floor_price": 676,
+    "stock": 2,
+    "rating": 4.3,
+    "reviews": 41,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Second time zone",
+      "Two-tone steel and gold",
+      "Black dial"
+    ],
+    "materials": "Stainless steel, gold-tone accents"
+  },
+  {
+    "id": "ss-p10",
+    "title": "Skeleton Automatic",
+    "description": "An open skeleton dial puts the automatic movement on display, its bridges and gears turning beneath the crystal. A conversation piece for the wrist, at home with dark tailoring or a plain tee.",
+    "category": "watch",
+    "color": "steel with open skeleton dial",
+    "tags": [
+      "skeleton",
+      "automatic",
+      "mechanical",
+      "statement",
+      "evening",
+      "watch"
+    ],
+    "sizes": [],
+    "list_price": 760,
+    "floor_price": 520,
+    "stock": 10,
+    "rating": 4.9,
+    "reviews": 10,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Open skeleton dial",
+      "Automatic movement on show",
+      "Steel case"
+    ],
+    "materials": "Stainless steel, automatic movement"
+  },
+  {
+    "id": "ss-p11",
+    "title": "Gift Watch Box Set",
+    "description": "A silver-cased watch with navy dial arrives with a spare strap in a presentation box, ready to give without wrapping. One watch, two characters: dress it up or down as the day demands.",
+    "category": "gift set",
+    "color": "silver with navy dial",
+    "tags": [
+      "gift set",
+      "navy dial",
+      "presentation box",
+      "interchangeable strap",
+      "birthday",
+      "christmas"
+    ],
+    "sizes": [],
+    "list_price": 320,
+    "floor_price": 240,
+    "stock": 12,
+    "rating": 4.8,
+    "reviews": 92,
+    "image": "images/p11.webp",
+    "thumb": "images/p11_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Watch plus spare strap",
+      "Gift-ready presentation box",
+      "Navy dial, silver case"
+    ],
+    "materials": "Stainless steel, spare strap, presentation box"
+  },
+  {
+    "id": "ss-p12",
+    "title": "Italian Leather Watch Strap",
+    "description": "Cut from cognac Italian leather, this strap swaps onto most watches in seconds thanks to quick-release pins. It warms and darkens with wear, pairing neatly with steel, titanium or gold-tone cases.",
+    "category": "accessory",
+    "color": "cognac brown",
+    "tags": [
+      "watch strap",
+      "italian leather",
+      "quick-release",
+      "cognac",
+      "accessory",
+      "gift"
+    ],
+    "sizes": [
+      "18 mm",
+      "20 mm",
+      "22 mm"
+    ],
+    "list_price": 75,
+    "floor_price": 56,
+    "stock": 15,
+    "rating": 4.4,
+    "reviews": 80,
+    "image": "images/p12.webp",
+    "thumb": "images/p12_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Quick-release pins",
+      "Cognac Italian leather",
+      "Swaps in seconds"
+    ],
+    "materials": "Italian leather, quick-release pins"
+  }
+]

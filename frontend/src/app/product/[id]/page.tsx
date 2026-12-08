@@ -1,0 +1,162 @@
+import { ArrowLeft, Check, Clock, Ruler, Truck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { api } from "@/api";
+import { SectionHeading } from "@/components/SectionHeading";
+import { AgentChip } from "@/components/catalogue/AgentChip";
+import { Gallery } from "@/components/catalogue/Gallery";
+import { Price } from "@/components/catalogue/Price";
+import { ProductGrid } from "@/components/catalogue/ProductGrid";
+import { ProductPurchase } from "@/components/catalogue/ProductPurchase";
+import { Rating } from "@/components/catalogue/Rating";
+import { FadeIn } from "@/components/motion/Stagger";
+import { Badge } from "@/components/ui/badge";
+import { sentenceCase, titleCase } from "@/lib/utils";
+
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await api.searchProducts()).map((p) => ({ id: p.id }));
+}
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await api.getProduct((await params).id);
+  return p ? { title: p.title, description: p.description.slice(0, 160) } : { title: "Product not found" };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const product = await api.getProduct((await params).id);
+  if (!product) notFound();
+  const shopData = await api.getShop(product.shop_slug ?? product.shop_id);
+  const shop = shopData?.shop;
+  const more = (shopData?.products ?? []).filter((p) => p.id !== product.id).slice(0, 4);
+  const lowStock = product.stock !== undefined && product.stock > 0 && product.stock <= 5;
+
+  return (
+    <div className="mx-auto max-w-[1280px] md:px-8">
+      <div className="hidden py-5 md:block">
+        {shop && (
+          <Link
+            href={`/shop/${shop.slug}`}
+            className="group inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg"
+            data-agent-id={`back-shop-${shop.slug}`}
+          >
+            <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+            {shop.name}
+          </Link>
+        )}
+      </div>
+
+      <div className="grid gap-8 md:grid-cols-12 md:gap-12 lg:gap-16">
+        <FadeIn className="md:col-span-7">
+          <Gallery
+            images={product.images.length ? product.images : product.image_url ? [product.image_url] : []}
+            thumb={product.thumb_url}
+            title={product.title}
+            category={product.category}
+            tint={shop?.theme_color}
+          />
+        </FadeIn>
+
+        <FadeIn delay={0.06} className="px-5 md:col-span-5 md:px-0">
+          <div className="md:sticky md:top-24">
+            {shop && (
+              <Link href={`/shop/${shop.slug}`} data-agent-id={`shop-${shop.slug}`} className="inline-flex">
+                <AgentChip
+                  name={shop.name}
+                  title={`${shop.agent.name}, ${shop.agent.title}`}
+                  avatar={shop.agent.avatar_url}
+                  tint={shop.theme_color}
+                />
+              </Link>
+            )}
+            <h1
+              className="mt-5 text-[30px] font-semibold leading-[1.08] tracking-[-0.03em] text-fg md:text-[40px]"
+              data-agent-id={`product-title-${product.id}`}
+            >
+              {product.title}
+            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Price amount={product.price} className="text-[26px] font-medium text-fg" />
+              <Rating value={product.rating} reviews={product.reviews} />
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {product.color && <Badge variant="outline">{sentenceCase(product.color)}</Badge>}
+              {product.category && <Badge variant="outline">{titleCase(product.category)}</Badge>}
+              {product.stock === 0 && <Badge variant="danger">Sold out</Badge>}
+              {lowStock && <Badge variant="neutral">Only {product.stock} left</Badge>}
+            </div>
+            {product.description && (
+              <p className="mt-6 text-[15px] leading-relaxed text-muted">{product.description}</p>
+            )}
+
+            <div className="mt-8 border-t border-border pt-8">
+              <ProductPurchase productId={product.id} sizes={product.sizes} stock={product.stock} />
+            </div>
+
+            {(product.highlights?.length || product.materials) && (
+              <div className="mt-10 border-t border-border pt-8">
+                {product.highlights && product.highlights.length > 0 && (
+                  <>
+                    <h2 className="text-sm font-medium text-fg">Highlights</h2>
+                    <ul className="mt-4 flex flex-col gap-3">
+                      {product.highlights.map((h) => (
+                        <li key={h} className="flex gap-3 text-[15px] text-muted">
+                          <Check className="mt-[3px] size-4 shrink-0 text-fg" strokeWidth={1.75} />
+                          {h}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {product.materials && (
+                  <div className="mt-8">
+                    <h2 className="text-sm font-medium text-fg">Materials</h2>
+                    <p className="mt-2 text-[15px] text-muted">{product.materials}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {shop?.policies && (
+              <dl className="mt-10 grid grid-cols-2 gap-4 border-t border-border pt-8 text-sm">
+                {shop.policies.delivery_days !== undefined && (
+                  <div className="flex gap-3">
+                    <Truck className="mt-0.5 size-4 shrink-0 text-fg" strokeWidth={1.75} />
+                    <div>
+                      <dt className="font-medium text-fg">Delivery</dt>
+                      <dd className="text-muted">{shop.policies.delivery_days} days, Harare</dd>
+                    </div>
+                  </div>
+                )}
+                {shop.policies.fitting_call_minutes !== undefined && (
+                  <div className="flex gap-3">
+                    {/suit|tailor/.test(shop.category ?? "") ? (
+                      <Ruler className="mt-0.5 size-4 shrink-0 text-fg" strokeWidth={1.75} />
+                    ) : (
+                      <Clock className="mt-0.5 size-4 shrink-0 text-fg" strokeWidth={1.75} />
+                    )}
+                    <div>
+                      <dt className="font-medium text-fg">Fitting call</dt>
+                      <dd className="text-muted">{shop.policies.fitting_call_minutes} min, free</dd>
+                    </div>
+                  </div>
+                )}
+              </dl>
+            )}
+          </div>
+        </FadeIn>
+      </div>
+
+      {more.length > 0 && shop && (
+        <section className="px-5 pt-24 md:px-0">
+          <SectionHeading eyebrow={shop.name} title="More from the shop" href={`/shop/${shop.slug}`} />
+          <ProductGrid products={more} showShop={false} tints={{ [shop.id]: shop.theme_color }} />
+        </section>
+      )}
+    </div>
+  );
+}
