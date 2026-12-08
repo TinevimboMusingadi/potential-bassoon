@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import importlib
+import inspect
 import logging
 import random
 import re
@@ -34,7 +35,10 @@ log = logging.getLogger("director")
 # Test / rehearsal knobs (settings-free on purpose): multiply every wait by this.
 DIRECTOR_TIMEOUT_SCALE = 1.0
 HUMAN_WAIT_S = 10.0
-LINE_TIMEOUT_S = 6.0
+LINE_TIMEOUT_S = 9.0
+LINE_MAX_TOKENS = 900  # glm-5.3-flash reasons first (~500 tokens) even for one line
+LINE_MODEL: str | None = None  # None = settings.model_agent
+LINE_EXTRA = {"reasoning_effort": "minimal"}
 TTS_ENABLED = True
 
 RUNNERS: dict[str, "Runner"] = {}
@@ -123,10 +127,10 @@ async def write_line(r: Runner, move: Move) -> str:
     else:
         msgs, agent = buyer_line_messages(r.shop, r.product_title, move.move, move.amount, note), ("customer", r.user_id)
     try:
-        res = await asyncio.wait_for(llm.chat(msgs, agent=agent, max_tokens=200, timeout=LINE_TIMEOUT_S, temperature=0.9),
-                                     LINE_TIMEOUT_S + 1)
+        res = await asyncio.wait_for(llm.chat(msgs, agent=agent, max_tokens=LINE_MAX_TOKENS, timeout=LINE_TIMEOUT_S,
+                                              temperature=0.9, model=LINE_MODEL, extra_body=LINE_EXTRA), LINE_TIMEOUT_S + 1)
         text = res.text.strip().strip('"').strip()
-        if line_ok(text, move.amount):
+        if res.finish_reason != "length" and line_ok(text, move.amount):
             return text
         log.info("line rejected for %s seq %s: %r", r.negotiation_id, move.seq, text[:80])
     except Exception as e:
@@ -147,10 +151,8 @@ async def synth(r: Runner, move: Move, text: str) -> str | None:
     voice = r.shop.agent_voice_id if move.actor == "seller" else CONCIERGE_VOICE
     agent = ("sales", r.shop.slug) if move.actor == "seller" else ("customer", r.user_id)
     try:
-        try:
-            return await asyncio.wait_for(fn(text, voice, agent=agent), 10)
-        except TypeError:
-            return await asyncio.wait_for(fn(text, voice), 10)
+        kw = {"agent": agent} if "agent" in inspect.signature(fn).parameters else {}
+        return await asyncio.wait_for(fn(text, voice, **kw), 10)
     except Exception as e:
         log.info("tts failed (%s)", type(e).__name__)
         return None

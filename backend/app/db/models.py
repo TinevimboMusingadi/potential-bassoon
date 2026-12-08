@@ -80,7 +80,7 @@ class Product(Base):
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
     category: Mapped[str] = mapped_column(String(40), default="")
-    color: Mapped[str] = mapped_column(String(40), default="")
+    color: Mapped[str] = mapped_column(String(80), default="")
     tags: Mapped[list] = mapped_column(JSON, default=list)
     sizes: Mapped[list] = mapped_column(JSON, default=list)
     highlights: Mapped[list] = mapped_column(JSON, default=list)

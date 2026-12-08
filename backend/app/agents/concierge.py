@@ -34,6 +34,8 @@ WALL_CLOCK_S = 25.0
 HISTORY = 16
 NARRATION_HOLD = 160  # chars of a hop's text held back until we know it isn't pre-tool narration
 AGENT_ID = "concierge"
+MAX_TOKENS = 1500  # includes glm's reasoning tokens; the reply itself is kept short by the prompt
+REASONING = {"reasoning_effort": "low"}
 
 FALLBACK_TEXT = "Sorry, I lost my train of thought for a second. Could you say that again?"
 OUT_OF_FUEL_TEXT = "I'm out of fuel right now. Top up my agent wallet and I'll be right back."
@@ -130,12 +132,14 @@ async def run_turn(user_id: str, text: str, *, conversation_id: str | None = Non
             if remaining < 2:
                 break
             held: list[str] = []
+            if spoken and not spoken[-1].endswith(("\n", " ")):
+                held.append("\n\n")  # separate this hop's text from the previous hop's
             flushed = False
             saw_tool = False
             done_ev: dict | None = None
             final_hop = hop == MAX_HOPS - 1
             async for ev in llm.stream_chat(messages, agent=("customer", user_id), tools=None if final_hop else tools,
-                                            max_tokens=500 if mode == "chat" else 160, timeout=min(15.0, remaining)):
+                                            max_tokens=MAX_TOKENS, timeout=min(15.0, remaining), extra_body=REASONING):
                 if ev["type"] == "delta":
                     if flushed:
                         await say(ev["text"])
@@ -152,12 +156,11 @@ async def run_turn(user_id: str, text: str, *, conversation_id: str | None = Non
             if done_ev is None:
                 break
             tool_calls = done_ev.get("tool_calls") or []
-            if not tool_calls:
-                if held:
+            if not tool_calls:  # held text (if any) was the real answer
+                if "".join(held).strip():
                     await say("".join(held))
                 break
-            if held and not saw_tool and not flushed:  # text after which tools came anyway: narration, drop
-                held = []
+            # held text that ended in tool calls was narration: dropped
             messages.append(done_ev["message"])  # unchanged: keeps extra_content / thought_signature
             for tc in tool_calls:
                 name = tc.get("function", {}).get("name", "")

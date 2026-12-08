@@ -21,6 +21,7 @@ from app.db.session import session_scope
 from app.ws.hub import publish_user
 
 TOP_HIGHLIGHT = 3
+NEGOTIABLE_HEADROOM = 1.25
 
 
 async def ui(ctx: ToolContext, action: str, target: str, **kw) -> None:
@@ -49,7 +50,12 @@ async def _shop_by_slug(s, slug: str) -> Shop | None:
 async def search_catalog(ctx: ToolContext, args: dict) -> dict:
     query = str(args.get("query") or "").strip()
     max_price = args.get("max_price")
-    max_price = int(max_price) if isinstance(max_price, (int, float, str)) and str(max_price).strip().isdigit() else None
+    try:
+        budget = int(float(max_price)) if max_price not in (None, "") else None
+    except (TypeError, ValueError):
+        budget = None
+    # Prices are negotiable: a budget of 400 should still surface a 450 item (haggling gets 10-25 % off).
+    max_price = int(5 * round(budget * NEGOTIABLE_HEADROOM / 5)) if budget else None
     category, color, shop = args.get("category") or None, args.get("color") or None, args.get("shop") or None
     params = {"q": query, **({"max_price": max_price} if max_price else {}), **({"color": color} if color else {}),
               **({"category": category} if category else {})}
@@ -63,13 +69,21 @@ async def search_catalog(ctx: ToolContext, args: dict) -> dict:
         await ui(ctx, "set_filter", "filter-category", value=category)
     await ui(ctx, "submit", "search-form", path=path)
     async with session_scope() as s:
-        products = await search_products(s, query, max_price, category, color, shop)
-        if not products and (color or category):  # widen once rather than return nothing
+        products: list[dict] = []
+        cats = [category, category.rstrip("s"), category.rstrip("s") + "s"] if category else [None]
+        for cat in [*dict.fromkeys(cats), None]:  # tolerate suit/suits, then widen rather than return nothing
+            products = await search_products(s, query, max_price, cat, color, shop)
+            if products:
+                break
+        if not products and color:
             products = await search_products(s, query, max_price, None, None, shop)
     await publish_user(ctx.user_id, "search.results", {"query": query, "products": products})
     for p in products[:TOP_HIGHLIGHT]:
         await ui(ctx, "highlight", f"product-{p['id']}", ms=900)
-    return {"query": query, "count": len(products), "products": [_brief(p) for p in products[:6]]}
+    out = {"query": query, "count": len(products), "products": [_brief(p) for p in products[:6]]}
+    if budget and max_price and max_price > budget:
+        out["note"] = f"Includes items listed up to {max_price} AIT: prices are negotiable, the customer's budget is {budget}."
+    return out
 
 
 async def open_shop(ctx: ToolContext, args: dict) -> dict:
@@ -205,7 +219,7 @@ S, I = {"type": "string"}, {"type": "integer"}
 for _t in [
     Tool("search_catalog", "Search every shop's products. Types into the app's search box and shows results on screen.",
          _obj({"query": {**S, "description": "what the customer wants, e.g. 'navy suit'"},
-               "max_price": {**I, "description": "max list price in AIT tokens"},
+               "max_price": {**I, "description": "the customer's budget in AIT; items up to 25% above it are shown because prices are negotiable"},
                "category": {**S, "description": "e.g. suit, watch, sneakers, bag, dress"},
                "color": S, "shop": {**S, "description": "shop slug to restrict to"}}, ["query"]), search_catalog),
     Tool("open_shop", "Open a shop's page and see its products and sales agent.", _obj({"slug": {**S, "description": "shop slug"}}, ["slug"]), open_shop),

@@ -69,6 +69,7 @@ class ChatResult:
     model: str = ""
     cost_usd: float | None = None
     latency_ms: int = 0
+    finish_reason: str | None = None
 
     def json(self) -> Any:
         """Parse the text as JSON (tolerates ```json fences and leading prose)."""
@@ -166,7 +167,7 @@ def _log(kind: str, agent: Agent, model: str, t0: float, cost: float | None) -> 
 # ── chat ────────────────────────────────────────────────────────────────
 async def chat(messages: list[dict], *, agent: Agent = DEFAULT_AGENT, tools: list[dict] | None = None, json: bool = False,
                max_tokens: int = 400, timeout: float = CHAT_TIMEOUT_S, model: str | None = None,
-               temperature: float | None = None) -> ChatResult:
+               temperature: float | None = None, extra_body: dict | None = None) -> ChatResult:
     key = await _key_for(agent)
     client = _client(key)
     t0 = time.monotonic()
@@ -179,6 +180,8 @@ async def chat(messages: list[dict], *, agent: Agent = DEFAULT_AGENT, tools: lis
             kw["response_format"] = {"type": "json_object"}
         if temperature is not None:
             kw["temperature"] = temperature
+        if extra_body:
+            kw["extra_body"] = extra_body
         return await client.chat.completions.with_raw_response.create(**kw)
 
     served, raw = await _with_retries(agent, _models(model), call)
@@ -191,7 +194,8 @@ async def chat(messages: list[dict], *, agent: Agent = DEFAULT_AGENT, tools: lis
     tool_calls = message.get("tool_calls") or []
     ms = _log("chat", agent, comp.model or served, t0, cost)
     await _record(agent, cost)
-    return ChatResult(text=text, message=message, tool_calls=tool_calls, model=comp.model or served, cost_usd=cost, latency_ms=ms)
+    return ChatResult(text=text, message=message, tool_calls=tool_calls, model=comp.model or served, cost_usd=cost, latency_ms=ms,
+                      finish_reason=comp.choices[0].finish_reason if comp.choices else None)
 
 
 def _merge_tool_delta(acc: dict[int, dict], tc: Any) -> None:
@@ -216,7 +220,7 @@ def _merge_tool_delta(acc: dict[int, dict], tc: Any) -> None:
 
 async def stream_chat(messages: list[dict], *, agent: Agent = DEFAULT_AGENT, tools: list[dict] | None = None,
                       max_tokens: int = 600, timeout: float = CHAT_TIMEOUT_S, model: str | None = None,
-                      first_token_timeout: float = FIRST_TOKEN_TIMEOUT_S) -> AsyncIterator[dict]:
+                      first_token_timeout: float = FIRST_TOKEN_TIMEOUT_S, extra_body: dict | None = None) -> AsyncIterator[dict]:
     """Yield {"type":"delta"|"tool_call"|"done", ...}. Falls back to the next model only before the first chunk."""
     key = await _key_for(agent)
     client = _client(key)
@@ -227,6 +231,8 @@ async def stream_chat(messages: list[dict], *, agent: Agent = DEFAULT_AGENT, too
                               "stream": True, "stream_options": {"include_usage": True}}
         if tools:
             kw["tools"] = tools
+        if extra_body:
+            kw["extra_body"] = extra_body
         stream = await client.chat.completions.create(**kw)
         it = stream.__aiter__()
         first = await asyncio.wait_for(it.__anext__(), first_token_timeout)

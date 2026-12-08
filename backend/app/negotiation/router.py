@@ -113,7 +113,8 @@ async def parse_instruction(user_id: str, text: str, extras_ids: list[str]) -> d
               f"{extras_ids or []}), walk (true if they want to stop). Return {{}} if none apply.")
     try:
         res = await llm.chat([{"role": "system", "content": prompt}, {"role": "user", "content": text[:500]}],
-                             agent=("customer", user_id), json=True, max_tokens=200, timeout=6)
+                             agent=("customer", user_id), json=True, max_tokens=900, timeout=8,
+                             extra_body={"reasoning_effort": "minimal"})
         data = res.json()
         if not isinstance(data, dict):
             raise ValueError

@@ -124,7 +124,8 @@ async def extract_facts(user_id: str, user_text: str, agent_text: str = "") -> d
 
         res = await llm.chat([{"role": "system", "content": _EXTRACT_PROMPT},
                               {"role": "user", "content": f"Customer: {user_text}\nConcierge: {agent_text}"[:2000]}],
-                             agent=("customer", user_id), json=True, max_tokens=300, timeout=10)
+                             agent=("customer", user_id), json=True, max_tokens=900, timeout=12,
+                             extra_body={"reasoning_effort": "minimal"})
         facts = (res.json() or {}).get("facts") or {}
         if not isinstance(facts, dict):
             return {}

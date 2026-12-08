@@ -21,6 +21,7 @@ from app.auth import current_admin
 from app.config import settings
 from app.db.models import AgentKey, CaimexAudit, User
 from app.db.session import Base, get_db, session_scope
+from app.errors import api_error
 
 log = logging.getLogger("admin")
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -59,6 +60,7 @@ async def demo_reset(_: User = Depends(current_admin)):
         customers = list((await s.execute(select(User.id).where(User.role == "customer"))).scalars().all())
     for uid in customers:
         await grant_welcome(uid)
+    _clear_chaos()
     hooks_failed = []
     for fn in RESET_HOOKS:
         try:
@@ -75,21 +77,39 @@ class ChaosIn(BaseModel):
     spec: str = ""  # e.g. "provisioning.purchase:402"; "" disarms
 
 
+def _caimex_base():
+    try:
+        from app.services.caimex import base
+
+        return base
+    except Exception:  # RAIL's gateway not importable
+        return None
+
+
+def _clear_chaos() -> None:
+    base = _caimex_base()
+    if base is not None and hasattr(base, "clear_chaos"):
+        base.clear_chaos()
+    settings.mock_fail = ""
+
+
 @router.post("/demo/chaos")
 async def demo_chaos(body: ChaosIn, _: User = Depends(current_admin)):
+    """Arm mock failures, e.g. "provisioning.purchase:402" (comma-separate several). "" disarms everything."""
+    spec = body.spec.strip()
+    if not spec:
+        _clear_chaos()
+        return {"ok": True, "armed": {}, "cleared": True}
+    base = _caimex_base()
+    arm = getattr(base, "arm_chaos", None) if base is not None else None
+    if arm is None:
+        settings.mock_fail = spec  # fallback: the MOCK_FAIL knob
+        return {"ok": True, "armed": spec, "via": "settings.mock_fail"}
     try:
-        from app.services.caimex import base as caimex_base
-
-        arm = getattr(caimex_base, "arm_chaos", None)
-    except Exception:  # RAIL's gateway not there yet
-        arm = None
-    if arm is not None:
-        res = arm(body.spec)
-        if hasattr(res, "__await__"):
-            res = await res
-        return {"ok": True, "armed": body.spec, "via": "arm_chaos", "result": res if isinstance(res, (dict, list, str, int, bool)) else None}
-    settings.mock_fail = body.spec  # fallback: the MOCK_FAIL knob the mocks read
-    return {"ok": True, "armed": body.spec, "via": "settings.mock_fail"}
+        armed = arm(spec)
+    except ValueError as e:
+        raise api_error(400, "bad_spec", str(e))
+    return {"ok": True, "armed": armed, "via": "arm_chaos"}
 
 
 @router.get("/metrics")

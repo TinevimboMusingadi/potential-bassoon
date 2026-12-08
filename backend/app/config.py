@@ -83,6 +83,18 @@ class Settings(BaseSettings):
             url = "postgresql://" + url[len("postgres://"):]
         if url.startswith("postgresql://"):
             url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+        if url.startswith("postgresql+asyncpg://") and "?" in url:
+            # asyncpg rejects libpq-only params: sslmode → ssl, drop the rest (channel_binding, ...)
+            from urllib.parse import parse_qsl, urlencode
+
+            base, _, query = url.partition("?")
+            params = []
+            for k, v in parse_qsl(query, keep_blank_values=True):
+                if k == "sslmode":
+                    params.append(("ssl", v))
+                elif k in ("ssl", "server_settings", "timeout", "command_timeout", "prepared_statement_cache_size"):
+                    params.append((k, v))
+            url = base + ("?" + urlencode(params) if params else "")
         if url.startswith("sqlite:///"):
             url = "sqlite+aiosqlite:///" + url[len("sqlite:///"):]
         return url

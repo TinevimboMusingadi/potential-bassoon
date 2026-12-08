@@ -72,8 +72,14 @@ def test_admin_reset_metrics_chaos(client, auth):
     assert m["counts"]["ledger_entries"] == body["customers_regranted"]  # one welcome grant per customer
     assert isinstance(m["caimex_audit"], list)
     c = client.post("/admin/demo/chaos", headers=admin, json={"spec": "provisioning.purchase:402"})
-    assert c.status_code == 200 and c.json()["armed"] == "provisioning.purchase:402"
-    client.post("/admin/demo/chaos", headers=admin, json={"spec": ""})
+    assert c.status_code == 200 and c.json()["ok"]
+    assert "provisioning.purchase" in str(c.json()["armed"])
+    off = client.post("/admin/demo/chaos", headers=admin, json={"spec": ""}).json()
+    assert off["cleared"] and off["armed"] == {}
+    from app.services.caimex import base
+
+    assert not base.armed_chaos()
+    assert client.post("/admin/demo/chaos", headers=admin, json={"spec": "nonsense"}).status_code == 400
 
 
 async def test_reset_leaves_clean_ledger():
