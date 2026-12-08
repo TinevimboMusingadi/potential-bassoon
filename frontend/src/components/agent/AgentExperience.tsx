@@ -8,13 +8,14 @@ import { cn, formatAit } from "@/lib/utils";
 import { useNetMonitor } from "@/net/network";
 import { bindOutbox, sendUserText } from "@/realtime/actions";
 import { resetDemo, useRealtimeBoot } from "@/realtime/connection";
+import { useRequireSession } from "@/realtime/session";
 import { selectActiveNegotiation, useRealtime } from "@/realtime/store";
 import { useSettings } from "@/stores/settings";
 import { useVoiceController } from "@/voice/controller";
 import { useVoice } from "@/voice/store";
 import { AgentOrb } from "./AgentOrb";
 import { BookingCard } from "./cards";
-import { NetBadge, ModeToggle, TierChip } from "./chips";
+import { LiveChip, NetBadge, ModeToggle, TierChip } from "./chips";
 import { Composer } from "./Composer";
 import { OfferCard } from "./OfferCard";
 import { QuickReplies, STARTERS } from "./QuickReplies";
@@ -56,6 +57,7 @@ function Header() {
           <h1 className="text-[15px] font-semibold leading-tight tracking-[-0.02em] text-fg">Your agent</h1>
           <StatusLine />
         </div>
+        <LiveChip />
         <div className="hidden items-center gap-2 md:flex">
           <NetBadge />
           <TierChip />
@@ -166,6 +168,8 @@ function DealDesk() {
 
 /** The /agent screen: one thread, chat ⇄ voice. */
 export function AgentExperience({ initialProduct }: { initialProduct: InitialProduct }) {
+  // Real backend: the agent needs a signed-in customer (demo auto-login, else → /login).
+  const { session, status } = useRequireSession({ role: "customer" });
   useRealtimeBoot("phone");
   useNetMonitor();
   useVoiceController();
@@ -176,8 +180,9 @@ export function AgentExperience({ initialProduct }: { initialProduct: InitialPro
 
   // From the product page CTA: "Negotiate the {title} for me". Guarded per tab so a reload
   // doesn't start a second negotiation (and StrictMode's double effect only sends once).
+  const ready = isMockApi || !!session;
   useEffect(() => {
-    if (!initialProduct) return;
+    if (!initialProduct || !ready) return;
     const key = `musika-cta-${initialProduct.id}-${initialProduct.size ?? ""}`;
     const t = setTimeout(() => {
       router.replace("/agent", { scroll: false });
@@ -188,7 +193,15 @@ export function AgentExperience({ initialProduct }: { initialProduct: InitialPro
       void sendUserText(`Negotiate the ${initialProduct.title} for me${initialProduct.size ? `, size ${initialProduct.size}` : ""}`, "chat");
     }, 350);
     return () => clearTimeout(t);
-  }, [initialProduct, router]);
+  }, [initialProduct, router, ready]);
+
+  if (!ready)
+    return (
+      <div className="flex h-[calc(100dvh-64px)] flex-col items-center justify-center gap-3 text-center" aria-busy="true">
+        <AgentOrb state="thinking" size={72} />
+        <p className="text-[13px] text-muted">{status === "signing-in" ? "Signing you in…" : "Connecting to your agent…"}</p>
+      </div>
+    );
 
   return (
     <div className="flex h-[calc(100dvh-64px)] flex-col overflow-hidden">

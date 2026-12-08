@@ -105,7 +105,7 @@ function KanbanCard({
         {o.fulfilment === "delivery" ? <Truck className="size-3 shrink-0" /> : <Store className="size-3 shrink-0" />}
         {o.fulfilment === "delivery"
           ? `${o.address ?? "Delivery"}${o.slot_at ? ` · ${formatSlot(o.slot_at)}` : ""}`
-          : o.fulfilment === "pickup"
+          : o.fulfilment === "pickup" || done
             ? "Pickup at the shop"
             : "Customer hasn't chosen yet"}
       </p>

@@ -60,10 +60,16 @@ function hydrate() {
   });
 }
 
+const OUT_KEY = "musika-signed-out";
 function save(s: AuthSession | null) {
   if (typeof window !== "undefined") {
     if (s) window.localStorage.setItem(KEY, JSON.stringify(s));
     else window.localStorage.removeItem(KEY);
+    try {
+      if (s) window.sessionStorage.removeItem(OUT_KEY);
+    } catch {
+      /* ignore */
+    }
   }
   useSessionStore.setState({ session: s, status: s ? "signed-in" : "signed-out", error: null });
 }
@@ -127,9 +133,23 @@ export async function ownerLogin(shopSlug: string, pin: string): Promise<AuthSes
   }
 }
 
+/** Sign out. Demo auto-login stays off in this tab until the next explicit sign-in. */
 export function logout() {
+  try {
+    window.sessionStorage.setItem(OUT_KEY, "1");
+  } catch {
+    /* ignore */
+  }
   save(null);
 }
+
+const signedOutHere = () => {
+  try {
+    return window.sessionStorage.getItem(OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 let ensuring: Promise<AuthSession | null> | null = null;
 /**
@@ -140,7 +160,7 @@ export function ensureSession(): Promise<AuthSession | null> {
   if (isMockApi || typeof window === "undefined") return Promise.resolve(null);
   const s = getAuth();
   if (s) return Promise.resolve(s);
-  if (!demoAutologin) return Promise.resolve(null);
+  if (!demoAutologin || signedOutHere()) return Promise.resolve(null);
   ensuring ??= login(DEMO_PHONE, DEMO_PIN)
     .catch(() => null)
     .finally(() => {

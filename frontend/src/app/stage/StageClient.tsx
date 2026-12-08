@@ -60,6 +60,14 @@ function Unpaired() {
   );
 }
 
+/** Captions are read from across the room: drop markdown marks, keep the words. */
+const plain = (t: string) =>
+  t
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^\s*[-*•]\s+/gm, "")
+    .replace(/\s*\n+\s*/g, " ")
+    .trim();
+
 const isAgent = (m: ChatMessage) => m.role === "customer_agent" || m.role === "store_agent";
 const latest = (ms: ChatMessage[], pred: (m: ChatMessage) => boolean) => {
   let best: ChatMessage | undefined;
@@ -168,7 +176,7 @@ function Stage() {
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1 gap-8 px-10 pb-10">
+        <div className={cn("flex min-h-0 flex-1 px-10 pb-10 transition-[gap] duration-500", theatre ? "gap-0" : "gap-8")}>
           {/* the screen: the real app, driven by the agent's ghost cursor */}
           <motion.section
             initial={false}
@@ -243,7 +251,7 @@ function Captions({ user, agent, awaiting }: { user?: ChatMessage; agent?: ChatM
             data-agent-id="stage-caption"
             className="line-clamp-5 font-display text-[40px] leading-[1.15] text-fg"
           >
-            {agent.text}
+            {plain(agent.text)}
           </motion.p>
         ) : awaiting ? (
           <motion.p

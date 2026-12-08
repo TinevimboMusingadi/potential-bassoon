@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useNet } from "@/net/network";
 import { useSettings, type LowDataMode } from "@/stores/settings";
+import { stopLive, useLive } from "@/voice/gemini-live";
 import { useVoice } from "@/voice/store";
 
 const TIER_LABEL = { A: "Live", B: "Voice", C: "Text" } as const;
@@ -157,5 +158,26 @@ export function ModeToggle({ className }: { className?: string }) {
         </button>
       ))}
     </div>
+  );
+}
+
+/** "● Live" while a Gemini Live session runs (any mode); tap to end it. */
+export function LiveChip({ className }: { className?: string }) {
+  const status = useLive((s) => s.status);
+  if (status !== "live" && status !== "connecting") return null;
+  return (
+    <button
+      type="button"
+      onClick={() => void stopLive()}
+      aria-label="End live voice"
+      data-agent-id="live-chip"
+      className={cn(
+        "inline-flex h-7 items-center gap-1.5 rounded-full border border-transparent px-2.5 text-[11px] font-medium text-accent-fg [background:linear-gradient(var(--accent),var(--accent))_padding-box,var(--musika-glow)_border-box]",
+        className,
+      )}
+    >
+      <span className={cn("size-1.5 rounded-full bg-[var(--glow-a)]", status === "live" && "animate-pulse")} />
+      {status === "connecting" ? "Connecting…" : "Live · End"}
+    </button>
   );
 }

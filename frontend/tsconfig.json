@@ -32,9 +32,10 @@
     "**/*.ts",
     "**/*.tsx",
     ".next-commerce/types/**/*.ts",
+    ".next-visuals/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-visuals/types/**/*.ts"
+    ".next-agent/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

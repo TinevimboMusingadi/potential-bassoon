@@ -515,7 +515,14 @@ export function createRealActions(set: Set, get: Get) {
         body: { name: agent.name, persona: agent.persona, greeting: agent.greeting, style: agent.style, voice_id: agent.voice_id },
       });
       const s = get().owner;
-      if (s) set({ owner: { ...s, agent: { ...agent, ...a, persona: a.persona ?? "", greeting: a.greeting ?? "", voice_id: a.voice_id ?? "" } } });
+      // Keep exactly the OwnerAgent keys (the server adds `title`), so the studio form sees "not dirty".
+      if (s)
+        set({
+          owner: {
+            ...s,
+            agent: { name: a.name, persona: a.persona ?? "", greeting: a.greeting ?? "", style: a.style, voice_id: a.voice_id ?? "" },
+          },
+        });
     },
 
     saveProduct: async (id, patch) => {

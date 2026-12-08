@@ -6,12 +6,12 @@
  * events replayed after a (re)connect, which should update state but not be re-spoken/re-animated.
  */
 import { useEffect } from "react";
-import { isMockApi } from "@/api/config";
+import { apiUrl, isMockApi } from "@/api/config";
 import { MockClient } from "@/mock/client";
 import { getMockServer } from "@/mock/server";
 import type { EventListener, RealtimeClient } from "./client";
 import type { ClientMessage, RealtimeEvent } from "./events";
-import { ensureSession, getAuth, useSessionStore } from "./session";
+import { authHeaders, ensureSession, getAuth, useSessionStore } from "./session";
 import { useRealtime } from "./store";
 import { WsClient } from "./ws";
 
@@ -87,6 +87,15 @@ export function ensureRealtime(device: "phone" | "stage" = "phone") {
     if (!auth) return;
     room = auth.room;
     c.connect({ since: tabSince(auth.room), device });
+    // The header pill needs a balance before the first wallet.updated arrives.
+    if (auth.user.role !== "owner")
+      void fetch(`${apiUrl}/wallet`, { headers: authHeaders(), cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((w: { balance?: number; held?: number } | null) => {
+          if (w && typeof w.balance === "number" && getAuth()?.token === auth.token)
+            useRealtime.setState({ wallet: { balance: w.balance, held: w.held ?? 0 } });
+        })
+        .catch(() => {});
   };
   let token = getAuth()?.token ?? null;
   useSessionStore.subscribe((s) => {
