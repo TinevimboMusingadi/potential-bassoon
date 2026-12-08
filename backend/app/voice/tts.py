@@ -42,7 +42,7 @@ def audio_dir() -> Path:
 
 
 def audio_hash(text: str, voice: str) -> str:
-    return hashlib.sha1(f"{settings.tts_provider}:{voice}{text}".encode()).hexdigest()  # provider in key: new engine = new audio
+    return hashlib.sha1(f"{settings.tts_provider}:v2:{voice}{text}".encode()).hexdigest()  # provider in key: new engine = new audio
 
 
 def audio_path(h: str) -> Path | None:
@@ -79,7 +79,7 @@ async def _gemini_tts(text: str, voice: str) -> bytes:
     async with httpx.AsyncClient(timeout=25) as c:
         r = await c.post(f"https://generativelanguage.googleapis.com/v1beta/models/{settings.model_tts_gemini}:generateContent",
                          headers={"x-goog-api-key": settings.gemini_api_key},  # header, not ?key= (proxy-safe)
-                         json={"contents": [{"parts": [{"text": GEMINI_STYLE + text}]}],
+                         json={"contents": [{"parts": [{"text": text}]}],  # plain text only: a style prefix gets read aloud
                                "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": name}}}}})
         r.raise_for_status()
