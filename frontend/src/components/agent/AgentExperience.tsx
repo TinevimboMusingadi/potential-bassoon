@@ -1,0 +1,239 @@
+"use client";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Lock, RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { isMockApi } from "@/api/config";
+import { cn, formatAit } from "@/lib/utils";
+import { useNetMonitor } from "@/net/network";
+import { bindOutbox, sendUserText } from "@/realtime/actions";
+import { resetDemo, useRealtimeBoot } from "@/realtime/connection";
+import { selectActiveNegotiation, useRealtime } from "@/realtime/store";
+import { useSettings } from "@/stores/settings";
+import { useVoiceController } from "@/voice/controller";
+import { useVoice } from "@/voice/store";
+import { AgentOrb } from "./AgentOrb";
+import { BookingCard } from "./cards";
+import { NetBadge, ModeToggle, TierChip } from "./chips";
+import { Composer } from "./Composer";
+import { OfferCard } from "./OfferCard";
+import { QuickReplies, STARTERS } from "./QuickReplies";
+import { Thread } from "./Thread";
+import { ORB_LABEL, useAgentOrb } from "./useAgentOrb";
+import { VoiceStage } from "./VoiceStage";
+
+export type InitialProduct = { id: string; title: string; size?: string } | null;
+
+function StatusLine() {
+  const { state } = useAgentOrb();
+  const neg = useRealtime(selectActiveNegotiation);
+  const conn = useRealtime((s) => s.connection);
+  const text =
+    conn === "reconnecting"
+      ? "Reconnecting…"
+      : state === "negotiating" && neg
+        ? `Negotiating with ${neg.shop.agent_name}`
+        : state === "idle"
+          ? isMockApi
+            ? "Online · demo mode"
+            : "Online"
+          : ORB_LABEL[state];
+  return (
+    <p className="truncate text-[12px] text-muted" aria-live="polite">
+      {text}
+    </p>
+  );
+}
+
+function Header() {
+  const { state, level, hue } = useAgentOrb();
+  const low = useSettings((s) => s.lowData);
+  return (
+    <div className="border-b border-border">
+      <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-4 py-3 md:px-8">
+        <AgentOrb state={state} level={level} hue={hue} size={30} still={low} className="-m-2" />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[15px] font-semibold leading-tight tracking-[-0.02em] text-fg">Your agent</h1>
+          <StatusLine />
+        </div>
+        <div className="hidden items-center gap-2 md:flex">
+          <NetBadge />
+          <TierChip />
+          {isMockApi && (
+            <button
+              type="button"
+              onClick={resetDemo}
+              title="Restart the demo"
+              aria-label="Restart the demo"
+              className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-surface text-muted hover:text-fg"
+            >
+              <RotateCcw className="size-3.5" />
+            </button>
+          )}
+        </div>
+        <ModeToggle className="ml-1" />
+      </div>
+      <div className="flex items-center gap-2 px-4 pb-2.5 md:hidden">
+        <NetBadge />
+        <TierChip />
+        {isMockApi && (
+          <button
+            type="button"
+            onClick={resetDemo}
+            aria-label="Restart the demo"
+            className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-full px-2 text-[11px] font-medium text-muted hover:text-fg"
+          >
+            <RotateCcw className="size-3.5" /> Restart
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function EmptyState() {
+  const low = useSettings((s) => s.lowData);
+  return (
+    <div className="flex flex-col items-center px-2 pb-6 pt-6 text-center md:pt-14">
+      <div className="relative">
+        <div aria-hidden className="bg-glow absolute inset-0 -z-10 scale-150 rounded-full opacity-[0.16] blur-3xl" />
+        <AgentOrb state="idle" size={88} still={low} />
+      </div>
+      <h2 className="mt-4 font-display text-[40px] leading-[1.02] text-fg md:text-[54px]">What are we shopping for?</h2>
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
+        Talk or type. Your agent searches every shop, haggles with their agents, and only pays when you approve.
+      </p>
+      <ul className="mt-7 flex w-full max-w-md flex-col gap-2">
+        {STARTERS.map((s, i) => (
+          <motion.li key={s} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04 }}>
+            <button
+              type="button"
+              onClick={() => void sendUserText(s, "chat")}
+              data-agent-id={`starter-${i}`}
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3.5 text-left text-[14px] text-fg shadow-card transition-colors hover:border-border-strong"
+            >
+              <span>“{s}”</span>
+              <ArrowUpRight className="size-4 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
+            </button>
+          </motion.li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Desktop side panel: the live deal, wallet and what's booked. */
+function DealDesk() {
+  const neg = useRealtime(selectActiveNegotiation);
+  const wallet = useRealtime((s) => s.wallet);
+  const bookings = useRealtime((s) => s.bookings);
+  const orders = useRealtime((s) => s.orders);
+  const { state, level, hue } = useAgentOrb();
+  const low = useSettings((s) => s.lowData);
+  const latestBooking = Object.values(bookings).at(-1);
+  return (
+    <aside className="hidden w-[360px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border py-6 pl-6 pr-8 lg:flex" aria-label="Deal desk">
+      <div className="relative flex flex-col items-center overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface py-6 shadow-card">
+        <div aria-hidden className="bg-glow absolute -top-24 left-1/2 size-64 -translate-x-1/2 rounded-full opacity-[0.10] blur-3xl" />
+        <AgentOrb state={state} level={level} hue={hue} size={92} still={low} />
+        <p className="mt-1 text-[12px] font-medium text-muted">{ORB_LABEL[state]}</p>
+      </div>
+      <div className="rounded-[var(--radius-card)] border border-border bg-surface p-4 shadow-card" data-agent-id="wallet-panel">
+        <p className="eyebrow">Wallet</p>
+        <div className="mt-2 flex items-end justify-between">
+          <p className="tabular text-[28px] font-medium leading-none text-fg">
+            {formatAit(wallet?.balance ?? 1000)}
+            <span className="ml-1.5 text-[13px] text-muted">AIT</span>
+          </p>
+          {!!wallet?.held && (
+            <p className="inline-flex items-center gap-1 text-[12px] text-muted">
+              <Lock className="size-3.5" />
+              <span className="tabular text-fg">{formatAit(wallet.held)}</span> in escrow
+            </p>
+          )}
+        </div>
+        {Object.keys(orders).length > 0 && (
+          <p className="mt-3 border-t border-border pt-3 text-[12px] text-muted">
+            {Object.keys(orders).length} {Object.keys(orders).length === 1 ? "order" : "orders"} placed
+          </p>
+        )}
+      </div>
+      {neg && <OfferCard negotiation={neg} compact />}
+      {latestBooking && <BookingCard booking={latestBooking} />}
+    </aside>
+  );
+}
+
+/** The /agent screen: one thread, chat ⇄ voice. */
+export function AgentExperience({ initialProduct }: { initialProduct: InitialProduct }) {
+  useRealtimeBoot("phone");
+  useNetMonitor();
+  useVoiceController();
+  useEffect(() => bindOutbox(), []);
+  const mode = useVoice((s) => s.uiMode);
+  const empty = useRealtime((s) => s.thread.length === 0);
+  const router = useRouter();
+
+  // From the product page CTA: "Negotiate the {title} for me". Guarded per tab so a reload
+  // doesn't start a second negotiation (and StrictMode's double effect only sends once).
+  useEffect(() => {
+    if (!initialProduct) return;
+    const key = `musika-cta-${initialProduct.id}-${initialProduct.size ?? ""}`;
+    const t = setTimeout(() => {
+      router.replace("/agent", { scroll: false });
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+      const live = selectActiveNegotiation(useRealtime.getState());
+      if (live?.status === "live") return;
+      void sendUserText(`Negotiate the ${initialProduct.title} for me${initialProduct.size ? `, size ${initialProduct.size}` : ""}`, "chat");
+    }, 350);
+    return () => clearTimeout(t);
+  }, [initialProduct, router]);
+
+  return (
+    <div className="flex h-[calc(100dvh-64px)] flex-col overflow-hidden">
+      <Header />
+      <div className="flex min-h-0 flex-1">
+        <AnimatePresence mode="wait" initial={false}>
+          {mode === "voice" ? (
+            <motion.section
+              key="voice"
+              aria-label="Voice mode"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto"
+            >
+              <div aria-hidden className="pointer-events-none absolute left-1/2 top-[30%] -z-10 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.10] blur-3xl bg-glow" />
+              <VoiceStage />
+            </motion.section>
+          ) : (
+            <motion.section
+              key="chat"
+              aria-label="Chat"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="mx-auto flex min-h-0 w-full min-w-0 max-w-[1280px] flex-1"
+            >
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div data-thread-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                  <div className={cn("mx-auto w-full max-w-[720px] px-4 py-6 md:px-8")}>{empty ? <EmptyState /> : <Thread />}</div>
+                </div>
+                <div className="bg-[color-mix(in_oklab,var(--bg)_92%,transparent)]">
+                  <div className="mx-auto flex w-full max-w-[720px] flex-col gap-2.5 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-2 md:px-8">
+                    {!empty && <QuickReplies mode="chat" className="-mx-4 px-4 md:mx-0 md:px-0" />}
+                    <Composer />
+                  </div>
+                </div>
+              </div>
+              <DealDesk />
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
