@@ -14,11 +14,17 @@ and you can **watch it browse** the catalogue on your screen. It then **negotiat
 sales agent until they reach a settled price. Payment is in **AI tokens**: they are held in escrow and released only when you say "approve".
 The agent then books a fitting or viewing call. Your phone and the big screen stay **in sync** under one account.
 
+**The twist that makes the tokens real:** AI Tokens are exchangeable. You sign up with just your **phone number**, which also creates your
+own **Caimex account**. You top up with **EcoCash**, and you can swap your tokens (including money saved by your agent's haggling) for a
+real **Caimex Builder AI plan**, bought by our server on your account. Stores can do the same with their earnings, to power their own AI.
+So the marketplace currency is backed by and redeemable for real AI compute.
+
 ### What makes the demo memorable
 1. Two AI agents haggle out loud with different voices, and the price ticker moves live.
 2. The agent "uses the computer": a visible cursor opens stores, scrolls the catalogue and clicks "the navy suit".
 3. You speak into your phone, and the laptop on the projector reacts instantly (shared session).
 4. If the internet drops, the app gracefully switches to text mode, which shows it was built for Zimbabwe.
+5. **"Turn your savings into AI":** you say "exchange my tokens for a Caimex plan", and a real SMS from Caimex lands on your phone on stage.
 
 ---
 
@@ -28,7 +34,7 @@ The agent then books a fitting or viewing call. Your phone and the big screen st
 |---|---|---|---|
 | C1 | **Agent Store** | Stores, each with its own name, brand, sales-agent persona and catalogue with product photos (suits, watches…) | Postgres tables `stores`, `products`, with images in blob storage |
 | C2 | **Customer agent: chat mode** | ChatGPT-style chat with streaming replies and product cards inline | Caimex `/v1/chat/completions` `stream:true` + tools |
-| C3 | **Customer agent: voice mode** | Tap the mic, talk, and it answers in a voice. Barge-in. | Tier A: realtime/live audio via Caimex (VERIFY). Tier B: browser STT → LLM stream → TTS. Tier C: text. |
+| C3 | **Customer agent: voice mode** | Tap the mic, talk, and it answers in a voice. Barge-in. | Tier A: Gemini Live direct (speech-to-speech). Tier B: browser STT → LLM stream → TTS. Tier C: text. |
 | C4 | **Smart store search** | "Find me a blue suit under 300 tokens" returns ranked products | Embeddings (Caimex embeddings + rerank) in pgvector, plus structured filters |
 | C5 | **Live negotiation** | Customer agent ↔ store agent talk turn by turn until they settle; you can interrupt ("don't go above 250") | Negotiation engine: a state machine with protocol moves. LLMs speak; code enforces prices. |
 | C6 | **"Computer use"** | Ghost cursor navigates the real UI: opens store → scrolls → opens product → "I found the blue suit" | Agent tool calls produce **UI actions** streamed over WebSocket and replayed by the frontend (see §5) |
@@ -37,6 +43,9 @@ The agent then books a fitting or viewing call. Your phone and the big screen st
 | C9 | **Cross-device sync** | Phone and laptop show the same live session | User account + WebSocket "room" per user, QR pairing |
 | C10 | **Agent memory** | "Last time you liked slim fit, size 40R" | Profile facts + episodic memory with embeddings |
 | C11 | **Low-bandwidth mode** | Auto-switches voice → text, light images, queued messages | Network detection + degraded pipeline (see §8) |
+| C12 | **Phone-number onboarding** | Sign up with only a phone number; Caimex texts your AI account login | Caimex provisioning `POST /api/v1/provisioning/users` (see §11) |
+| C13 | **Pay-in (EcoCash)** | "Top up $5 → 500 AIT" | Payments service: Paynow EcoCash (real) / MockPay (demo), webhooks |
+| C14 | **Token Exchange** | "Swap 525 AIT → Caimex Starter plan", with a live SMS | Exchange service: quote → hold → purchase (idempotent) → settle (see §11) |
 
 ---
 
@@ -61,7 +70,11 @@ The agent then books a fitting or viewing call. Your phone and the big screen st
      │    └── negotiation.py      state machine + guardrails (prices = code)
      ├── voice/        STT/TTS/realtime adapters (Caimex), fallback chain
      ├── memory/       profile facts, episodic memory, summaries
-     ├── services/caimex.py      one client: chat, stream, tools, embeddings, audio, images
+     ├── exchange/     Treasury + Token Exchange (quotes, holds, Caimex plan purchases)
+     ├── payments/     PaymentProvider → MockPay | Paynow (EcoCash/OneMoney), webhooks
+     ├── worker/       outbox runner: retries purchases, reconciliation, SMS/state follow-ups
+     ├── services/caimex.py      gateway client: chat, stream, tools, embeddings, audio, images
+     ├── services/caimex_mgmt.py provisioning client (MANAGEMENT key; never used by agents)
      ├── storage/      BlobStore interface → LocalDisk | Vercel Blob/S3/Cloudinary
      └── db/           SQLAlchemy models + Alembic; seed script
                             │
@@ -72,8 +85,18 @@ The agent then books a fitting or viewing call. Your phone and the big screen st
   locally: SQLite       locally)              voice clips)
                             │
                             ▼
-                 Caimex gateway  https://api.caimex.ai/v1
-     chat/completions · streaming · embeddings & rerank · audio · images · realtime(VERIFY)
+   ┌──────────────────────────────┬───────────────────────────────┬─────────────────────────┐
+   ▼                              ▼                               ▼                         ▼
+ Caimex gateway /v1           Caimex provisioning            Gemini Live (direct)     Paynow / EcoCash
+ (API key)                    /api/v1/provisioning/*         (GEMINI key)             (merchant keys)
+ chat · tools · embeddings    users · plans · purchases      speech-to-speech         pay-in, webhooks
+ TTS · STT · images           (MANAGEMENT key, server only)
+```
+
+**Two money flows:**
+```
+ Customer ──EcoCash $5──▶ Paynow ──webhook──▶ Payments ──mint 500 AIT──▶ Ledger ──▶ wallet
+ Customer ──"exchange"──▶ Exchange: quote ▶ hold AIT ▶ Caimex purchase (org balance pays $) ▶ burn AIT ▶ SMS/plan live
 ```
 
 **Rules that keep it fast to build:**
@@ -81,6 +104,8 @@ The agent then books a fitting or viewing call. Your phone and the big screen st
 - **The frontend never holds the Caimex key.** All AI calls go through FastAPI. If a browser needs realtime audio, the backend mints a short-lived token (VERIFY that Caimex supports this) or proxies the socket.
 - **Every state change is an event** (`event` table + WebSocket broadcast). Phone, laptop and ledger all render from the same events, which is what makes the sync work.
 - **Local = cloud:** the same code runs with `DATABASE_URL=sqlite:///local.db`, `BLOB=local`, `REDIS=memory`.
+- **Money moves only through a state machine plus an outbox.** No AI ever moves money. Every external money call (Paynow, Caimex purchase) is written to an `outbox` row first, run by the worker with an idempotency key, and retried safely.
+- **Three keys, three blast radii:** the Caimex API key (agents), the Caimex **management** key (exchange only) and the Gemini key. Each is loaded only by the module that needs it.
 
 ---
 
@@ -100,7 +125,10 @@ potential-bassoon/
 │   │   ├── agents/{customer_agent,store_agent,negotiation,tools,prompts}.py
 │   │   ├── voice/{stt,tts,realtime}.py
 │   │   ├── memory/{profile,episodic}.py
-│   │   ├── services/caimex.py
+│   │   ├── exchange/{treasury,quotes,service}.py
+│   │   ├── payments/{base,mockpay,paynow,webhooks}.py
+│   │   ├── worker/outbox.py
+│   │   ├── services/{caimex,caimex_mgmt}.py
 │   │   └── storage/{base,local,remote}.py
 │   ├── requirements.txt          fastapi uvicorn[standard] sqlalchemy alembic pydantic-settings
 │   │                             openai httpx python-multipart  (pgvector, redis optional)
@@ -138,6 +166,11 @@ potential-bassoon/
 | `bookings` | id, user_id, store_id, starts_at, kind (fitting/viewing/call), ref |
 | `memories` | id, user_id, kind (fact/episode/summary), text, embedding, importance, created_at |
 | `events` | id, room, type, payload json, ts (append-only, used for replay and sync) |
+| `caimex_accounts` | user_id, phone, caimex_user_id, status (created/pending_sign_in/active/exists_elsewhere), credentials_sent, current_plan, period_end |
+| `invoices` | id, user_id, provider (mock/paynow), amount_usd, ait_amount, status (pending/paid/failed), provider_ref, poll_url |
+| `exchange_orders` | id (= Caimex `reference`), user_id, plan_slug, price_usd, ait_cost, status (quoted/held/purchasing/completed/failed/refunded), purchase_id, error |
+| `outbox` | id, kind (caimex_purchase/caimex_user/paynow_poll), payload, idempotency_key, attempts, next_run_at, status |
+| `treasury` | usd_received, usd_spent_caimex, ait_outstanding, caimex_balance_estimate, low_watermark |
 
 **Seed data:** 4 or 5 stores, each with 6 to 10 products and real photos:
 - *Harare Tailors* (suits)
@@ -209,8 +242,8 @@ To the audience it is the agent using the app, it is deterministic, and it works
 
 | Tier | Pipeline | Latency | Needs |
 |---|---|---|---|
-| **A: Live** | Speech-to-speech realtime model via Caimex Realtime (Gemini Live-style or the gpt-realtime family) over WebSocket/WebRTC, with barge-in | ~0.5 s | Good internet, **VERIFY** the Caimex realtime endpoint, models and browser auth |
-| **B: Pipeline** (default) | Browser Web Speech STT (free, on-device in Chrome) → `/agent/turn` SSE text stream → TTS by sentence (Caimex `gpt-audio` voices, **VERIFY** the dedicated `/audio/speech` endpoint) | 1–2 s | Moderate internet |
+| **A: Live** | Gemini Live direct (`gemini-3.1-flash-live-preview`) over WebSocket with ephemeral token; alt. Caimex `gpt-realtime-mini`; barge-in | ~0.5 s | Good internet |
+| **B: Pipeline** (default) | Browser Web Speech STT (free, on-device in Chrome) → `/agent/turn` SSE text stream → TTS by sentence (Caimex `/v1/audio/speech`: `gpt-4o-mini-tts` or `gemini-3.8-flash-tts`) | 1–2 s | Moderate internet |
 | **C: Text** | Chat only; the browser `speechSynthesis` reads replies offline if wanted | instant | Any connection |
 
 **Agent voices:** the customer agent has one calm voice. Each store agent has its own voice (`stores.voice_id`), for example the gpt-audio voices such as `marin` and others listed by Caimex. The browser fallback uses different `speechSynthesis` voices with different pitch and rate.
@@ -284,11 +317,21 @@ POST /negotiations/{id}/human   {instruction} → constraint update ("max 250")
 POST /escrow/{id}/approve | /refund
 GET  /wallet  ·  GET /ledger  ·  GET /ledger/verify
 POST /bookings  ·  GET /bookings/{ref}.ics
+POST /onboard                   {phone} → our user + Caimex account (SMS sent by Caimex)
+POST /onboard/{id}/resend       new temporary password (only before first sign-in)
+POST /payments/topup            {usd, method:"ecocash", msisdn} → invoice (+ USSD push)
+POST /payments/webhook/paynow   provider callback (hash-verified)
+GET  /exchange/plans            Caimex Builder plans priced in AIT (cached 10 min)
+POST /exchange/quote            {plan} → {ait_cost, usd, expires_at}
+POST /exchange/orders           {quote_id} → holds AIT and needs human approval
+POST /exchange/orders/{id}/approve  → enqueue Caimex purchase
+GET  /exchange/orders/{id}      status (live over WS too)
+GET  /admin/treasury            balances, liabilities, health
 GET  /health
 WS   /ws?room=user:{id}&since={event_id}
 ```
 
-**WebSocket event types:** `message.delta`, `message.done`, `ui.action`, `search.results`, `negotiation.move`, `negotiation.settled`, `escrow.locked`, `escrow.released`, `wallet.updated`, `booking.created`, `presence`, `net.mode`.
+**WebSocket event types:** `message.delta`, `message.done`, `ui.action`, `search.results`, `negotiation.move`, `negotiation.settled`, `escrow.locked`, `escrow.released`, `wallet.updated`, `booking.created`, `presence`, `net.mode`, `payment.paid`, `exchange.status`, `caimex.account`.
 
 ---
 
@@ -325,7 +368,82 @@ Python clients:
 
 ---
 
-## 11. Pricing model (for the pitch and the demo)
+## 11. Token Exchange: payments, Caimex accounts and plan purchases 💱
+
+### 11.1 The idea
+- **AIT (Agent Bazaar Token)** is the marketplace currency. It is used for haggling, escrow and agent purchases, and lives in our hash-chained ledger.
+- **Caimex Builder plans** are real AI compute, owned by the person on their own Caimex account.
+- **The Exchange connects the two.** EcoCash → AIT → Caimex plan. A shopper turns haggling savings into AI. A store turns sales into AI to power its own agents.
+- Caimex sells to people **by phone number, no email needed**, which fits Zimbabwe perfectly. Our sign-up is phone-first too, so one identity runs end to end.
+
+### 11.2 What the Caimex provisioning API gives us (from the "Selling Builder plans" guide)
+All of these are under `https://api.caimex.ai` with a **management key** that has *Can create phone users and buy plans* turned on.
+Our current API key gets `403 Valid management key required`, as checked on 2026-12-08.
+
+| Call | Use in Agent Bazaar |
+|---|---|
+| `GET /api/v1/provisioning/plans` | Price list for the Exchange screen (`price_usd`, `credits_granted`, `is_package`, `period`) |
+| `POST /api/v1/provisioning/users {phone}` | Sign-up: creates the person's Caimex account; Caimex texts the login. Safe to retry (`created:false`) |
+| `POST …/users/{id}/credentials` | "Didn't get the SMS?" button (max 3 per hour, only before first sign-in) |
+| `POST …/users/{id}/purchases {plan, reference}` | The exchange itself. `reference` = our `exchange_orders.id`, so retries never double-charge |
+| `GET …/users/{id}` | Reconcile: plan active? `current_period_end` for "renew" reminders |
+
+**Rules we must design around:**
+- **Our org balance pays (USD).** A low balance returns `402` and nothing is charged, so we track a treasury and stop selling before it runs out.
+- **409 `account_exists`:** the number already has its own Caimex account, and we can't buy plans for users we didn't create (404). Those people keep using AIT in the marketplace, and the Exchange screen says "manage your plan on caimex.ai".
+- **409 `already_on_plan`:** offer a **package** (`is_package:true`, a one-off top-up that can be bought many times) instead.
+- **Plans don't auto-renew.** Our worker reminds the user before `current_period_end`, and they renew with AIT in one tap.
+- **We can see the plan but not the user's Caimex balance or usage.** We never show numbers we don't have.
+- **SMS outage returns `503`.** We queue the account creation in the outbox and retry, and the marketplace still works meanwhile.
+
+### 11.3 Flows
+**A. Onboarding (phone-first)**
+1. The user enters `+263…` and we create our user. The outbox job `caimex_user` calls `POST /provisioning/users`.
+2. `created:true, credentials_sent:true` → "Check your SMS: your Caimex AI account is ready." We grant 100 welcome AIT.
+3. If `credentials_sent:false`, show a resend button. If 409 `account_exists`, set the status to `exists_elsewhere` (no exchange, marketplace only).
+
+**B. Top-up (EcoCash → AIT)**
+1. `POST /payments/topup` → Paynow mobile express checkout pushes an EcoCash USSD prompt to the phone.
+2. A webhook (hash-verified) or a poll marks the invoice `paid`, which **mints** AIT into the wallet. A ledger row `MINT (paynow:ref)` is written.
+3. The demo uses **MockPay**: an "Approve on phone" screen that pays after 3 s. The flow and the events are the same.
+
+**C. Exchange (AIT → Caimex plan)**: a state machine, where money moves only on the server
+```
+QUOTED ──approve──▶ HELD (AIT locked) ──outbox──▶ PURCHASING ──200──▶ COMPLETED (AIT burned)
+                                                     │  402/422/409
+                                                     └──────────────▶ FAILED ─▶ REFUNDED (AIT unlocked)
+```
+- **Quote:** `ait_cost = ceil(price_usd / AIT_USD × (1 + spread))`, with spread = 5% (our revenue). The quote is valid for 10 minutes.
+- **Hold:** the AIT moves to `exchange_hold` in the ledger. The human must **approve by voice or tap**, and agents can only *suggest* an exchange.
+- **Purchase:** the worker calls `purchases` with `reference = order.id`. A timeout is retried with the **same reference** (Caimex returns `new:false` and charges nothing).
+- **Settle:** on `200`, burn the AIT, decrease the treasury by `charged_usd` and emit `exchange.status=completed`. The phone shows "Starter plan active ✅".
+- **Reconcile:** after 1 minute, `GET users/{id}` confirms that the subscription is `active`.
+
+**D. Stores cash out into AI**
+- A store's earned AIT can be exchanged the same way for the owner's own Caimex account, for example to run their store agent on their own plan later.
+- Store Pro subscriptions can **bundle** a Caimex Starter plan, which we buy for the owner each period.
+
+### 11.4 Treasury and safety
+- **Backing invariant:** `ait_outstanding × AIT_USD ≤ usd_received − usd_spent_caimex`. Checked on every mint, and shown on `/admin/treasury`.
+- **Caimex balance estimate:** set by admin after each top-up and decreased by each `charged_usd`. Below the `low_watermark`, the Exchange shows "temporarily unavailable" and alerts the admin, so customers never hit a `402`.
+- **Limits:** at most 2 exchanges per user per day and at most $20 per day per user (configurable), plus a global daily cap.
+- **Key handling:**
+  - The management key lives only in `services/caimex_mgmt.py`, read from the `CAIMEX_MGMT_KEY` env var on Render.
+  - It is never sent to the frontend and never exposed as an agent tool.
+  - It is rotated if the creator loses billing rights, because Caimex disables it then.
+- **Audit:** every provisioning call is logged (request, status and `purchase_id`) and written to the ledger with the Caimex reference.
+- **Modes:** `EXCHANGE_MODE=mock | live`.
+  - **mock** simulates every Caimex response (200/402/409/503) and is for development and rehearsals.
+  - **live** is turned on for the one real on-stage purchase.
+
+### 11.5 Exchange in the agent's voice
+- **Tool:** `exchange_quote(plan?)` is read-only. The agent can say: *"You saved 130 tokens today. You have 680 AIT, and a Caimex Starter plan costs 525. Want me to exchange?"*
+- The human says "yes, exchange" → `POST /exchange/orders` → an approve card is shown → "approve" → purchase.
+- **Stage moment:** a few seconds later, the presenter's phone buzzes with the real Caimex SMS.
+
+---
+
+## 12. Pricing model (for the pitch and the demo)
 
 **The token:** 1 AI Token (AIT) = US$0.01, topped up by EcoCash or card (mocked in the demo). New users get 1,000 free AIT.
 
@@ -334,6 +452,9 @@ Python clients:
 | Deal commission | Store | 3% of each settled deal, taken at escrow release (shown in the ledger) |
 | Store agent subscription | Store | Starter $9/mo (1 agent, 50 products), Pro $29/mo (custom voice, memory, analytics), Enterprise |
 | Agent usage | Customer | Chat free; voice/live mode costs 1 AIT/min, which covers the Caimex audio cost |
+| **Exchange spread** | Customer/store | 5% on every AIT → Caimex plan swap |
+| **Caimex reseller margin** | Store (bundle) | Store Pro bundles a Caimex Starter plan; we buy at plan price, sell inside the bundle |
+| **Top-up float** | — | Prepaid AIT balances (backed 1:1 in the treasury) |
 | Featured placement | Store | Pay AIT to appear first in search (clearly labelled "Sponsored") |
 | Agent templates | Builders | Developers sell store-agent personas/skills in the store and get 70% |
 
@@ -341,13 +462,14 @@ Python clients:
 
 ---
 
-## 12. Phases (be ruthless; the demo path comes first)
+## 13. Phases (be ruthless; the demo path comes first)
 
 ### Phase 0: Foundation (0:00–0:30)
 - [ ] Confirm the Caimex key works: `GET /v1/models`; pick the chat model, TTS voice and embeddings model. **Check the VERIFY items.**
 - [ ] Scaffold `backend/` (FastAPI, SQLite, seed) and `frontend/` (Next.js).
 - [ ] Seed 4 stores × 8 products with photos.
 - [ ] Deploy hello-world to Render + Vercel **now**, so deployment surprises surface early.
+- [ ] Ask the org owner/billing admin for a **Caimex management key** (with can_provision_users) and top up the org balance by about $10 for the live exchange.
 
 ### Phase 1: Demo critical path (0:30–2:00) **MUST WORK**
 - [ ] Store pages: catalogue grid with photos, store branding and the agent's name.
@@ -363,11 +485,15 @@ Python clients:
 - [ ] Memory: profile facts that show up in the second conversation ("still size 40R?").
 - [ ] Low-data mode toggle + auto-detect badge.
 - [ ] QR pairing.
+- [ ] **Exchange in `mock` mode:** plans list, quote, hold, approve, purchase state machine, live status on the phone.
+- [ ] Phone-first onboarding screen (mock provisioning).
+- [ ] MockPay EcoCash top-up.
 
 ### Phase 3: After the hackathon / if time allows
 - Tier A live voice (Caimex realtime), barge-in.
 - Real Playwright computer use on external store websites.
-- Real EcoCash payments, store onboarding portal ("create your store agent in 5 minutes").
+- Exchange `live`: management key, treasury dashboard, reconciliation worker, renewal reminders.
+- Real EcoCash via Paynow (merchant account + webhook), store onboarding portal ("create your store agent in 5 minutes").
 - Shona/Ndebele voice, WhatsApp/USSD entry, Redis for multiple instances, analytics for stores.
 
 ### Cut-line (if behind at 2:00)
@@ -383,7 +509,7 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 
 ---
 
-## 13. Demo script (3 minutes), with voice notes
+## 14. Demo script (3 minutes), with voice notes
 
 **Setup:**
 - Laptop on the projector shows `/stage`, with audio to the venue speakers.
@@ -401,6 +527,7 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 | 1:50 | — | 🔒 Escrow locks 320 AIT. The wallet animates. The fitting call is booked for Thursday 10:00. |
 | 2:05 | 🎙️ *"Approve."* | ✅ Released to Harare Tailors. The ledger row appears, with 3% commission to the platform. |
 | 2:15 | Tap **Low data** | Badge 📶. The watch negotiation continues in **text + on-device voice**: *"Built for Zimbabwean networks."* |
+| 2:30 | 🎙️ *"Exchange my savings for a Caimex plan."* → *"Approve."* | The Exchange card goes: quote 525 AIT → held → purchasing → ✅ **Starter plan active**, and the **phone buzzes with the real Caimex SMS** |
 | 2:40 | Click **Verify chain** | ✔ The ledger is intact. Pitch: escrow, budget caps, human approval, code-enforced prices. |
 | 2:50 | Close | Business model slide (3% commission + store subscriptions). |
 
@@ -415,7 +542,7 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 
 ---
 
-## 14. Risks
+## 15. Risks
 
 | Risk | Mitigation |
 |---|---|
@@ -425,17 +552,26 @@ Drop Phase 2 entirely except the ghost cursor. **Never cut:** voice, live negoti
 | Render cold start (free tier sleeps) | Paid starter instance, or ping it 5 min before the demo |
 | WebSocket blocked by venue network | SSE + polling fallback in `lib/ws.ts` |
 | Noisy hall breaks STT | Push-to-talk, close mic, typed fallback |
-| Running over time | Cut-line in §12; the prototype is the fallback |
+| Live Caimex purchase fails on stage (402/409/503) | Rehearse in `mock`; use a fresh phone number (409 if already a Caimex user); top up the org balance; the state machine refunds AIT automatically, and the fallback narration says "and that's why we hold, not spend" |
+| Management key not available in time | Exchange runs in `mock` mode with an identical UI, and the slide states it's live-ready |
+| Running over time | Cut-line in §13; the prototype is the fallback |
 
 ---
 
-## 15. Environment variables
+## 16. Environment variables
 
 ```
 # backend
 CAIMEX_API_KEY=...
 CAIMEX_BASE_URL=https://api.caimex.ai/v1
 GEMINI_API_KEY=...                      # Gemini Live only
+CAIMEX_MGMT_KEY=...                     # provisioning: users + plan purchases (server only)
+EXCHANGE_MODE=mock                      # mock | live
+AIT_USD=0.01
+EXCHANGE_SPREAD=0.05
+TREASURY_LOW_WATERMARK_USD=5
+PAYMENTS_PROVIDER=mock                  # mock | paynow
+PAYNOW_INTEGRATION_ID= / PAYNOW_INTEGRATION_KEY=
 MODEL_AGENT=glm-5.3-flash
 MODEL_FALLBACKS=deepseek-v4-flash
 MODEL_TTS=gpt-4o-mini-tts               # or gemini-3.8-flash-tts
