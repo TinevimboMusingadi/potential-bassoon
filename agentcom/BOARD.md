@@ -16,10 +16,10 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 ## Lane P: Product
 | ID | Task | Status | Branch / PR | Notes |
 |---|---|---|---|---|
-| P01 | Design system (tokens, fonts, dark/light, `/design` page) | todo | | |
-| P02 | Synthetic shop data → `data/shops/` | todo | | Unblocks I02 |
-| P03 | Next.js scaffold, PWA, Vercel, mock server | todo | | |
-| P04 | Home / Shop / Product pages | todo | | |
+| P01 | Design system (tokens, fonts, dark/light, `/design` page) | in-progress | claude/p-P01-P04-foundation | |
+| P02 | Synthetic shop data → `data/shops/` | in-progress | claude/p-P01-P04-foundation | Unblocks I02 |
+| P03 | Next.js scaffold, PWA, Vercel, mock server | in-progress | claude/p-P01-P04-foundation | |
+| P04 | Home / Shop / Product pages | in-progress | claude/p-P01-P04-foundation | |
 | P05 | The Orb (WebGL + CSS fallback), audio-reactive | todo | | |
 | P06 | `/agent` chat ⇄ voice | todo | | |
 | P07 | Voice client (STT, TTS player, tiers, Gemini Live client) | todo | | needs I09 |
@@ -31,6 +31,8 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 | P13 | Low-data mode | todo | | |
 | P14 | Mock → real API integration | todo | | needs Lane I |
 | P15 | Demo script, pitch deck | todo | | |
+| P16 | Orders UI + handover QR | todo | | |
+| P17 | Shop-owner dashboard + QR scanner | todo | | needs I19 |
 
 ## Lane I: Infra
 | ID | Task | Status | Branch / PR | Notes |
@@ -51,3 +53,6 @@ Statuses: `todo` · `claimed` · `in-progress` · `review` · `done` · `blocked
 | I14 | Onboarding + MockPay | todo | | |
 | I15 | Exchange live | todo | | needs S02 |
 | I16 | Integration + latency tuning | todo | | |
+| I17 | Orders + fulfilment | todo | | PLAN §11b |
+| I18 | Handover QR → escrow release, auto-refund | todo | | |
+| I19 | Owner role + `/owner/*` + shop rooms | todo | | |

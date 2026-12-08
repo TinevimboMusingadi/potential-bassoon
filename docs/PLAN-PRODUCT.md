@@ -134,6 +134,10 @@ A soft, glowing, breathing sphere of the Musika Glow gradient. It is the agent's
 - **Live search reveal:** results fade in as the agent "reads" them. A shimmer line sweeps across each card it evaluates, and the chosen card lifts with a glow ring.
 - **Wallet:** the balance rolls like an odometer. When escrow locks, a small token chip flies from the wallet into a lock icon.
 - **Exchange:** an AIT coin morphs into the Caimex plan card. The status steps light up one by one (held → purchasing → active). When the SMS arrives, the phone gets a haptic `navigator.vibrate(30)`.
+- **Handover:**
+  - The QR sits in a frame that slowly traces the Musika Glow.
+  - On a successful scan, both screens play a "seal" animation: the QR collapses into a ✓, and a token stream flows from the escrow lock to the shop's avatar.
+  - The timeline step lights up green.
 - **Ambient stage background (dark mode):** very slow, low-opacity gradient mesh drift, so the stage never looks frozen.
 - **Sound (optional, off by default):** a soft "tick" on offers and a warm chime on a deal.
 
@@ -152,6 +156,8 @@ A soft, glowing, breathing sphere of the Musika Glow gradient. It is the agent's
 | `/exchange` | both | AIT → Caimex plans, quote, approve, live status | `PlanCard`, `ExchangeStepper` |
 | `/welcome` | phone | Phone-number onboarding, Caimex SMS state, first top-up (MockPay) | `PhoneInput`, `OtpLikeStatus` |
 | `/pair` | stage | QR code to link the phone ↔ the stage | `QR` |
+| `/orders`, `/orders/[id]` | phone | Order list; order page with timeline, pickup/delivery choice and the **handover QR** (full-brightness, glowing frame, 6-digit backup code) | `OrderTimeline`, `HandoverQR`, `FulfilmentPicker` |
+| `/owner` | owner (laptop/tablet) | Shop-owner dashboard: Live (watch your agent haggle), Orders queue, **Scan QR**, Agent studio (persona, style, floor prices), Earnings + Exchange | `OwnerShell`, `OrdersKanban`, `QRScanner`, `AgentStudio`, `EarningsChart` |
 | `/settings` | both | Theme (system/light/dark), low-data toggle, voice choice | |
 
 ### 4.1 Chat ⇄ voice: one conversation, two modes
@@ -279,6 +285,8 @@ frontend/src/
 | P12 | Exchange screen + stepper + onboarding `/welcome` | P11 |
 | P13 | Low-data mode: detection, badge, degrade, offline queue | P06 |
 | P14 | Swap mock → real API (per contract), integration fixes with Lane I | Lane I endpoints |
+| P16 | Orders UI: fulfilment picker, timeline, **handover QR** | P11 |
+| P17 | Shop-owner dashboard `/owner`: live view, orders kanban, **QR scanner**, agent studio, earnings | P08, P16 |
 | P15 | Demo script, rehearsal, backup video, pitch deck | all |
 
 **Definition of done:**

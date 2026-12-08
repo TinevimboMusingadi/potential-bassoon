@@ -1,6 +1,6 @@
 # WebSocket events: contract v0.1 (DRAFT; freeze in T00)
 
-Connect: `WS {API}/ws?room=user:{user_id}&token={jwt}&since={last_event_id?}`
+Connect: `WS {API}/ws?room=user:{user_id}&token={jwt}&since={last_event_id?}` (owners connect with `room=shop:{shop_id}`)
 The server first replays any events after `since`, then streams live events.
 
 **Client → server messages:**
@@ -46,6 +46,8 @@ The server first replays any events after `since`, then streams live events.
 | `escrow.locked` | `{escrow_id, negotiation_id, amount}` |
 | `escrow.released` / `escrow.refunded` | `{escrow_id, amount, ledger_n}` |
 | `approval.requested` | `{kind:"escrow"\|"exchange", ref_id, amount, summary}`: show the approve card; the voice word is "approve" |
+| `order.updated` | `{order:Order}` (see api.md). Sent to the customer's room **and** to the shop room `shop:{shop_id}` |
+| `handover.completed` | `{order_id, amount, shop_id, ledger_n}`: drives the "seal" animation on both screens |
 | `booking.created` | `{booking_id, ref, shop_name, starts_at, kind}` |
 | `payment.paid` | `{invoice_id, usd, ait}` |
 | `exchange.status` | `{order_id, plan:{slug,name,price_usd}, ait_cost, status:"quoted"\|"held"\|"purchasing"\|"completed"\|"failed"\|"refunded", error?}` |

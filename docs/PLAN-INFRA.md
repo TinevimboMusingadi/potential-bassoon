@@ -99,7 +99,9 @@ FastAPI (uvicorn, async, single service on Render)
 - **On ACCEPT:**
   1. `escrow.locked`
   2. `approval.requested`
-  3. On approve: release → `escrow.released`, then `booking.created` (a fitting/viewing call), then a memory episode.
+  3. On approve, **create an order** (escrow stays locked), then `order.updated(placed)` and `booking.created` (a fitting/viewing call).
+  4. **Escrow releases only on a valid handover QR scan** (`POST /orders/{id}/handover`), which emits `escrow.released` and `order.updated(handed_over)`, and writes a memory episode.
+  5. Auto-refund on timeout. See PLAN §11b.
 
 ### 3.4 Memory
 - After each conversation, one extraction call writes profile facts (size, colours, budget style) as upserts.
@@ -146,6 +148,9 @@ FastAPI (uvicorn, async, single service on Render)
 | I13 | Exchange (mock mode): plans, quote, orders state machine, outbox worker, treasury guard | I08 |
 | I14 | Onboarding `/onboard` (mock provisioning) + MockPay `/payments/topup` | I13 |
 | I15 | Exchange **live** with `CAIMEX_MGMT_KEY` (needs the management key: human task) | I13 |
+| I17 | Orders state machine + fulfilment (pickup/delivery, slots, fee) + `order.updated` events | I08 |
+| I18 | Handover token (one-time, hashed) + `POST /orders/{id}/handover` → escrow release; auto-refund timeout job | I17 |
+| I19 | Owner role + `/owner/*` endpoints (orders, status updates, agent persona/style/floor prices, earnings); owner WS room `shop:{id}` | I10, I17 |
 | I16 | Integration with Lane P: CORS, end-to-end demo run, latency tuning | all |
 
 **Definition of done:**

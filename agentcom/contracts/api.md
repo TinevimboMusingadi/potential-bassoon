@@ -39,6 +39,22 @@
 | GET | `/ledger/verify` | `{ok, entries, broken_at?}` |
 | GET | `/bookings/{ref}.ics` | calendar file |
 
+## Orders & owner
+| Method | Path | Body → Response |
+|---|---|---|
+| GET | `/orders` | `[Order]` (customer) |
+| GET | `/orders/{id}` | `Order` + `timeline:[{status, actor, note, ts}]` + `handover:{qr_payload, code6}` (only to the order's customer, only before handover) |
+| POST | `/orders/{id}/fulfilment` | `{mode:"pickup"\|"delivery", address?, slot_at?}` → `Order` |
+| POST | `/orders/{id}/handover` | **owner/rider auth** `{token}` (from the QR, or `code6`) → `{ok, order, ledger_n}`; 409 if used, wrong shop or cancelled |
+| POST | `/orders/{id}/cancel` | → `Order` (refunds escrow) |
+| POST | `/owner/login` | `{shop_slug, pin}` → `{token, shop}` |
+| GET | `/owner/orders?status=` | `[Order]` |
+| POST | `/owner/orders/{id}/status` | `{status:"ready_for_pickup"\|"out_for_delivery"}` → `Order` |
+| GET / PUT | `/owner/agent` | `{name, persona, greeting, style, voice_id}` · floor prices via `PUT /owner/products/{id} {floor_price, stock}` (owner only) |
+| GET | `/owner/earnings` | `{balance, deals, avg_discount_pct, by_day:[{date, ait}]}` |
+
+`Order = {id, shop:{slug,name}, product:ProductCard, size?, price, fulfilment:"pickup"|"delivery"|null, delivery_fee, address?, slot_at?, status:"placed"|"ready_for_pickup"|"out_for_delivery"|"handed_over"|"cancelled"|"refunded", created_at}`
+
 ## Payments & exchange
 | Method | Path | Body → Response |
 |---|---|---|
