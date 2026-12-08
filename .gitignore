@@ -12,3 +12,4 @@ backend/*.db
 backend/blobs/
 __pycache__/
 .pytest_cache/
+frontend/.next-*/
