@@ -1,0 +1,112 @@
+/* Handover frame: a comet of Musika Glow slowly tracing the QR frame (PLAN-PRODUCT §3.4). */
+@property --trace-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.traceFrame {
+  position: relative;
+  isolation: isolate;
+  border-radius: 30px;
+  padding: 2px;
+}
+.traceFrame::before,
+.traceFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: conic-gradient(
+    from var(--trace-angle),
+    transparent 0deg,
+    transparent 150deg,
+    var(--glow-a) 220deg,
+    var(--glow-b) 290deg,
+    var(--glow-c) 350deg,
+    transparent 360deg
+  );
+  animation: trace 6s linear infinite;
+}
+/* soft bloom behind the frame */
+.traceFrame::after {
+  inset: -10px;
+  filter: blur(22px);
+  opacity: 0.55;
+  z-index: -2;
+}
+/* faint static ring so the frame reads even where the comet isn't */
+.traceRing {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  padding: 1px;
+  background: var(--musika-glow);
+  opacity: 0.28;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+@keyframes trace {
+  to {
+    --trace-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traceFrame::before,
+  .traceFrame::after {
+    animation: none;
+    background: var(--musika-glow);
+  }
+  .traceFrame::after {
+    opacity: 0.25;
+  }
+}
+
+/* Coin used in the exchange morph + token streams */
+.coin {
+  background:
+    radial-gradient(60% 60% at 35% 30%, rgb(255 255 255 / 0.55), transparent 60%),
+    conic-gradient(from 200deg, var(--glow-a), var(--glow-b), var(--glow-c), var(--glow-a));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    0 6px 18px -6px color-mix(in oklab, var(--glow-b) 70%, transparent);
+}
+
+.pulseDot {
+  position: relative;
+}
+.pulseDot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 1.5px solid var(--glow-a);
+  opacity: 0;
+  animation: pulse 1.8s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Gauge sheen while refuelling */
+.fuelFill {
+  background: linear-gradient(90deg, var(--glow-a), var(--glow-b), var(--glow-c));
+  background-size: 200% 100%;
+}
+.fuelLow {
+  background: var(--danger);
+}
