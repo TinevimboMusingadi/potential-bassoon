@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     promo_budget_ait: int = 200_000
     treasury_low_watermark_usd: float = 5.0
     key_encryption_secret: str = ""
+    # Money Rail knobs (RAIL team, additive)
+    exit_daily_count: int = 2  # exits per user per day
+    exit_daily_usd: float = 20.0  # USD per user per day
+    exit_global_daily_usd: float = 200.0  # USD per day across everyone
+    exchange_quote_ttl_s: int = 600
+    mock_topup_delay_s: float = 3.0  # mock EcoCash: pending -> completed after this
+    fuel_default_budget_usd: str = "2.00"
+    fuel_live_probe: bool = True  # GET /v1/key on the shared key for the real gauge in mock-keys mode
 
     # Infra
     database_url: str = f"sqlite+aiosqlite:///{BACKEND_DIR / 'local.db'}"

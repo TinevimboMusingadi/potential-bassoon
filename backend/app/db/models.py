@@ -322,6 +322,16 @@ class CaimexAudit(Base):
     mode: Mapped[str] = mapped_column(String(6), default="mock")
 
 
+class CaimexMember(Base):
+    """RAIL: a user's Caimex org-member id (payments key: lookup by email). Separate table so old DBs need no migration."""
+
+    __tablename__ = "caimex_members"
+    user_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    email: Mapped[str] = mapped_column(String(120))
+    member_id: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class Treasury(Base):
     __tablename__ = "treasury"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
