@@ -6,3 +6,9 @@ __pycache__/
 media/uploads/
 *.db
 .claude/worktrees/
+backend/.venv/
+backend/.env
+backend/*.db
+backend/blobs/
+__pycache__/
+.pytest_cache/
