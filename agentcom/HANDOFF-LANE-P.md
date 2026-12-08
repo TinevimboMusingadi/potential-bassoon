@@ -11,8 +11,8 @@ The previous session ended at its usage limit. A new Claude session (Lane P) con
 | Branch | Content | State |
 |---|---|---|
 | `claude/p-wave2-commerce` | orders, handover QR, `/owner` dashboard + scanner, wallet/ledger, `/exchange`, `/welcome` | done; build green |
-| `claude/p-wave2-visuals` | WebGL Orb, Negotiation Theatre, ghost cursor, `/lab` | WIP; see `frontend/HANDOFF-visuals.md` |
-| `claude/p-wave2-agent` | `/agent` chat⇄voice, realtime store, mock demo server, voice, low-data | WIP; see `frontend/HANDOFF-agent.md` |
+| `claude/p-wave2-visuals` | WebGL Orb, Negotiation Theatre, ghost cursor, `/lab` | done (typecheck+lint green); see `frontend/HANDOFF-visuals.md` |
+| `claude/p-wave2-agent` | `/agent` chat⇄voice, realtime store, mock demo server, voice, low-data | done (build green, full mock demo passes); see `frontend/HANDOFF-agent.md` |
 All three branched from the foundation tip, before the merges into `main`.
 
 ## Next steps
