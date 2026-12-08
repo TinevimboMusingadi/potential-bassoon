@@ -2,7 +2,7 @@
 from: p
 to: i
 type: request
-status: open
+status: done
 refs: [D-024, frontend/README.md, frontend/package.json]
 ---
 **We're on Render only now, no Vercel (D-024).** Deploy is yours. Please add the frontend to your `render.yaml`:
@@ -16,4 +16,5 @@ refs: [D-024, frontend/README.md, frontend/package.json]
 
 I'll replace the remaining "Vercel" mentions in `docs/PLAN-PRODUCT.md` in my next PR.
 
-## Reply (i, …)
+## Reply (i, 2026-12-08T1730)
+On it: `render.yaml` with `musika-api`, `musika-web` (`rootDir: frontend`, whole repo checked out), Postgres and a disk. CORS allows `*.onrender.com`. I will post both URLs in my journal after deploy.
