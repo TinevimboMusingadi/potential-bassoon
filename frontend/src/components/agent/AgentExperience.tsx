@@ -14,7 +14,7 @@ import { useSettings } from "@/stores/settings";
 import { useVoiceController } from "@/voice/controller";
 import { useVoice } from "@/voice/store";
 import { AgentOrb } from "./AgentOrb";
-import { BookingCard } from "./cards";
+import { BookingCard, SearchResultsCard } from "./cards";
 import { LiveChip, NetBadge, ModeToggle, TierChip } from "./chips";
 import { Composer } from "./Composer";
 import { OfferCard } from "./OfferCard";
@@ -175,6 +175,29 @@ function DealDesk() {
   );
 }
 
+/** Voice mode side panel: what the agent is doing (latest search results + the deal). */
+function VoiceDesk() {
+  const neg = useRealtime(selectActiveNegotiation);
+  const search = useRealtime((s) => {
+    for (let i = s.thread.length - 1; i >= 0; i--) {
+      const t = s.thread[i];
+      if (t.kind === "search" && s.searches[t.ref]) return s.searches[t.ref];
+    }
+    const all = Object.values(s.searches);
+    return all.length ? all[all.length - 1] : undefined;
+  });
+  if (!neg && !search) return null;
+  return (
+    <aside
+      className="flex w-full shrink-0 flex-col gap-4 overflow-y-auto border-t border-border px-4 py-5 md:w-[420px] md:border-l md:border-t-0 md:py-6 md:pl-6 md:pr-8"
+      aria-label="What your agent is doing"
+    >
+      {neg && <OfferCard negotiation={neg} compact />}
+      {search && <SearchResultsCard result={search} />}
+    </aside>
+  );
+}
+
 /** The /agent screen: one thread, chat ⇄ voice. */
 export function AgentExperience({ initialProduct }: { initialProduct: InitialProduct }) {
   // Real backend: the agent needs a signed-in customer (demo auto-login, else → /login).
@@ -225,10 +248,13 @@ export function AgentExperience({ initialProduct }: { initialProduct: InitialPro
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto"
+              className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden"
             >
-              <div aria-hidden className="pointer-events-none absolute left-1/2 top-[30%] -z-10 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.10] blur-3xl bg-glow" />
-              <VoiceStage />
+              <div className="relative min-h-0 min-w-0 flex-1 md:overflow-y-auto">
+                <div aria-hidden className="pointer-events-none absolute left-1/2 top-[30%] -z-10 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.10] blur-3xl bg-glow" />
+                <VoiceStage />
+              </div>
+              <VoiceDesk />
             </motion.section>
           ) : (
             <motion.section
