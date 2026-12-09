@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     # Gemini direct: Live voice only. Send the key in the x-goog-api-key header (the proxy strips ?key=).
     gemini_api_key: str = ""
-    model_live: str = "gemini-3.8-live"
+    model_live: str = "gemini-4-live"
     voice_live_provider: str = "gemini"  # gemini | caimex
 
     model_agent: str = "glm-5.3-flash"
@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     ait_usd: float = 0.01
     exchange_spread: float = 0.05
     commission_rate: float = 0.03
-    welcome_ait: int = 2000
+    welcome_ait: int = 5000
     promo_budget_ait: int = 200_000
     treasury_low_watermark_usd: float = 5.0
     key_encryption_secret: str = ""

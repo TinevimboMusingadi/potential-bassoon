@@ -3,7 +3,7 @@
     python -m app.db.seed
 
 Demo accounts (PINs are for the stage only):
-- customer "Tino"  +263771000001  PIN 1234   (1,000 welcome AIT)
+- customer "Tine"  +263771000001  PIN 1234   (1,000 welcome AIT)
 - shop owners: POST /owner/login {shop_slug, pin:"1234"}
 - admin  +263770000000  PIN = ADMIN_PIN (default 0000)
 """
@@ -74,7 +74,7 @@ async def seed() -> dict:
                 p.image_url, p.thumb_url = _url(slug, item.get("image", "")), _url(slug, item.get("thumb", ""))
                 s.add(p)
                 n_products += 1
-        for phone, name, role, pin in [(DEMO_CUSTOMER_PHONE, "Tino", "customer", "1234"), (ADMIN_PHONE, "Admin", "admin", settings.admin_pin)]:
+        for phone, name, role, pin in [(DEMO_CUSTOMER_PHONE, "Tine", "customer", "1234"), (ADMIN_PHONE, "Admin", "admin", settings.admin_pin)]:
             u = (await s.execute(select(User).where(User.phone == phone))).scalar_one_or_none()
             if u is None:
                 u = User(phone=phone, name=name, role=role, pin_hash=hash_pin(pin))

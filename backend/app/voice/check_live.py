@@ -35,7 +35,7 @@ async def mint_in_process() -> dict:
     from app.voice import live
 
     model = live.settings.model_live
-    cfg = live.live_config(live.system_instruction("User: Tino. Wallet: 1000 AIT available."), live.tool_declarations(), live.DEFAULT_VOICE)
+    cfg = live.live_config(live.system_instruction("User: Tine. Wallet: 5000 AIT available."), live.tool_declarations(), live.DEFAULT_VOICE)
     token, exp = await live.mint_gemini_token(model, cfg)
     return {"provider": "gemini", "token": token, "model": model, "expires_at": exp, "config": cfg, "conversation_id": None}
 

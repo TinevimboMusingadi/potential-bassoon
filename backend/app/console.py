@@ -64,7 +64,7 @@ section h2{margin:0;padding:10px 14px;font-size:12px;text-transform:uppercase;le
   <div id="lshop" style="display:none"><select id="lslug" style="width:100%;margin-bottom:8px"></select></div>
   <input id="lpin" value="1234" type="password" style="width:100%;margin-bottom:10px" placeholder="PIN">
   <button id="lgo" style="width:100%">Sign in</button>
-  <p class="muted" style="font-size:12px">Demo customer Tino: +263771000001 · 1234. Owners: any shop · 1234.</p>
+  <p class="muted" style="font-size:12px">Demo customer Tine: +263771000001 · 1234. Owners: any shop · 1234.</p>
   <p id="lerr" class="bad"></p>
 </div></div>
 <header>

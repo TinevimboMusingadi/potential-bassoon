@@ -144,7 +144,7 @@ export function LoginForm({ next, initialTab, shops }: { next: string | null; in
           "Demo mode: no sign-in needed. Set NEXT_PUBLIC_MOCK_API=0 to use the real backend."
         ) : (
           <>
-            Demo: customer Tino <span className="tabular text-fg">{DEMO_PHONE}</span> · PIN <span className="tabular text-fg">{DEMO_PIN}</span>. Shop owners: any shop · PIN{" "}
+            Demo: customer Tine <span className="tabular text-fg">{DEMO_PHONE}</span> · PIN <span className="tabular text-fg">{DEMO_PIN}</span>. Shop owners: any shop · PIN{" "}
             <span className="tabular text-fg">1234</span>. A new phone number creates an account.
           </>
         )}
