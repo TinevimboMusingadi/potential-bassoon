@@ -29,6 +29,11 @@ python3 validate.py
 ```
 Raw model output is kept in `.raw/` (git-ignored; override with `GEN_SHOPS_RAW`).
 
+## Agent portraits
+Since Dec 2026 `agent.webp` is a photorealistic portrait (Gemini, `--model gemini`), built from the brief's `avatar`
+(person) and `agent_scene` (the blurred shop behind them). Heroes may show people when the brief has `"hero_people": true`.
+See `NOTES-CATALOG.md` for the expansion to 11 shops.
+
 ## Notes from the first run
 - Full run: catalogue ≈7 min (glm-5.3-flash 504'd on the largest brief, deepseek took over), images ≈5 min for 62 images.
 - Flux occasionally garbles dial text; watch prompts ask for "no writing, no numerals". `ss-p09` (GMT), the Sable & Steel

@@ -16,6 +16,12 @@ const SHOP_ADDRESS: Record<string, string> = {
   "kopje-kicks": "Kopje Plaza, Jason Moyo Ave, Harare",
   "zuva-atelier": "Arundel Village, Mt Pleasant",
   "mbare-leather": "Mbare Musika, Stall 48",
+  "avenues-tech": "First Street Mall, Harare",
+  "pulse-wearables": "Fife Street, Bulawayo",
+  "borrowdale-motors": "Borrowdale Road, Harare",
+  "highfield-fabrics": "Machipisa Shopping Centre, Highfield",
+  "kumusha-home": "Herbert Chitepo Street, Mutare",
+  "ruva-hair-beauty": "Avondale Shopping Centre, Harare",
 };
 
 function upcomingSlots(now = new Date()) {

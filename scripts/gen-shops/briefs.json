@@ -29,7 +29,7 @@
         }
       },
       "hero_scene": "an elegant tailoring atelier still life: a navy suit jacket on a wooden valet stand, bolts of fine wool cloth, brass tailor's shears, a measuring tape and chalk on a dark walnut cutting table, warm window light, shallow depth of field",
-      "avatar": "a friendly, confident Black Zimbabwean man in his thirties, neat short hair, wearing a tailored navy suit with a measuring tape draped around his neck",
+      "avatar": "a confident Black Zimbabwean man in his mid-thirties, neat short hair and a trimmed beard, wearing a tailored navy suit jacket over a white shirt with a yellow measuring tape draped around his neck",
       "voice_brief": "Premium menswear house. Super-fine wools, half-canvas construction, horn buttons, made-to-measure finishing in Harare.",
       "products": [
         {
@@ -177,7 +177,8 @@
           "photo": "a set of three folded silk pocket squares in white, navy and burgundy, fanned out neatly on a small linen-covered box",
           "note": "set of three, hand-rolled edges"
         }
-      ]
+      ],
+      "agent_scene": "a Harare tailoring workshop with bolts of wool cloth on shelves and suits hanging on a rail"
     },
     {
       "slug": "sable-and-steel",
@@ -207,7 +208,7 @@
         }
       },
       "hero_scene": "a refined watchmaker's still life: a silver automatic watch with a plain sunburst blue dial with baton markers (no writing on the dial) resting on a dark slate surface beside a cognac leather watch roll and a brass loupe, cool steel-toned side light, shallow depth of field",
-      "avatar": "a cheerful young Black Zimbabwean man in his late twenties with a short fade haircut and a warm natural smile, natural proportions, wearing a charcoal knit polo shirt",
+      "avatar": "a cheerful young Black Zimbabwean man in his late twenties with a short fade haircut and a warm natural smile, wearing a charcoal knit polo shirt and a simple steel wristwatch",
       "voice_brief": "Independent watch boutique. Sapphire crystals, Swiss and Japanese automatic movements, honest water ratings, steel, titanium and gold-tone cases.",
       "products": [
         {
@@ -355,7 +356,8 @@
           "photo": "a single cognac brown Italian leather watch strap with contrast stitching and a brushed steel buckle, laid in a gentle curve",
           "note": "quick-release pins"
         }
-      ]
+      ],
+      "agent_scene": "a small watch boutique with glass display counters and warm downlights"
     },
     {
       "slug": "kopje-kicks",
@@ -385,7 +387,7 @@
         }
       },
       "hero_scene": "a stylish sneaker boutique still life: a pair of clean white leather sneakers on a concrete plinth, warm orange accent light, plain unmarked kraft shoe boxes stacked softly out of focus, urban minimal interior",
-      "avatar": "a playful, cheerful young Black Zimbabwean man in his early twenties with short twists, wearing an orange hoodie and a cap backwards",
+      "avatar": "a playful young Black Zimbabwean man in his early twenties with short twists, wearing a plain orange hoodie and a plain cap worn backwards",
       "voice_brief": "Contemporary sneaker store. Clean leather court shoes, runners, suede, canvas classics.",
       "products": [
         {
@@ -485,7 +487,8 @@
           "photo": "a single tan suede Chelsea boot with elastic side panel and crepe sole, slightly angled side view",
           "note": "smart-casual crossover"
         }
-      ]
+      ],
+      "agent_scene": "a streetwear sneaker shop with a wall of sneakers on shelves"
     },
     {
       "slug": "zuva-atelier",
@@ -515,7 +518,7 @@
         }
       },
       "hero_scene": "an elegant dress atelier still life: a flowing rose-pink silk gown on a dress form beside a tall window with sheer curtains, a vase of proteas, soft golden-hour light, airy and refined",
-      "avatar": "an elegant, warm Black Zimbabwean woman in her thirties with a chic short natural hairstyle and small gold earrings, wearing a rose-coloured wrap top",
+      "avatar": "an elegant, warm Black Zimbabwean woman in her late thirties with a chic short natural hairstyle and small gold earrings, wearing a rose-coloured wrap top",
       "voice_brief": "Occasion-wear atelier. Silk, chiffon, crepe, African wax-print accents, flattering silhouettes for weddings, galas and graduations.",
       "products": [
         {
@@ -615,7 +618,8 @@
           "photo": "a champagne-gold sequin cocktail dress, knee length with long sleeves, on an invisible ghost mannequin",
           "note": "parties"
         }
-      ]
+      ],
+      "agent_scene": "a bright dressmaking atelier with dress forms and draped fabric"
     },
     {
       "slug": "mbare-leather",
@@ -645,7 +649,7 @@
         }
       },
       "hero_scene": "a leather workshop still life: a cognac leather briefcase on a worn wooden workbench with hand tools, waxed thread, an awl and rolled hides, warm amber light, shallow depth of field",
-      "avatar": "a calm, kind Black Zimbabwean man in his forties with a short beard, wearing a canvas leather-work apron over a denim shirt",
+      "avatar": "a calm, kind Black Zimbabwean man in his late forties with a short greying beard, wearing a canvas leather-work apron over a denim shirt",
       "voice_brief": "Leather workshop. Full-grain vegetable-tanned hides, hand saddle-stitching, solid brass hardware.",
       "products": [
         {
@@ -744,6 +748,1024 @@
           "sizes": "belt",
           "photo": "a tan braided woven leather casual belt with a brass buckle, neatly coiled",
           "note": "stretch braid"
+        }
+      ],
+      "agent_scene": "a leather workshop with hides, hand tools and a worn wooden workbench"
+    },
+    {
+      "slug": "avenues-tech",
+      "prefix": "at",
+      "shop": {
+        "name": "Avenues Tech Hub",
+        "tagline": "Phones, laptops and power that lasts.",
+        "category": "electronics",
+        "theme_color": "#0EA5E9",
+        "city": "Harare",
+        "agent": {
+          "name": "Nyasha",
+          "title": "Gadget Advisor Agent",
+          "voice_id": "Despina",
+          "style": "friendly",
+          "persona": "Bubbly, sharp Harare gadget advisor who code-switches easily between English and Shona (\"Ehe, iyi phone ine battery yakasimba\"). Explains specs in plain words, thinks about load-shedding and data costs, and likes adding a power bank to close.",
+          "greeting": "Mhoro, mhoro! Welcome to Avenues Tech Hub. Uri kutsvaga phone, laptop, or something for load-shedding?",
+          "catchphrases": [
+            "Iyi ndiyo deal yacho, trust me.",
+            "Battery inotora zuva rese, all day.",
+            "Ngatiitei bundle, ndokupa power bank."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 10,
+          "delivery_days": 1
+        }
+      },
+      "hero_scene": "a bright modern phone and laptop shop in the Harare Avenues, a young Zimbabwean shop assistant in a sky-blue polo shirt showing a smartphone to a smiling customer across a glass counter, shelves of phones and laptops with dark screens behind them, warm daylight from the street",
+      "hero_people": true,
+      "avatar": "a bubbly, sharp Black Zimbabwean woman in her late twenties with shoulder-length braids and a bright smile, wearing a sky-blue polo shirt",
+      "agent_scene": "a modern phone and laptop shop with softly lit shelves of devices",
+      "photo_extra": ", screen switched off showing a plain dark glossy glass or a soft abstract colour-gradient wallpaper, no app icons, no on-screen text, no brand logos, no printed text anywhere",
+      "voice_brief": "Independent Harare electronics store. Unlocked dual-SIM smartphones, student and business laptops, earbuds, and backup power for load-shedding: power banks, solar chargers. One-year shop warranty.",
+      "products": [
+        {
+          "title": "Mid-Range 5G Smartphone, 128 GB",
+          "category": "smartphone",
+          "color": "midnight black",
+          "band": [
+            19500,
+            23500
+          ],
+          "hero": true,
+          "sizes": [
+            "128 GB",
+            "256 GB"
+          ],
+          "photo": "a modern mid-range smartphone with a slim bezel, shown front and back side by side, triple camera bump on the back",
+          "note": "6.6-inch AMOLED, 5000 mAh, dual SIM, 128 GB; the everyday hero",
+          "extra_tags": [
+            "phone",
+            "mobile"
+          ]
+        },
+        {
+          "title": "Budget 4G Smartphone, 64 GB",
+          "category": "smartphone",
+          "color": "ocean blue",
+          "band": [
+            8500,
+            10500
+          ],
+          "sizes": "none",
+          "photo": "an affordable 4G smartphone in glossy ocean blue, shown front and back side by side",
+          "note": "6.5-inch, 5000 mAh battery, dual SIM, first phone or backup phone",
+          "extra_tags": [
+            "phone",
+            "mobile"
+          ]
+        },
+        {
+          "title": "Flagship Smartphone, 256 GB",
+          "category": "smartphone",
+          "color": "titanium grey",
+          "band": [
+            62000,
+            72000
+          ],
+          "sizes": [
+            "256 GB",
+            "512 GB"
+          ],
+          "photo": "a premium flagship smartphone with a titanium-grey frame and a large square camera module, shown front and back at a slight angle",
+          "note": "top camera, 120 Hz display, fast charging, 256 GB",
+          "extra_tags": [
+            "phone",
+            "mobile"
+          ]
+        },
+        {
+          "title": "14-inch Student Laptop",
+          "category": "laptop",
+          "color": "silver",
+          "band": [
+            32000,
+            38000
+          ],
+          "sizes": "none",
+          "photo": "a slim silver 14-inch laptop opened at an angle, plain keyboard with blank keys",
+          "note": "8 GB RAM, 256 GB SSD, 10-hour battery, for school and university",
+          "extra_tags": [
+            "computer",
+            "notebook"
+          ]
+        },
+        {
+          "title": "15.6-inch Business Laptop",
+          "category": "laptop",
+          "color": "graphite black",
+          "band": [
+            58000,
+            68000
+          ],
+          "sizes": "none",
+          "photo": "a graphite-black 15.6-inch business laptop opened at an angle, backlit keyboard with blank keys",
+          "note": "16 GB RAM, 512 GB SSD, fingerprint reader, office and accounting work",
+          "extra_tags": [
+            "computer",
+            "notebook"
+          ]
+        },
+        {
+          "title": "Wireless Earbuds with Charging Case",
+          "category": "earbuds",
+          "color": "white",
+          "band": [
+            2200,
+            2900
+          ],
+          "sizes": "none",
+          "photo": "a pair of white wireless in-ear earbuds beside their open pebble-shaped charging case",
+          "note": "noise reduction, 24 hours with case, sweat resistant",
+          "extra_tags": [
+            "headphones"
+          ]
+        },
+        {
+          "title": "20,000 mAh Power Bank",
+          "category": "power bank",
+          "color": "matte black",
+          "band": [
+            1600,
+            2100
+          ],
+          "sizes": "none",
+          "photo": "a matte black rectangular 20000 mAh power bank with two USB ports and a small LED dot indicator, a coiled USB-C cable beside it",
+          "note": "charges a phone four times; load-shedding essential"
+        },
+        {
+          "title": "Foldable 28 W Solar Charger",
+          "category": "solar charger",
+          "color": "black and charcoal",
+          "band": [
+            2800,
+            3500
+          ],
+          "sizes": "none",
+          "photo": "a foldable four-panel 28 W portable solar charger unfolded flat, dark monocrystalline cells, black canvas edging",
+          "note": "charges phones and power banks from Harare sun, folds into a bag"
+        },
+        {
+          "title": "Rugged Phone Case and Screen Guard",
+          "category": "accessory",
+          "color": "black",
+          "band": [
+            600,
+            900
+          ],
+          "sizes": "none",
+          "photo": "a black shock-absorbing rugged phone case with reinforced corners next to a clear tempered-glass screen protector",
+          "note": "drop protection, 9H glass, fits most mid-range phones"
+        },
+        {
+          "title": "Fast Charger and USB-C Cable Kit",
+          "category": "accessory",
+          "color": "white",
+          "band": [
+            900,
+            1300
+          ],
+          "sizes": "none",
+          "photo": "a compact white wall fast charger with a three-pin UK-style plug and a neatly coiled white braided USB-C cable",
+          "note": "25 W fast charging, UK three-pin plug, 1.5 m braided cable"
+        }
+      ]
+    },
+    {
+      "slug": "pulse-wearables",
+      "prefix": "pw",
+      "shop": {
+        "name": "Pulse Wearables",
+        "tagline": "Smart on your wrist, from Bulawayo.",
+        "category": "wearables",
+        "theme_color": "#14B8A6",
+        "city": "Bulawayo",
+        "agent": {
+          "name": "Sipho",
+          "title": "Wearables Coach Agent",
+          "voice_id": "Achird",
+          "style": "flexible",
+          "persona": "Easy-going Bulawayo fitness coach turned wearables agent. Mixes English with Ndebele (\"Sawubona, unjani?\") and a little Shona for Harare buyers. Talks steps, sleep and battery life, and happily bends on price for runners and students.",
+          "greeting": "Sawubona! Welcome to Pulse Wearables, from Bulawayo with love. Unjani? Are we training, sleeping better, or just looking sharp?",
+          "catchphrases": [
+            "Kulungile, let's find your fit.",
+            "Yebo, this one tracks everything.",
+            "Ngiyabonga, my friend, you won't regret it."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 10,
+          "delivery_days": 2
+        }
+      },
+      "hero_scene": "a sunny wearables shop in Bulawayo, a fit young Zimbabwean man in a teal t-shirt fastening a smartwatch on a smiling customer's wrist at a light wooden counter, display tables of smartwatches and fitness bands with dark screens, warm afternoon light",
+      "hero_people": true,
+      "avatar": "an easy-going athletic Black Zimbabwean man in his early thirties with a short neat haircut and a relaxed smile, wearing a plain teal sports t-shirt and a black smartwatch",
+      "agent_scene": "a bright wearables shop with display tables of smartwatches",
+      "photo_extra": ", screen switched off showing a plain dark glossy glass or a soft abstract colour-gradient wallpaper, no app icons, no on-screen text, no brand logos, no printed text anywhere",
+      "voice_brief": "Bulawayo wearables boutique. Fitness smartwatches, rugged GPS watches, bands, smart rings, open-ear sports audio, straps and chargers. Honest battery claims, 30-day swap.",
+      "products": [
+        {
+          "title": "AMOLED Fitness Smartwatch",
+          "category": "smartwatch",
+          "color": "black",
+          "band": [
+            7500,
+            9000
+          ],
+          "hero": true,
+          "sizes": [
+            "S/M",
+            "M/L"
+          ],
+          "photo": "a square-faced black fitness smartwatch with an AMOLED screen showing a simple abstract colourful ring graphic, black silicone strap, three-quarter angle",
+          "note": "heart rate, SpO2, GPS, 10-day battery; the shop hero",
+          "extra_tags": [
+            "watch"
+          ]
+        },
+        {
+          "title": "Rugged Outdoor GPS Watch",
+          "category": "smartwatch",
+          "color": "olive green",
+          "band": [
+            14500,
+            17500
+          ],
+          "sizes": "none",
+          "photo": "a rugged round outdoor GPS smartwatch with an olive-green case, textured bezel and olive silicone strap, screen dark",
+          "note": "multi-band GPS, 21-day battery, 100 m water rated, hiking in the Matopos",
+          "extra_tags": [
+            "watch"
+          ]
+        },
+        {
+          "title": "Slim Fitness Band",
+          "category": "fitness band",
+          "color": "rose pink",
+          "band": [
+            2400,
+            3200
+          ],
+          "sizes": "none",
+          "photo": "a slim rose-pink fitness tracker band with a narrow pill-shaped screen, dark screen",
+          "note": "steps, sleep and heart rate, 14-day battery"
+        },
+        {
+          "title": "Kids' GPS Tracker Watch",
+          "category": "smartwatch",
+          "color": "sky blue",
+          "band": [
+            4200,
+            4900
+          ],
+          "sizes": "none",
+          "photo": "a chunky child-friendly sky-blue smartwatch with a small square screen and soft blue strap, screen dark",
+          "note": "GPS location, SOS button, two-way calls with a SIM",
+          "extra_tags": [
+            "watch"
+          ]
+        },
+        {
+          "title": "Smart Ring Sleep Tracker",
+          "category": "smart ring",
+          "color": "matte titanium",
+          "band": [
+            11000,
+            13500
+          ],
+          "sizes": [
+            "Size 8",
+            "Size 9",
+            "Size 10",
+            "Size 11"
+          ],
+          "photo": "a sleek matte titanium smart ring standing upright, inner sensors faintly visible, beside a small round charging cradle",
+          "note": "sleep stages, heart rate, 6-day battery"
+        },
+        {
+          "title": "Open-Ear Sports Headphones",
+          "category": "headphones",
+          "color": "graphite",
+          "band": [
+            4500,
+            5800
+          ],
+          "sizes": "none",
+          "photo": "graphite bone-conduction open-ear sports headphones with a flexible titanium neckband",
+          "note": "open ear for road running, sweat proof, 8 hours"
+        },
+        {
+          "title": "Bluetooth Item Tracker Tags, 2-Pack",
+          "category": "tracker",
+          "color": "white",
+          "band": [
+            1400,
+            1900
+          ],
+          "sizes": "none",
+          "photo": "two small round white Bluetooth tracker tags with key rings",
+          "note": "find keys and bags from your phone, one-year battery"
+        },
+        {
+          "title": "Silicone Sport Band",
+          "category": "strap",
+          "color": "teal",
+          "band": [
+            350,
+            550
+          ],
+          "sizes": [
+            "20 mm",
+            "22 mm"
+          ],
+          "photo": "a teal soft silicone smartwatch sport strap with pin-and-tuck closure, shown curled",
+          "note": "fits 20 and 22 mm quick-release lugs"
+        },
+        {
+          "title": "Woven Nylon Loop Strap",
+          "category": "strap",
+          "color": "sand and olive stripe",
+          "band": [
+            600,
+            850
+          ],
+          "sizes": [
+            "20 mm",
+            "22 mm"
+          ],
+          "photo": "a woven nylon hook-and-loop smartwatch strap in sand and olive stripes, shown curled",
+          "note": "breathable, adjustable, hot-weather comfort"
+        },
+        {
+          "title": "Magnetic Charging Dock",
+          "category": "accessory",
+          "color": "white",
+          "band": [
+            700,
+            1000
+          ],
+          "sizes": "none",
+          "photo": "a single small round white magnetic smartwatch charging puck, about the size of a coin, lying flat with a short coiled white USB-C cable, the charger shown on its own with no phone and no watch",
+          "note": "spare charger for office or travel"
+        }
+      ]
+    },
+    {
+      "slug": "borrowdale-motors",
+      "prefix": "bm",
+      "shop": {
+        "name": "Borrowdale Motors",
+        "tagline": "Trusted Japanese imports, Harare-ready.",
+        "category": "cars",
+        "theme_color": "#B91C1C",
+        "city": "Harare",
+        "agent": {
+          "name": "Tonderai",
+          "title": "Senior Sales Agent",
+          "voice_id": "Alnilam",
+          "style": "firm",
+          "persona": "Seasoned, fatherly car dealer, 30 years on Borrowdale Road. Mixes English and Shona (\"Mota iyi haina kana dambudziko\"). Honest about mileage and duty, firm on car prices, but generous with test drives, deposits and accessories.",
+          "greeting": "Mangwanani! Welcome to Borrowdale Motors. Ndiri Tonderai. Are we buying a car today, or booking a test drive first?",
+          "catchphrases": [
+            "Mota yakanaka haitengwe nekumhanya.",
+            "A car is a promise, my friend.",
+            "Tichiwirirana, we will agree."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 30,
+          "delivery_days": 5
+        }
+      },
+      "hero_scene": "an open-air used-car dealership forecourt in Harare under jacaranda trees, a row of clean silver, white and red hatchbacks and a white double-cab pickup, a mature Zimbabwean salesman in a white shirt shaking hands with a young couple next to a car, golden late-afternoon light, every car debadged with smooth plain grilles and no emblems or badges anywhere, number plates blank",
+      "hero_people": true,
+      "avatar": "a seasoned, fatherly Black Zimbabwean man in his late fifties with short grey hair and a neat grey moustache, wearing a crisp white shirt and a dark red tie",
+      "agent_scene": "an outdoor car dealership forecourt with parked cars softly blurred",
+      "photo_extra": ", no number plates or blank number plates, no badges, no brand logos, no text",
+      "voice_brief": "Harare used-car dealer: clean Japanese imports with duty paid, inspected and serviced; plus test drives, refundable reservation deposits and road-safety accessories required by the ZRP (triangles, reflective vest, fire extinguisher).",
+      "products": [
+        {
+          "title": "2017 Hybrid City Hatchback",
+          "category": "car",
+          "color": "pearl silver",
+          "band": [
+            880000,
+            980000
+          ],
+          "hero": true,
+          "sizes": "none",
+          "photo": "a compact pearl-silver hybrid five-door city hatchback car, three-quarter front view, clean and polished, in a large photo studio",
+          "note": "Japanese import, 68,000 km, duty paid, 25 km per litre; the hero",
+          "extra_tags": [
+            "vehicle"
+          ]
+        },
+        {
+          "title": "2016 Compact 5-Door Hatchback",
+          "category": "car",
+          "color": "wine red",
+          "band": [
+            720000,
+            820000
+          ],
+          "sizes": "none",
+          "photo": "a compact wine-red five-door hatchback car, three-quarter front view, clean and polished, in a large photo studio",
+          "note": "Japanese import, 82,000 km, 1.3 L, low running cost",
+          "extra_tags": [
+            "vehicle"
+          ]
+        },
+        {
+          "title": "2021 Double-Cab 4x4 Pickup",
+          "category": "car",
+          "color": "white",
+          "band": [
+            3650000,
+            3950000
+          ],
+          "sizes": "none",
+          "photo": "a white double-cab 4x4 pickup truck, three-quarter front view, clean and polished, in a large photo studio",
+          "note": "2.4 L diesel, 4x4, 54,000 km, farm and town",
+          "extra_tags": [
+            "vehicle"
+          ]
+        },
+        {
+          "title": "Test Drive Booking, 45 Minutes",
+          "category": "service",
+          "color": "n/a",
+          "band": [
+            250,
+            400
+          ],
+          "sizes": "none",
+          "photo": "a single modern car key fob with a metal key ring resting on a dark leather tray with a small paper tag with no writing",
+          "note": "accompanied 45-minute test drive, Borrowdale to Sam Levy's and back; fee credited if you buy"
+        },
+        {
+          "title": "Vehicle Reservation Deposit, Refundable",
+          "category": "service",
+          "color": "n/a",
+          "band": [
+            4000,
+            4500
+          ],
+          "sizes": "none",
+          "photo": "a car key fob resting on a cream envelope on a polished wooden desk, a fountain pen beside it",
+          "note": "holds any car for 7 days, refundable if the inspection fails"
+        },
+        {
+          "title": "Full HD Front and Rear Dashcam",
+          "category": "dashcam",
+          "color": "black",
+          "band": [
+            3800,
+            4800
+          ],
+          "sizes": "none",
+          "photo": "a compact black front-and-rear dashcam set: a small windscreen camera with suction mount and a tiny rear camera with cable",
+          "note": "1080p, night vision, loop recording, insurance evidence"
+        },
+        {
+          "title": "All-Season Tyre 175/65 R15",
+          "category": "tyre",
+          "color": "black",
+          "band": [
+            4200,
+            4900
+          ],
+          "sizes": [
+            "175/65 R14",
+            "175/65 R15",
+            "185/65 R15"
+          ],
+          "photo": "a single new black car tyre with a deep all-season tread pattern, standing upright at a slight angle, sidewall without text",
+          "note": "fits most city hatchbacks, fitting and balancing included",
+          "extra_tags": [
+            "tire"
+          ]
+        },
+        {
+          "title": "Portable Jump Starter and Power Bank",
+          "category": "accessory",
+          "color": "black and red",
+          "band": [
+            3900,
+            4800
+          ],
+          "sizes": "none",
+          "photo": "a compact black and red portable car jump starter with jumper clamps and a short cable",
+          "note": "starts a 2.0 L petrol engine, doubles as a power bank"
+        },
+        {
+          "title": "Fitted Seat Covers, Full Set",
+          "category": "accessory",
+          "color": "charcoal with red stitching",
+          "band": [
+            2500,
+            3200
+          ],
+          "sizes": "none",
+          "photo": "a full set of charcoal fabric car seat covers with red contrast stitching, neatly laid out",
+          "note": "washable, fits most hatchbacks and sedans"
+        },
+        {
+          "title": "ZRP Roadside Safety Kit",
+          "category": "accessory",
+          "color": "red and orange",
+          "band": [
+            1500,
+            2000
+          ],
+          "sizes": "none",
+          "photo": "a roadside safety kit laid out: two red warning triangles, an orange reflective vest, a small red fire extinguisher and a first-aid pouch",
+          "note": "everything the ZRP checks at roadblocks"
+        }
+      ]
+    },
+    {
+      "slug": "highfield-fabrics",
+      "prefix": "hf",
+      "shop": {
+        "name": "Highfield Fabric House",
+        "tagline": "Cloth by the metre, cut with love.",
+        "category": "fabrics",
+        "theme_color": "#CA8A04",
+        "city": "Harare",
+        "agent": {
+          "name": "Amai Rudo",
+          "title": "Fabric Matron Agent",
+          "voice_id": "Gacrux",
+          "style": "friendly",
+          "persona": "Warm, motherly fabric seller from Machipisa, Highfield, 30 years behind the counter. Mixes Shona and English freely (\"Mwanangu, jira iri rakanaka\"). Knows wax print, shweshwe and suiting wool, tells you how many metres you need, and sends you to Harare Tailoring.",
+          "greeting": "Mauya mwanangu! Welcome to Highfield Fabric House. Muri kusona chii? A wedding outfit, a suit, or school uniforms?",
+          "catchphrases": [
+            "Jira rakanaka rinozvitaura, good cloth speaks.",
+            "Measure twice, cheka kamwe chete.",
+            "Take it to Tendai at Harare Tailoring, he will cut it beautifully."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 15,
+          "delivery_days": 2
+        }
+      },
+      "hero_scene": "a colourful fabric shop in Highfield, Harare, an older Zimbabwean woman in a headwrap measuring vibrant wax-print cloth along a wooden counter with a brass yardstick, shelves stacked high with bolts of wax print, shweshwe and suiting wool, warm window light",
+      "hero_people": true,
+      "avatar": "a warm, motherly Black Zimbabwean woman in her late fifties wearing a colourful wax-print headwrap and a matching blouse, reading glasses on a beaded chain, a cloth measuring tape around her neck",
+      "agent_scene": "a fabric shop with shelves stacked with colourful bolts of cloth",
+      "voice_brief": "Family fabric house in Highfield, Harare. Dutch-style wax print, indigo shweshwe, linen, suiting wool and shirting by the metre, plus linings, buttons, thread and interfacing for tailors and home sewists.",
+      "products": [
+        {
+          "title": "Wax Print Cotton, 6-Yard Piece",
+          "category": "fabric",
+          "color": "indigo, saffron and emerald geometric print",
+          "band": [
+            2400,
+            3000
+          ],
+          "hero": true,
+          "sizes": "none",
+          "photo": "a neatly folded stack of vibrant cotton wax-print fabric with a bold geometric pattern in indigo, saffron and emerald, one corner fanned open",
+          "note": "full 6-yard piece, enough for a long dress and headwrap; the hero"
+        },
+        {
+          "title": "Indigo Shweshwe Cotton, per Metre",
+          "category": "fabric",
+          "color": "indigo with fine white motifs",
+          "band": [
+            550,
+            750
+          ],
+          "sizes": "none",
+          "photo": "a folded length of indigo shweshwe cotton fabric with fine white discharge-printed motifs, crisp texture",
+          "note": "classic South African printed cotton, crisp hand"
+        },
+        {
+          "title": "Natural Linen, per Metre",
+          "category": "fabric",
+          "color": "natural oatmeal",
+          "band": [
+            900,
+            1200
+          ],
+          "sizes": "none",
+          "photo": "a softly folded length of natural oatmeal linen fabric showing its slubbed weave",
+          "note": "breathable, for summer suits, dresses and table linen"
+        },
+        {
+          "title": "Super 110s Navy Suiting Wool, per Metre",
+          "category": "fabric",
+          "color": "navy",
+          "band": [
+            2400,
+            3000
+          ],
+          "sizes": "none",
+          "photo": "a folded length of fine navy worsted suiting wool fabric with a subtle sheen, plain selvedge edge with no woven lettering",
+          "note": "same cloth Harare Tailoring uses; 3.2 m makes a two-piece"
+        },
+        {
+          "title": "Charcoal Worsted Suiting, per Metre",
+          "category": "fabric",
+          "color": "charcoal grey",
+          "band": [
+            2000,
+            2600
+          ],
+          "sizes": "none",
+          "photo": "a folded length of charcoal grey worsted suiting fabric with a fine twill texture",
+          "note": "hard-wearing, office suits and trousers"
+        },
+        {
+          "title": "White Cotton Poplin Shirting, per Metre",
+          "category": "fabric",
+          "color": "white",
+          "band": [
+            450,
+            600
+          ],
+          "sizes": "none",
+          "photo": "a crisp folded length of white cotton poplin shirting fabric",
+          "note": "shirts, school uniforms, church whites"
+        },
+        {
+          "title": "Silk Satin Lining, per Metre",
+          "category": "lining",
+          "color": "burgundy",
+          "band": [
+            500,
+            700
+          ],
+          "sizes": "none",
+          "photo": "a softly draped length of lustrous burgundy satin lining fabric",
+          "note": "smooth jacket and dress lining"
+        },
+        {
+          "title": "Horn Buttons, Set of 12",
+          "category": "notions",
+          "color": "dark brown horn",
+          "band": [
+            400,
+            600
+          ],
+          "sizes": "none",
+          "photo": "twelve dark brown four-hole horn suit buttons in two sizes arranged neatly in rows",
+          "note": "eight jacket and four sleeve buttons"
+        },
+        {
+          "title": "Polyester Thread Pack, 12 Spools",
+          "category": "notions",
+          "color": "assorted colours",
+          "band": [
+            250,
+            400
+          ],
+          "sizes": "none",
+          "photo": "twelve plain unlabelled wooden-ended spools of polyester sewing thread in assorted colours arranged in a fan, no paper tags, no labels",
+          "note": "strong all-purpose thread for machine and hand sewing"
+        },
+        {
+          "title": "Fusible Interfacing, 5 m Roll",
+          "category": "notions",
+          "color": "white",
+          "band": [
+            700,
+            950
+          ],
+          "sizes": "none",
+          "photo": "a small roll of white fusible woven interfacing fabric partly unrolled",
+          "note": "collars, cuffs and facings"
+        }
+      ]
+    },
+    {
+      "slug": "kumusha-home",
+      "prefix": "kh",
+      "shop": {
+        "name": "Kumusha Home & Solar",
+        "tagline": "Light, cool and cook, even when ZESA is off.",
+        "category": "home & solar",
+        "theme_color": "#16A34A",
+        "city": "Mutare",
+        "agent": {
+          "name": "Blessing",
+          "title": "Home & Solar Agent",
+          "voice_id": "Algieba",
+          "style": "flexible",
+          "persona": "Practical, cheerful Mutare family man who has solved load-shedding for half of Sakubva. Mixes Shona and English (\"Kana ZESA yaenda, hapana dambudziko\"). Sizes inverters honestly, loves a kitchen bundle and gives fair discounts to families.",
+          "greeting": "Makadii henyu! Welcome to Kumusha Home & Solar. ZESA yakadii kwenyu? Let's get your home lit and cooking.",
+          "catchphrases": [
+            "Kana ZESA yaenda, tinoramba tichibika.",
+            "Solar is a one-time payment, mwana wamai.",
+            "Let me make it a family price."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 20,
+          "delivery_days": 4
+        }
+      },
+      "hero_scene": "a cosy Zimbabwean family kitchen and living room at dusk lit by warm solar LED bulbs, a mother and teenage daughter blending fruit at a kitchen counter, a small wall-mounted solar inverter and a fridge in the background, warm golden light, no screens with text",
+      "hero_people": true,
+      "avatar": "a practical, cheerful Black Zimbabwean man in his mid-forties with a short beard and laugh lines, wearing a green work shirt",
+      "agent_scene": "a home appliance shop with solar panels and fridges softly blurred",
+      "photo_extra": ", appliance without brand logos, no badges, no printed text, blank control panels or simple unlabelled buttons",
+      "voice_brief": "Mutare home and solar store. Hybrid inverters, lithium batteries, solar lighting kits and lanterns, kitchen appliances and fridges sized for load-shedding. Installation available in Mutare and Harare.",
+      "products": [
+        {
+          "title": "3 kVA Hybrid Solar Inverter",
+          "category": "inverter",
+          "color": "white and grey",
+          "band": [
+            52000,
+            62000
+          ],
+          "hero": true,
+          "sizes": "none",
+          "photo": "a white and grey wall-mounted hybrid solar inverter with a small dark display panel and cable glands at the bottom",
+          "note": "runs lights, TV, fridge and laptops; installation booking included; the hero"
+        },
+        {
+          "title": "5 kWh Lithium Battery Pack",
+          "category": "battery",
+          "color": "white",
+          "band": [
+            85000,
+            98000
+          ],
+          "sizes": "none",
+          "photo": "a white rectangular wall-mounted lithium iron phosphate home battery with a small status light strip",
+          "note": "LiFePO4, 6000 cycles, pairs with the 3 kVA inverter"
+        },
+        {
+          "title": "Solar Home Lighting Kit, 4 Bulbs",
+          "category": "solar kit",
+          "color": "black and white",
+          "band": [
+            3200,
+            4200
+          ],
+          "sizes": "none",
+          "photo": "a solar home lighting kit laid out: a small black solar panel, a compact control box and four white LED bulbs with cables",
+          "note": "lights a small house for 8 hours, USB phone charging"
+        },
+        {
+          "title": "Rechargeable Solar Lantern",
+          "category": "lantern",
+          "color": "green and white",
+          "band": [
+            900,
+            1400
+          ],
+          "sizes": "none",
+          "photo": "a portable green and white rechargeable LED lantern with a fold-out mini solar panel and carry handle",
+          "note": "for load-shedding nights, kumusha and camping"
+        },
+        {
+          "title": "1.5 L Countertop Blender",
+          "category": "blender",
+          "color": "black and stainless steel",
+          "band": [
+            3000,
+            3900
+          ],
+          "sizes": "none",
+          "photo": "a black and stainless-steel countertop blender with a 1.5-litre clear jug",
+          "note": "for maheu, smoothies and peanut butter"
+        },
+        {
+          "title": "Two-Plate Electric Stove",
+          "category": "stove",
+          "color": "white",
+          "band": [
+            2800,
+            3600
+          ],
+          "sizes": "none",
+          "photo": "a white freestanding two-plate electric table-top stove with black hotplates and two plain dials",
+          "note": "compact, runs on a 3 kVA inverter"
+        },
+        {
+          "title": "1.7 L Cordless Kettle",
+          "category": "kettle",
+          "color": "brushed steel",
+          "band": [
+            1500,
+            2000
+          ],
+          "sizes": "none",
+          "photo": "a brushed stainless-steel cordless electric kettle on its base",
+          "note": "fast boil, auto shut-off"
+        },
+        {
+          "title": "260 L Upright Fridge-Freezer",
+          "category": "fridge",
+          "color": "silver",
+          "band": [
+            42000,
+            52000
+          ],
+          "sizes": "none",
+          "photo": "a silver upright two-door fridge-freezer with recessed handles, front three-quarter view",
+          "note": "inverter compressor, keeps cold 10 hours without power"
+        },
+        {
+          "title": "200 L Chest Freezer",
+          "category": "freezer",
+          "color": "white",
+          "band": [
+            32000,
+            38000
+          ],
+          "sizes": "none",
+          "photo": "a white 200-litre chest freezer with the lid closed, front three-quarter view",
+          "note": "for tuck-shops and big families, holds cold through load-shedding"
+        },
+        {
+          "title": "16-inch Rechargeable Fan",
+          "category": "fan",
+          "color": "white",
+          "band": [
+            3500,
+            4500
+          ],
+          "sizes": "none",
+          "photo": "a white 16-inch rechargeable standing fan with a round base",
+          "note": "6 hours on battery, October heat saviour"
+        }
+      ]
+    },
+    {
+      "slug": "ruva-hair-beauty",
+      "prefix": "rh",
+      "shop": {
+        "name": "Ruva Hair & Beauty",
+        "tagline": "Crowns, curls and glow, Avondale-made.",
+        "category": "beauty",
+        "theme_color": "#9333EA",
+        "city": "Harare",
+        "agent": {
+          "name": "Tariro",
+          "title": "Beauty Stylist Agent",
+          "voice_id": "Laomedeia",
+          "style": "friendly",
+          "persona": "Bubbly young Avondale stylist who calls everyone \"sisi\" or \"chi-friend\". Switches between English and Shona slang (\"Sisi, iyi wig iri fire!\"). Knows braids, wigs and natural-hair care with local marula and baobab oils; loves a pamper bundle.",
+          "greeting": "Hesi sisi! Welcome to Ruva Hair & Beauty. Tiri kuita braids, a wig, or a little glow today?",
+          "catchphrases": [
+            "Iri fire, chi-friend!",
+            "Your crown deserves the best.",
+            "Ngatiitei pamper bundle, I'll sort you."
+          ]
+        },
+        "policies": {
+          "fitting_call_minutes": 15,
+          "delivery_days": 2
+        }
+      },
+      "hero_scene": "a bright stylish hair salon in Avondale, Harare, a young Zimbabwean stylist braiding a smiling client's hair into knotless braids, shelves of hair oils in plain unlabelled bottles and wigs on stands behind them, soft daylight",
+      "hero_people": true,
+      "avatar": "a bubbly young Black Zimbabwean woman in her early twenties with long neat knotless braids and small hoop earrings, light natural makeup, wearing a lilac salon smock",
+      "agent_scene": "a bright hair salon with mirrors and wig stands",
+      "photo_extra": ", plain unlabelled packaging with no printed text, no brand logos",
+      "voice_brief": "Avondale hair and beauty studio. Human-hair bundles and wigs, braiding services and braiding hair, natural-hair care with Zimbabwean marula and baobab oils, styling tools and nail kits.",
+      "products": [
+        {
+          "title": "Body Wave Human Hair Bundles, 3 x 18-inch",
+          "category": "hair",
+          "color": "natural black",
+          "band": [
+            9500,
+            11500
+          ],
+          "hero": true,
+          "sizes": [
+            "14-inch",
+            "18-inch",
+            "22-inch"
+          ],
+          "photo": "three bundles of glossy natural black body-wave human hair extensions arranged in loose S-curves",
+          "note": "100% human hair, can be dyed, lasts a year with care; the hero"
+        },
+        {
+          "title": "Knotless Braids Styling Session",
+          "category": "service",
+          "color": "n/a",
+          "band": [
+            3500,
+            4500
+          ],
+          "sizes": "none",
+          "photo": "a tidy flat-lay of braiding supplies: bundles of pre-stretched black braiding hair, a rat-tail comb, an edge brush and hair clips",
+          "note": "4-5 hour session in Avondale, braiding hair included, mid-back length"
+        },
+        {
+          "title": "Lace Front Bob Wig, 12-inch",
+          "category": "wig",
+          "color": "natural black",
+          "band": [
+            6500,
+            8000
+          ],
+          "sizes": "none",
+          "photo": "a sleek natural-black straight bob lace-front wig displayed on a plain faceless wig stand",
+          "note": "13x4 HD lace, pre-plucked, glueless"
+        },
+        {
+          "title": "Pre-Stretched Braiding Hair, Pack",
+          "category": "hair",
+          "color": "jet black",
+          "band": [
+            250,
+            400
+          ],
+          "sizes": [
+            "Colour 1",
+            "Colour 1B",
+            "Colour 27"
+          ],
+          "photo": "a pack of jet-black pre-stretched synthetic braiding hair, loosely fanned out",
+          "note": "itch-free, hot-water set, 3 packs for a full head"
+        },
+        {
+          "title": "Marula and Shea Hair Butter",
+          "category": "hair care",
+          "color": "cream",
+          "band": [
+            450,
+            650
+          ],
+          "sizes": "none",
+          "photo": "a round amber glass jar of whipped cream-coloured hair butter with the lid off, a few marula nuts beside it",
+          "note": "Zimbabwean marula oil with shea, seals moisture"
+        },
+        {
+          "title": "Baobab Oil Hair and Body Serum",
+          "category": "hair care",
+          "color": "golden",
+          "band": [
+            550,
+            800
+          ],
+          "sizes": "none",
+          "photo": "a small amber glass dropper bottle of golden baobab oil beside a split baobab fruit",
+          "note": "cold-pressed baobab, light and non-greasy"
+        },
+        {
+          "title": "Edge Control Gel",
+          "category": "hair care",
+          "color": "clear",
+          "band": [
+            300,
+            450
+          ],
+          "sizes": "none",
+          "photo": "a small round clear jar of edge control gel with the lid off, next to a small edge brush",
+          "note": "strong hold, no flaking"
+        },
+        {
+          "title": "Satin-Lined Sleep Bonnet",
+          "category": "accessory",
+          "color": "lilac",
+          "band": [
+            350,
+            500
+          ],
+          "sizes": "none",
+          "photo": "a lilac satin-lined double-layer sleep bonnet with an adjustable band",
+          "note": "protects braids and curls overnight"
+        },
+        {
+          "title": "Ionic Hair Dryer with Diffuser",
+          "category": "styling tool",
+          "color": "matte black",
+          "band": [
+            2800,
+            3600
+          ],
+          "sizes": "none",
+          "photo": "a matte black ionic hair dryer with a diffuser attachment beside it",
+          "note": "2000 W, three heats, curl-friendly diffuser"
+        },
+        {
+          "title": "Gel Nail Kit with UV Lamp",
+          "category": "nails",
+          "color": "white and nude pink",
+          "band": [
+            1800,
+            2400
+          ],
+          "sizes": "none",
+          "photo": "a gel nail kit laid out: a small plain white dome-shaped UV LED nail lamp with no display, and six plain unlabelled bottles of nude and pink gel polish",
+          "note": "salon gel manicure at home"
         }
       ]
     }
