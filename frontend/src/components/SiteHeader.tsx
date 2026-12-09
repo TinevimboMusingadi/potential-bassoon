@@ -1,7 +1,8 @@
 "use client";
-import { LogIn, LogOut, Menu, MonitorSmartphone } from "lucide-react";
+import { LogIn, LogOut, Menu, Mic, MonitorSmartphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
 import { isMockApi } from "@/api/config";
 import { logout, useSession } from "@/realtime/session";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -37,8 +38,8 @@ function Account({ mobile }: { mobile?: boolean }) {
         href={`/login?next=${encodeURIComponent(pathname)}`}
         data-agent-id={mobile ? "nav-sign-in-mobile" : "nav-sign-in"}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-full text-sm text-muted hover:text-fg",
-          mobile ? "px-3 py-3 font-display text-[28px] text-fg" : "h-9 px-3",
+          "inline-flex items-center gap-1.5 rounded-full text-sm hover:text-fg",
+          mobile ? "px-3 py-3 font-display text-[28px] text-fg" : "h-9 px-3 text-soft",
         )}
       >
         {!mobile && <LogIn className="size-4" strokeWidth={1.75} />} Sign in
@@ -54,14 +55,25 @@ function Account({ mobile }: { mobile?: boolean }) {
     return (
       <div className="flex items-center justify-between px-3 py-3">
         <span className="truncate text-[15px] text-fg">{name}</span>
-        <button type="button" onClick={out} className="inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-fg" data-agent-id="nav-sign-out-mobile">
+        <button
+          type="button"
+          onClick={out}
+          className="inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-fg"
+          data-agent-id="nav-sign-out-mobile"
+        >
           <LogOut className="size-4" /> Sign out
         </button>
       </div>
     );
   return (
-    <div className="hidden h-9 items-center gap-1 rounded-full border border-border bg-surface pl-1 pr-1 text-[13px] xl:inline-flex" data-agent-id="account">
-      <span aria-hidden className="grid size-7 place-items-center rounded-full bg-surface-2 text-[11px] font-semibold uppercase text-fg">
+    <div
+      className="hidden h-9 items-center gap-1 rounded-full border border-[var(--frost-border)] bg-[var(--frost-chip)] pl-1 pr-1 text-[13px] xl:inline-flex"
+      data-agent-id="account"
+    >
+      <span
+        aria-hidden
+        className="grid size-7 place-items-center rounded-full bg-surface-2 text-[11px] font-semibold uppercase text-fg"
+      >
         {name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 1) || "·"}
       </span>
       <span className="max-w-[120px] truncate px-1 text-fg" title={session.user.phone}>
@@ -81,12 +93,34 @@ function Account({ mobile }: { mobile?: boolean }) {
   );
 }
 
+function subscribeScroll(cb: () => void) {
+  window.addEventListener("scroll", cb, { passive: true });
+  return () => window.removeEventListener("scroll", cb);
+}
+
+/** Has the page scrolled under the header? false on the server and during hydration (#418-safe). */
+function useScrolled() {
+  return useSyncExternalStore(
+    subscribeScroll,
+    () => window.scrollY > 12,
+    () => false,
+  );
+}
+
+/**
+ * Floating frosted pill (Captions-style): inset from the viewport edges, sticky, content scrolls under it.
+ * It takes `--header-h` of flow space (globals.css); full-height screens subtract that.
+ */
 export function SiteHeader() {
   const pathname = usePathname();
+  const scrolled = useScrolled();
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-[color-mix(in_oklab,var(--bg)_94%,transparent)]">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-5 md:px-8">
-        <Wordmark />
+    <header className="pointer-events-none sticky top-0 z-40 h-[var(--header-h)] px-3 pt-3 md:px-5 md:pt-5">
+      <div
+        data-scrolled={scrolled}
+        className="frost pointer-events-auto mx-auto grid h-14 max-w-[1440px] grid-cols-[1fr_auto] items-center gap-4 rounded-[22px] pl-4 pr-2 transition-[background-color] duration-300 md:h-[60px] md:rounded-[28px] md:pl-6 md:pr-2.5 lg:grid-cols-[1fr_auto_1fr]"
+      >
+        <Wordmark className="justify-self-start" />
         <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
           {NAV.map((n) => {
             const active = isActive(pathname, n.href);
@@ -98,25 +132,37 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors",
-                  active ? "bg-surface-2 text-fg" : "text-muted hover:text-fg",
+                  active
+                    ? "bg-[color-mix(in_oklab,var(--text)_8%,transparent)] text-fg"
+                    : "text-soft hover:bg-[color-mix(in_oklab,var(--text)_5%,transparent)] hover:text-fg",
                 )}
               >
                 {n.label}
-                {n.fresh && <span aria-hidden className="size-1.5 rounded-full" style={{ background: "var(--musika-glow)" }} />}
+                {n.fresh && (
+                  <span aria-hidden className="size-1.5 rounded-full" style={{ background: "var(--musika-glow)" }} />
+                )}
               </Link>
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex items-center justify-self-end gap-2">
           <Account />
-          <WalletPill />
-          <ThemeToggle className="hidden xl:inline-flex" />
-          <ThemeCycleButton className="xl:hidden" />
+          <WalletPill className="border-[var(--frost-border)] bg-[var(--frost-chip)]" />
+          <ThemeToggle className="hidden 2xl:inline-flex" />
+          <ThemeCycleButton className="border-[var(--frost-border)] bg-[var(--frost-chip)] 2xl:hidden" />
+          <Link
+            href="/agent"
+            data-agent-id="nav-talk"
+            className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full border border-fg px-4 text-[13px] font-medium text-fg transition-colors hover:bg-fg hover:text-bg md:inline-flex lg:hidden xl:inline-flex"
+          >
+            <Mic className="size-4" strokeWidth={1.75} />
+            Talk to your agent
+          </Link>
           <Sheet>
             <SheetTrigger
               aria-label="Open menu"
               data-agent-id="nav-menu"
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-surface text-fg lg:hidden"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--frost-border)] bg-[var(--frost-chip)] text-fg lg:hidden"
             >
               <Menu className="size-4" strokeWidth={1.75} />
             </SheetTrigger>

@@ -38,7 +38,7 @@ export function LoginForm({ next, initialTab, shops }: { next: string | null; in
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-[440px] flex-col justify-center px-5 py-10">
+    <div className="mx-auto flex min-h-[calc(100dvh-var(--header-h))] w-full max-w-[440px] flex-col justify-center px-5 py-10">
       <div className="flex flex-col items-center text-center">
         <div className="relative">
           <div aria-hidden className="bg-glow absolute inset-0 -z-10 scale-150 rounded-full opacity-[0.16] blur-3xl" />

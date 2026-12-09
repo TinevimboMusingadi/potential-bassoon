@@ -218,3 +218,168 @@
     linear-gradient(var(--surface), var(--surface)) padding-box,
     var(--musika-glow) border-box;
 }
+
+/* ── Floating header + grain gradient (landing restyle) ─────────────────────────────────────── */
+
+/* Height the floating header takes in the flow (top inset + pill). Pages size full-height screens off it. */
+:root {
+  --header-h: 68px;
+}
+@media (min-width: 768px) {
+  :root {
+    --header-h: 80px;
+  }
+}
+
+/* Body copy over tinted surfaces: ink mixed toward the page, stays AA where --text-muted might not. */
+@utility text-soft {
+  color: color-mix(in oklab, var(--text) 74%, var(--bg));
+}
+
+/* Frosted surface used by the header pill and the hero showcase card. */
+@utility frost {
+  background: var(--frost-bg);
+  -webkit-backdrop-filter: saturate(170%) blur(22px);
+  backdrop-filter: saturate(170%) blur(22px);
+  border: 1px solid var(--frost-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--frost-hi),
+    0 0 0 1px var(--frost-ring),
+    var(--frost-shadow);
+}
+
+:root,
+.light {
+  --frost-bg: rgb(255 255 255 / 0.46);
+  --frost-bg-strong: rgb(255 255 255 / 0.84);
+  --frost-border: rgb(255 255 255 / 0.55);
+  --frost-hi: rgb(255 255 255 / 0.7);
+  --frost-ring: rgb(12 10 9 / 0.05);
+  --frost-shadow: 0 1px 2px rgb(12 10 9 / 0.04), 0 14px 36px -18px rgb(12 10 9 / 0.22);
+  --frost-chip: rgb(255 255 255 / 0.6);
+
+  --gg-peach: rgb(253 186 116 / 0.72);
+  --gg-pink: rgb(244 114 182 / 0.5);
+  --gg-rose: rgb(236 72 153 / 0.26);
+  --gg-violet: rgb(139 92 246 / 0.42);
+  --gg-indigo: rgb(79 70 229 / 0.3);
+  --gg-veil: rgb(250 250 249 / 0.6);
+  --gg-grain-opacity: 0.17;
+  --gg-grain-blend: multiply;
+}
+.dark {
+  --frost-bg: rgb(22 22 26 / 0.5);
+  --frost-bg-strong: rgb(22 22 26 / 0.86);
+  --frost-border: rgb(255 255 255 / 0.09);
+  --frost-hi: rgb(255 255 255 / 0.06);
+  --frost-ring: rgb(0 0 0 / 0.3);
+  --frost-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.7);
+  --frost-chip: rgb(255 255 255 / 0.06);
+
+  --gg-peach: rgb(194 65 12 / 0.34);
+  --gg-pink: rgb(190 24 93 / 0.38);
+  --gg-rose: rgb(157 23 77 / 0.3);
+  --gg-violet: rgb(109 40 217 / 0.42);
+  --gg-indigo: rgb(55 48 163 / 0.5);
+  --gg-veil: rgb(10 10 11 / 0.5);
+  --gg-grain-opacity: 0.13;
+  --gg-grain-blend: screen;
+}
+
+.frost[data-scrolled="true"] {
+  background: var(--frost-bg-strong);
+}
+
+/* <GrainGradient />: CSS-only colour blobs + SVG noise. No JS, no canvas. */
+.gg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+.gg[data-fade="true"] {
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+  mask-image: linear-gradient(180deg, #000 62%, transparent);
+}
+.gg[data-intensity="soft"] .gg-blobs {
+  opacity: 0.55;
+}
+.gg-blobs {
+  position: absolute;
+  inset: 0;
+}
+.gg-blob {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+.gg-blob:nth-child(1) {
+  left: -18%;
+  top: -30%;
+  width: 70%;
+  height: 95%;
+  background: radial-gradient(closest-side, var(--gg-peach), transparent);
+  animation: gg-drift-a 38s ease-in-out infinite alternate;
+}
+.gg-blob:nth-child(2) {
+  left: 6%;
+  top: 30%;
+  width: 55%;
+  height: 85%;
+  background: radial-gradient(closest-side, var(--gg-pink), transparent);
+  animation: gg-drift-b 46s ease-in-out infinite alternate;
+}
+.gg-blob:nth-child(3) {
+  left: 30%;
+  top: -40%;
+  width: 50%;
+  height: 80%;
+  background: radial-gradient(closest-side, var(--gg-rose), transparent);
+  animation: gg-drift-b 52s ease-in-out infinite alternate-reverse;
+}
+.gg-blob:nth-child(4) {
+  right: -16%;
+  top: -22%;
+  width: 62%;
+  height: 100%;
+  background: radial-gradient(closest-side, var(--gg-violet), transparent);
+  animation: gg-drift-a 44s ease-in-out infinite alternate-reverse;
+}
+.gg-blob:nth-child(5) {
+  right: -10%;
+  top: 38%;
+  width: 52%;
+  height: 90%;
+  background: radial-gradient(closest-side, var(--gg-indigo), transparent);
+  animation: gg-drift-b 40s ease-in-out infinite alternate;
+}
+/* a calm pool in the middle, so the headline sits on near-paper (AA) */
+.gg-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(46% 42% at 50% 40%, var(--gg-veil), transparent 100%);
+}
+.gg-grain {
+  position: absolute;
+  inset: -50%;
+  opacity: var(--gg-grain-opacity);
+  mix-blend-mode: var(--gg-grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+@keyframes gg-drift-a {
+  to {
+    transform: translate3d(6%, 5%, 0) scale(1.08);
+  }
+}
+@keyframes gg-drift-b {
+  to {
+    transform: translate3d(-5%, -6%, 0) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gg-blob {
+    animation: none !important;
+  }
+}

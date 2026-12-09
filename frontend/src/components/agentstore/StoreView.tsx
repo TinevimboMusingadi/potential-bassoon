@@ -3,6 +3,7 @@ import { Code2, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Skeleton } from "@/components/commerce/bits";
+import { GrainGradient } from "@/components/brand/GrainGradient";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { useSession } from "@/realtime/session";
@@ -59,12 +60,8 @@ export function StoreView() {
   return (
     <div className="mx-auto max-w-[1180px] px-5 pb-36 pt-10 md:px-8 md:pt-14">
       {/* hero */}
-      <section className="relative overflow-hidden rounded-[28px] border border-border bg-surface px-6 py-10 shadow-card md:px-12 md:py-14">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full opacity-40 blur-3xl"
-          style={{ background: "var(--musika-glow)" }}
-        />
+      <section className="relative isolate overflow-hidden rounded-[28px] border border-border bg-surface px-6 py-10 shadow-card md:px-12 md:py-14">
+        <GrainGradient intensity="soft" fade={false} />
         <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="eyebrow mb-3 inline-flex items-center gap-2">

@@ -344,14 +344,14 @@ export function AgentExperience({ initialProduct }: { initialProduct: InitialPro
 
   if (!ready)
     return (
-      <div className="flex h-[calc(100dvh-64px)] flex-col items-center justify-center gap-3 text-center" aria-busy="true">
+      <div className="flex h-[calc(100dvh-var(--header-h))] flex-col items-center justify-center gap-3 text-center" aria-busy="true">
         <AgentOrb state="thinking" size={72} />
         <p className="text-[13px] text-muted">{status === "signing-in" ? "Signing you in…" : "Connecting to your agent…"}</p>
       </div>
     );
 
   return (
-    <div className="flex h-[calc(100dvh-64px)] flex-col overflow-hidden">
+    <div className="flex h-[calc(100dvh-var(--header-h))] flex-col overflow-hidden">
       <Header />
       <div className="flex min-h-0 flex-1">
         <AnimatePresence mode="wait" initial={false}>
