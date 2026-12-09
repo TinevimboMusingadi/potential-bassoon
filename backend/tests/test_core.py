@@ -13,7 +13,7 @@ def test_catalogue_never_leaks_floor(client):
 
 
 def test_login_and_welcome(client, auth):
-    assert client.get("/auth/me", headers=auth).json()["name"] == "Tino"
+    assert client.get("/auth/me", headers=auth).json()["name"] == "Tine"
 
 
 async def test_ledger_chain_and_zero_sum():
