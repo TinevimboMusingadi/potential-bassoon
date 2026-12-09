@@ -45,3 +45,7 @@ We won the hackathon. Next: a full public presentation. This wave is driven by t
   - Pending approvals survive a reload: `GET /approvals?status=pending`.
 - **UIPOLISH:** hydration #418, the Agent Store nav link, a rich dynamic home (categories, "Meet the agents"), search categories from the data, the pair-a-screen button, and a build that no longer needs the API to be awake.
 - **Next:** integrate, run Playwright e2e, take screenshots, update PR #3 (with screenshots), deploy.
+- **2026-12-09, done:** the wave is integrated and pushed, and PR #3 has been updated with screenshots (`docs/screenshots/2026-12-09/`).
+  - Commits: catalogue d66a688 (new-shop prices rescaled ÷50 to the demo AIT scale), agent store d8807ac, agent UX 2effb81, UI polish 80b3a77.
+  - Results: 70 backend tests pass; the production build passes; the integrated Playwright run had 0 page errors.
+  - Still open: B7 (double haggle), `/agent?shop=` is ignored, no developer cash-out, `agentcom/contracts/events.md` needs the `agentstore.*` events, `approval kind=agent`, and `negotiation.ended` (inbox note to Lane P pending).
