@@ -31,3 +31,17 @@ Newest entry on top. Template:
   - Postgres `musika-db` exists but isn't wired yet; the API runs on SQLite for now and resets on restart.
 - Next: humans set the secrets in the dashboard; wire Postgres; Lane P merges wave-2 and points it at the API.
 - Blocked: Caimex management keys (S02) for anything live in the money rail.
+
+## 2026-12-09 · Lane I · post-win wave ("full app")
+We won the hackathon. Next: a full public presentation. This wave is driven by the Lane I lead with 4 parallel subagents. Each owns its own files, and the lead commits.
+- **Done (lead):** the demo customer is now **Tine**, with **5,000 AIT** welcome. Live voice moved to `gemini-4-live` (tested: tool call in 0.8 s). `MODEL_LIVE` was set on Render.
+- **CATALOG:** ~6 new shops (phones/laptops, wearables, cars, fabrics, home electronics, beauty/gaming), photoreal Zimbabwean agent portraits via `gemini-3.1-flash-image`, and code-switching personas.
+- **AGENTSTORE:** the developer-built AI agents marketplace: `/agent-store`, `/developer`, buy with AIT through approval + ledger, an active agent that skills up the concierge (`agentstore/hooks.py`).
+- **AGENTUX:**
+  - Stop: chat, voice and negotiation (`POST /negotiations/{id}/stop`).
+  - The shop owner can intervene live: `POST /owner/negotiations/{id}/human`, with code-clamped rules.
+  - Richer English/Shona code-switching.
+  - Markdown in chat.
+  - Pending approvals survive a reload: `GET /approvals?status=pending`.
+- **UIPOLISH:** hydration #418, the Agent Store nav link, a rich dynamic home (categories, "Meet the agents"), search categories from the data, the pair-a-screen button, and a build that no longer needs the API to be awake.
+- **Next:** integrate, run Playwright e2e, take screenshots, update PR #3 (with screenshots), deploy.
