@@ -88,8 +88,11 @@ async def seed() -> dict:
 
     for uid in new_users:
         await grant_welcome(uid)
+    from app.agentstore.seed import seed_agentstore  # Agent Store studios + listings (idempotent)
+
+    store = await seed_agentstore()
     log.info("seeded %d shops, %d products", len(slugs), n_products)
-    return {"shops": len(slugs), "products": n_products}
+    return {"shops": len(slugs), "products": n_products, **store}
 
 
 if __name__ == "__main__":

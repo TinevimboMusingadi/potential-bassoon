@@ -37,6 +37,10 @@ async def decide(kind: str, ref_id: str, body: DecisionIn, user: User = Depends(
         except NotImplementedError:
             raise api_error(501, "not_implemented", "Exchange approvals are not available yet")
         return {"ok": True, **(res or {})}
+    if kind == "agent":  # Agent Store purchase (app.agentstore.service.on_approval)
+        from app.agentstore.service import on_approval
+
+        return await on_approval(ref_id, body.decision, user)
     if kind != "escrow":
         raise api_error(404, "not_found", "Unknown approval kind")
     return await _decide_escrow(ref_id, body.decision, user)
@@ -73,3 +77,18 @@ async def _decide_escrow(escrow_id: str, decision: str, user: User) -> dict:
     await publish_user(user.id, "booking.created", bk)
     return {"ok": True, "status": "approved", "order_id": order_id, "booking": bk}
 
+
+
+@router.get("/approvals")
+async def list_approvals(status: str = "pending", user: User = Depends(current_user)):
+    """The customer's approvals (default: pending), oldest first, so the Approve card survives a reload.
+    Shape matches the approval.requested event: {kind, ref_id, amount, summary, status, created_at}."""
+    from app.db.session import session_scope
+
+    async with session_scope() as s:
+        q = select(Approval).where(Approval.user_id == user.id)
+        if status != "all":
+            q = q.where(Approval.status.in_([x.strip() for x in status.split(",") if x.strip()]))
+        rows = (await s.execute(q.order_by(Approval.created_at).limit(50))).scalars().all()
+        return [{"kind": a.kind, "ref_id": a.ref_id, "amount": a.amount, "summary": a.summary, "status": a.status,
+                 "created_at": a.created_at} for a in rows]

@@ -29,6 +29,7 @@ _lock = asyncio.Lock()
 TYPES = {
     "MINT", "PROMO", "ESCROW_LOCK", "ESCROW_RELEASE", "ESCROW_REFUND", "COMMISSION", "DELIVERY_FEE",
     "EXCHANGE_HOLD", "EXCHANGE_BURN", "EXCHANGE_REFUND", "EXCHANGE_SPREAD", "FUEL_BURN", "CASHOUT_BURN", "ADJUST",
+    "AGENT_SALE",  # Agent Store: buyer wallet → developer account (app.agentstore)
 }
 
 
@@ -46,6 +47,10 @@ class acct:
     @staticmethod
     def shop(shop_id: str) -> str:
         return f"shop:{shop_id}:wallet"
+
+    @staticmethod
+    def developer(user_id: str) -> str:  # Agent Store developer earnings (app.agentstore)
+        return f"dev:{user_id}:wallet"
 
     @staticmethod
     def exchange_hold(owner_account: str) -> str:

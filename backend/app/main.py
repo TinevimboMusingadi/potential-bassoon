@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import admin, auth, catalogue, console, errors
 from app.agents import router as agents_router
+from app.agentstore import router as agentstore_router  # Agent Store (also registers its tables before create_all)
 from app.config import settings
 from app.db.session import create_all
 from app.money import rail_router, router as money_router
@@ -50,7 +51,8 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_origi
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 for r in (auth.router, catalogue.router, hub.router, agents_router.router, negotiation_router.router, voice_router.router,
-          money_router.router, rail_router.router, storage_router.router, admin.router, console.router):
+          money_router.router, rail_router.router, storage_router.router, admin.router, console.router,
+          agentstore_router.router):
     app.include_router(r)
 
 
