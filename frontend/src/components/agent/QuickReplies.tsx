@@ -12,7 +12,7 @@ export const STARTERS = [
 ];
 
 /** Context-aware suggestions: they double as the typed fallback for every step of the stage demo. */
-export function useQuickReplies(): string[] {
+export function useQuickReplies(contextualOnly = false): string[] {
   const live = useRealtime(selectLiveNegotiation);
   const pending = useRealtime(selectPendingApproval);
   const empty = useRealtime((s) => s.thread.length === 0);
@@ -38,13 +38,15 @@ export function useQuickReplies(): string[] {
     }
     if (/shall i get the silver automatic|watch\?/i.test(lastAgent)) return ["Yes, get the watch", "Not now"];
     if (/want me to negotiate/i.test(lastAgent)) return ["Yes, negotiate it"];
+    if (contextualOnly) return [];
     if (hasOrders && !hasExchange) return ["Exchange my savings for a Caimex plan", "What's my balance?"];
     return ["What's my balance?", "Find me a leather bag"];
-  }, [empty, pending, live, lastAgent, hasOrders, hasExchange]);
+  }, [empty, pending, live, lastAgent, hasOrders, hasExchange, contextualOnly]);
 }
 
-export function QuickReplies({ mode, className }: { mode: "chat" | "voice"; className?: string }) {
-  const replies = useQuickReplies();
+export function QuickReplies({ mode, className, contextualOnly }: { mode: "chat" | "voice"; className?: string; contextualOnly?: boolean }) {
+  const replies = useQuickReplies(contextualOnly);
+  if (!replies.length) return null;
   return (
     <div className={cn("no-scrollbar flex gap-2 overflow-x-auto", className)} aria-label="Suggestions">
       <AnimatePresence mode="popLayout" initial={false}>

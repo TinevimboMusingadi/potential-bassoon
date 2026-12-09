@@ -16,6 +16,28 @@ import { QuickReplies } from "./QuickReplies";
 import { ORB_LABEL, useAgentOrb } from "./useAgentOrb";
 import { useLiveToggle } from "./useLiveToggle";
 
+/** Voice captions are spoken words, not documents: drop markdown and keep the first couple of sentences. */
+function speakable(raw: string, max = 200): string {
+  // A list reply: say its opening line and point at the panel, which shows the full list.
+  const isList = /(^|\n|\s)[-*•]\s+\*\*|\n\s*([-*•]|\d+\.)\s/.test(raw);
+  const lead = raw.split(/\*\*|\n\s*([-*•]|\d+\.)\s/)[0].trim().replace(/[:\s—–-]+$/, "");
+  if (isList && lead.length >= 25) {
+    return `${lead}${/[.!?]$/.test(lead) ? "" : "."} The picks are on screen.`;
+  }
+  const t = raw
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^\s*[-*•]\s+/gm, "")
+    .replace(/\s*[-–]\s+(?=\S)/g, (m) => (m.includes("–") ? " – " : ", "))
+    .replace(/[\u2705\u2B50\u2728\u{1F300}-\u{1FAFF}]/gu, "")
+    .replace(/:\s*,/g, ":")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "), cut.lastIndexOf(": "));
+  return (end > 60 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "")) + " …";
+}
+
 function Captions() {
   const listening = useVoice((s) => s.listening);
   const interim = useVoice((s) => s.interim);
@@ -39,20 +61,20 @@ function Captions() {
     tone = "you";
   } else if (speaking) {
     who = speaking.speaker.name;
-    text = speaking.text;
+    text = speakable(speaking.text, 240);
     tone = "agent";
   } else if (notice) {
     text = notice;
   } else if (lastAgent) {
     who = "Your agent";
-    text = lastAgent.text;
+    text = speakable(lastAgent.text);
     tone = "agent";
   } else {
     text = tier === "A" ? "Tap the button and just talk." : "Hold the button and tell me what you need.";
   }
 
   return (
-    <div className="flex min-h-[96px] w-full max-w-[560px] flex-col items-center text-center" aria-live="polite" aria-atomic="true">
+    <div className="no-scrollbar flex max-h-[30vh] min-h-[72px] w-full max-w-[560px] flex-col items-center overflow-y-auto text-center" aria-live="polite" aria-atomic="true">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={`${who}|${tone}|${tone === "you" ? "" : text}`}
@@ -98,7 +120,7 @@ export function VoiceStage() {
 
   return (
     <div className="relative flex h-full flex-col items-center px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
-      <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 pt-2">
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-4 overflow-hidden pt-2 pb-3">
         <AgentOrb state={state} level={level} hue={hue} size={low ? 120 : 156} still={low} className="md:scale-125" />
         <p className="-mt-2 text-[12px] font-medium tracking-wide text-muted md:mt-6">{ORB_LABEL[state]}</p>
         <Captions />
@@ -117,7 +139,7 @@ export function VoiceStage() {
           ) : null}
         </AnimatePresence>
 
-        <QuickReplies mode="voice" className="-mx-5 px-5" />
+        {(!live.active || pending) && <QuickReplies mode="voice" contextualOnly className="-mx-5 justify-center px-5" />}
 
         <AnimatePresence initial={false}>
           {showStop && (
