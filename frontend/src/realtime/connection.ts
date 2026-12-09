@@ -12,6 +12,7 @@ import { getMockServer } from "@/mock/server";
 import type { EventListener, RealtimeClient } from "./client";
 import type { ClientMessage, RealtimeEvent } from "./events";
 import { authHeaders, ensureSession, getAuth, useSessionStore } from "./session";
+import { pendingApprovals } from "./agentApi";
 import { useRealtime } from "./store";
 import { WsClient } from "./ws";
 
@@ -96,6 +97,16 @@ export function ensureRealtime(device: "phone" | "stage" = "phone") {
             useRealtime.setState({ wallet: { balance: w.balance, held: w.held ?? 0 } });
         })
         .catch(() => {});
+    // Pending approvals survive a reload / a new device: re-show the Approve card (B2).
+    // After a beat, so the socket's replay lands first and the card keeps its place in the thread.
+    if (auth.user.role !== "owner")
+      setTimeout(() => {
+        void pendingApprovals()
+          .then((list) => {
+            if (list.length && getAuth()?.token === auth.token) useRealtime.getState().hydrateApprovals(list);
+          })
+          .catch(() => {});
+      }, 1200);
   };
   let token = getAuth()?.token ?? null;
   useSessionStore.subscribe((s) => {

@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Clock, Mic, MousePointer2, Radio, Zap } from "lucide-react";
+import { ArrowUpRight, Clock, Mic, MousePointer2, Radio, Square, UserRound, Zap } from "lucide-react";
 import Link from "next/link";
 import { memo, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { useRealtime, type ChatMessage, type RealtimeState, type ThreadItem, typ
 import { useSettings } from "@/stores/settings";
 import { Orb } from "@/visuals/Orb";
 import { ApprovalCard, BookingCard, ExchangeCard, OrderCard, SearchResultsCard } from "./cards";
+import { Markdown } from "./Markdown";
 import { OfferCard } from "./OfferCard";
 
 const rise = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 } };
@@ -49,6 +50,37 @@ function UserBubble({ m }: { m: ChatMessage }) {
   );
 }
 
+/** A line from the shop's HUMAN owner, who joined the negotiation live. */
+function OwnerBubble({ m, tint }: { m: ChatMessage; tint?: string }) {
+  const speaker = m.speaker ?? "The shop owner";
+  const prefix = `${speaker} says:`;
+  const said = m.text.startsWith(prefix);
+  const body = said ? m.text.slice(prefix.length).trim() : m.text;
+  return (
+    <div className="flex items-start gap-2.5" data-owner-line>
+      <span
+        className="mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-full bg-surface-2 text-fg"
+        style={{ boxShadow: `0 0 0 1.5px ${tint ?? "var(--border-strong)"}` }}
+        aria-hidden
+      >
+        <UserRound className="size-3.5" />
+      </span>
+      <div className="min-w-0 max-w-[85%]">
+        <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted">
+          {said ? prefix : speaker}
+          <span className="rounded-full border border-border px-1.5 py-px text-[10px] font-normal">Human · joined live</span>
+        </p>
+        <div
+          className="rounded-[20px] rounded-tl-md border bg-surface px-4 py-2.5 text-[15px] leading-snug text-fg"
+          style={{ borderColor: `color-mix(in oklab, ${tint ?? "var(--border)"} 45%, var(--border))` }}
+        >
+          {said ? body : <span className="text-muted">{body}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AgentBubble({ m, tint, name }: { m: ChatMessage; tint?: string; name: string }) {
   const low = useSettings((s) => s.lowData);
   return (
@@ -63,12 +95,17 @@ function AgentBubble({ m, tint, name }: { m: ChatMessage; tint?: string; name: s
             </span>
           )}
         </p>
-        <div className="whitespace-pre-wrap rounded-[20px] rounded-tl-md border border-border bg-surface px-4 py-2.5 text-[15px] leading-snug text-fg">
-          {m.text}
+        <div className="rounded-[20px] rounded-tl-md border border-border bg-surface px-4 py-2.5 text-[15px] leading-snug text-fg">
+          <Markdown text={m.text} className="break-words" />
           {m.streaming && (
             <span aria-hidden className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse rounded-full bg-[var(--glow-b)]" />
           )}
         </div>
+        {m.stopped && (
+          <p className="mt-1 inline-flex items-center gap-1 pl-1 text-[11px] text-muted" data-stopped>
+            <Square className="size-2.5 fill-current" /> Stopped
+          </p>
+        )}
       </div>
     </div>
   );
@@ -180,7 +217,8 @@ const Item = memo(function Item({ item }: { item: ThreadItem }) {
   const exchange = useRealtime((s) => (item.kind === "exchange" ? s.exchanges[item.ref] : undefined));
   const shopName = useRealtime((s) => {
     if (msg?.role !== "store_agent") return undefined;
-    return Object.values(s.negotiations).find((n) => (msg.agent_id ?? "").includes(n.shop.slug))?.shop;
+    const aid = msg.agent_id ?? "";
+    return Object.values(s.negotiations).find((n) => aid === `sales:${n.shop.slug}` || aid === `owner:${n.shop.slug}` || aid.includes(n.shop.slug))?.shop;
   });
 
   let body: ReactNode = null;
@@ -188,6 +226,8 @@ const Item = memo(function Item({ item }: { item: ThreadItem }) {
     body =
       msg.role === "user" ? (
         <UserBubble m={msg} />
+      ) : msg.by === "owner" || (msg.agent_id ?? "").startsWith("owner:") ? (
+        <OwnerBubble m={msg} tint={shopName?.theme_color} />
       ) : (
         <AgentBubble m={msg} tint={shopName?.theme_color} name={msg.role === "customer_agent" ? "Your agent" : (shopName?.agent_name ?? "Shop agent")} />
       );

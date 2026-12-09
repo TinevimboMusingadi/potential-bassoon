@@ -107,6 +107,12 @@ export const EventDataSchemas = {
     text: strish,
     voice_id: opt(z.string()),
     mode: opt(msgMode),
+    /** "owner": a line from the shop's human owner, joining the negotiation */
+    by: opt(z.string()),
+    /** display name for `by` lines, e.g. "Tendai's owner (Rudo)" */
+    speaker: opt(z.string()),
+    /** the customer pressed Stop: this is the partial reply */
+    stopped: opt(z.boolean()),
   }),
   "message.user": z.looseObject({
     conversation_id: str,
@@ -155,12 +161,27 @@ export const EventDataSchemas = {
     instruction: strish,
     new_max_budget: opt(int),
     walk: opt(z.boolean()),
+    /** customer (default) or the shop's owner */
+    by: opt(z.enum(["customer", "owner"]).catch("customer")),
+    /** owner: "say" = said to the customer · "instruct" = told their own agent (summary only) */
+    mode: opt(z.enum(["say", "instruct"]).catch("instruct")),
+    owner_name: opt(z.string()),
+    agent_name: opt(z.string()),
+    gifts: opt(z.array(z.string())),
+    close: opt(z.boolean()),
   }),
   "negotiation.settled": z.looseObject({
     negotiation_id: str,
     status: z.enum(["settled", "walked"]),
     final_price: opt(int),
     saved: opt(int),
+    extras: opt(z.array(z.string())),
+    stopped: opt(z.boolean()),
+  }),
+  "negotiation.ended": z.looseObject({
+    negotiation_id: str,
+    status: z.enum(["settled", "walked"]).catch("walked"),
+    reason: opt(z.string()),
   }),
 
   // Money
@@ -169,7 +190,8 @@ export const EventDataSchemas = {
   "escrow.released": z.looseObject({ escrow_id: str, amount: int, ledger_n: opt(int) }),
   "escrow.refunded": z.looseObject({ escrow_id: str, amount: int, ledger_n: opt(int) }),
   "approval.requested": z.looseObject({
-    kind: z.enum(["escrow", "exchange"]),
+    /** escrow (a deal) · exchange (AIT → Caimex) · agent (Agent Store purchase, POST /approvals/agent/{ref}) */
+    kind: z.enum(["escrow", "exchange", "agent"]),
     ref_id: str,
     amount: int,
     summary: strish,
@@ -206,6 +228,11 @@ export const EventDataSchemas = {
     status: z.enum(["created", "pending_sign_in", "active", "exists_elsewhere"]),
     credentials_sent: z.boolean().catch(false),
   }),
+
+  // Agent Store (backend/NOTES-AGENTSTORE.md): accepted so they reach listeners; loose on purpose
+  "agentstore.purchased": z.looseObject({ purchase_id: strish, slug: strish, name: strish, amount: int.nullish() }),
+  "agentstore.sale": z.looseObject({}),
+  "agentstore.activated": z.looseObject({ slug: z.string().nullish() }),
 
   // System
   presence: z.looseObject({ devices: z.array(z.looseObject({ id: str, label: strish })) }),

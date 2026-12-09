@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Hand } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useOwner } from "@/commerce/hooks";
+import { isRealCommerce, useOwner } from "@/commerce/hooks";
+import { OwnerLiveRoom } from "./OwnerLiveRoom";
 import { Odometer } from "@/components/commerce/Odometer";
 import { Button } from "@/components/ui/button";
 import { cn, formatAit } from "@/lib/utils";
@@ -28,6 +29,11 @@ const SCRIPT: Move[] = [
  * INTEGRATION SLOT: pass `theatre` (the real <NegotiationTheatre readOnly />) to replace the placeholder.
  */
 export function LivePanel({ theatre }: { theatre?: React.ReactNode }) {
+  if (isRealCommerce && !theatre) return <OwnerLiveRoom />;
+  return <PlaceholderLive theatre={theatre} />;
+}
+
+function PlaceholderLive({ theatre }: { theatre?: React.ReactNode }) {
   const o = useOwner();
   const [step, setStep] = useState(1);
   useEffect(() => {

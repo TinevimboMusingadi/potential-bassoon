@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 
 from sqlalchemy import select
 
-from app.agents.prompts import CONCIERGE_VOICE, buyer_line_messages, seller_line_messages
+from app.agents.prompts import CONCIERGE_VOICE, buyer_line_messages, detect_language, seller_line_messages
 from app.catalogue import product_card
 from app.db.models import Conversation, Message, Negotiation, NegotiationMove, Product, Shop, new_id
 from app.db.session import session_scope
@@ -70,6 +70,12 @@ class Runner:
     acks: dict[int, asyncio.Event] = field(default_factory=dict)
     human_event: asyncio.Event = field(default_factory=asyncio.Event)
     task: asyncio.Task | None = None
+    customer_name: str = ""
+    lang: str = "mixed"  # en | mixed | sn | nd: the customer's language, mirrored by both agents' lines
+    owner_note: str = ""  # the shop owner's latest instruction, woven into the agent's next line (no numbers)
+    rev: int = 0  # bumps on every human/owner change: speculative lines prepared before it are re-written
+    settling: bool = False
+    stopped: bool = False
 
     def ack(self, seq: int) -> asyncio.Event:
         return self.acks.setdefault(seq, asyncio.Event())
@@ -81,6 +87,23 @@ def _scale(s: float) -> float:
 
 def speak_timeout(text: str) -> float:
     return _scale(min(8.0, max(1.5, len(text) * 0.06)))
+
+
+# Events that the shop owner's live view (room shop:{shop_id}) also gets. Never the customer's budget or
+# their private instructions; never the floor (the engine doesn't expose it).
+SHOP_EVENTS = {"negotiation.started", "negotiation.move", "negotiation.settled", "negotiation.ended"}
+
+
+async def pub(r: "Runner", type: str, data: dict) -> None:
+    await publish_user(r.user_id, type, data)
+    if type in SHOP_EVENTS:
+        shop_data = {k: v for k, v in data.items() if k not in ("max_budget", "conversation_id")}
+        if type == "negotiation.started":
+            shop_data["customer_name"] = r.customer_name
+        try:
+            await hub.publish_shop(r.shop.id, type, shop_data)
+        except Exception:  # the owner's view must never break the customer's negotiation
+            log.exception("shop publish failed")
 
 
 # ── lines ───────────────────────────────────────────────────────────────
@@ -121,12 +144,15 @@ async def write_line(r: Runner, move: Move) -> str:
 
     note = ""
     if move.move == "ACCEPT" and move.extras_granted:
-        labels = [x.get("label", x.get("id")) for x in r.extras_catalog if x.get("id") in move.extras_granted]
-        note = f"Mention that {', '.join(map(str, labels))} is included."
+        by_id = {str(x.get("id")): x.get("label", x.get("id")) for x in r.extras_catalog}
+        labels = [str(by_id.get(g, g)) for g in move.extras_granted]
+        note = f"Mention that {', '.join(labels)} is included."
+    if move.actor == "seller" and r.owner_note:
+        note = (note + " " + r.owner_note).strip()
     if move.actor == "seller":
-        msgs, agent = seller_line_messages(r.shop, r.product_title, move.move, move.amount, note), ("sales", r.shop.slug)
+        msgs, agent = seller_line_messages(r.shop, r.product_title, move.move, move.amount, note, lang=r.lang), ("sales", r.shop.slug)
     else:
-        msgs, agent = buyer_line_messages(r.shop, r.product_title, move.move, move.amount, note), ("customer", r.user_id)
+        msgs, agent = buyer_line_messages(r.shop, r.product_title, move.move, move.amount, note, lang=r.lang), ("customer", r.user_id)
     try:
         res = await asyncio.wait_for(llm.chat(msgs, agent=agent, max_tokens=LINE_MAX_TOKENS, timeout=LINE_TIMEOUT_S,
                                               temperature=0.9, model=LINE_MODEL, extra_body=LINE_EXTRA), LINE_TIMEOUT_S + 1)
@@ -183,13 +209,15 @@ async def emit_move(r: Runner, p: Prepared) -> None:
                 neg.status = "ask_human"
     await publish_user(r.user_id, "message.done", {"conversation_id": r.conversation_id, "message_id": msg_id, "role": role,
                                                   "agent_id": agent_id, "text": p.text, "voice_id": voice_id})
+    if m.actor == "seller" and r.owner_note:
+        r.owner_note = ""  # said once
     data = {"negotiation_id": r.negotiation_id, "seq": m.seq, "actor": m.actor, "move": m.move, "amount": m.amount,
             "text": p.text, "voice_id": voice_id}
     if p.audio_url:
         data["audio_url"] = p.audio_url
     if m.extras_granted or m.extras_declined:
         data["extras_granted"], data["extras_declined"] = m.extras_granted, m.extras_declined
-    await publish_user(r.user_id, "negotiation.move", data)
+    await pub(r, "negotiation.move", data)
 
 
 async def wait_spoken(r: Runner, p: Prepared) -> None:
@@ -201,6 +229,7 @@ async def wait_spoken(r: Runner, p: Prepared) -> None:
 
 
 async def settle(r: Runner) -> None:
+    r.settling = True
     eng = r.engine
     status = "settled" if eng.status == "settled" else "walked"
     async with session_scope() as s:
@@ -217,7 +246,8 @@ async def settle(r: Runner) -> None:
         data["saved"] = r.list_price - eng.final_price
         if eng.moves and eng.moves[-1].extras_granted:
             data["extras"] = eng.moves[-1].extras_granted
-    await publish_user(r.user_id, "negotiation.settled", data)
+    await pub(r, "negotiation.settled", data)
+    await pub(r, "negotiation.ended", {"negotiation_id": r.negotiation_id, "status": status, "reason": status})
     if status != "settled":
         return
     from app.agents import memory
@@ -252,7 +282,7 @@ class Pipeline:
 
     def __init__(self, r: Runner):
         self.r = r
-        self.spec: dict[int, tuple[Move, asyncio.Task]] = {}
+        self.spec: dict[int, tuple[Move, asyncio.Task, int]] = {}
 
     def schedule(self) -> None:
         wanted = lookahead(self.r.engine, LOOKAHEAD)
@@ -268,15 +298,15 @@ class Pipeline:
             self.spec.pop(seq)[1].cancel()
         for m in wanted:
             cur = self.spec.get(m.seq)
-            if cur is not None and cur[0].same_as(m):
+            if cur is not None and cur[0].same_as(m) and cur[2] == self.r.rev:
                 continue
             if cur is not None:
                 cur[1].cancel()
-            self.spec[m.seq] = (m, asyncio.create_task(prepare(self.r, m)))
+            self.spec[m.seq] = (m, asyncio.create_task(prepare(self.r, m)), self.r.rev)
 
     async def take(self, move: Move) -> Prepared:
         cur = self.spec.pop(move.seq, None)
-        if cur is not None and cur[0].same_as(move):
+        if cur is not None and cur[0].same_as(move) and cur[2] == self.r.rev:
             try:
                 p = await cur[1]
                 return Prepared(move, p.text, p.audio_url)
@@ -287,7 +317,7 @@ class Pipeline:
         return await prepare(self.r, move)
 
     def cancel(self) -> None:
-        for _, t in self.spec.values():
+        for _, t, _rev in self.spec.values():
             t.cancel()
         self.spec.clear()
 
@@ -295,14 +325,18 @@ class Pipeline:
 async def run(r: Runner) -> None:
     eng = r.engine
     pipe = Pipeline(r)
+    pipe_rev = r.rev
     try:
         pipe.schedule()
-        await publish_user(r.user_id, "negotiation.started", {
+        await pub(r, "negotiation.started", {
             "negotiation_id": r.negotiation_id, "product": r.product_card,
             "shop": {"id": r.shop.id, "slug": r.shop.slug, "name": r.shop.name, "agent_name": r.shop.agent_name,
                      "voice_id": r.shop.agent_voice_id, "theme_color": r.shop.theme_color},
             "max_budget": eng.B, "list_price": r.list_price, "conversation_id": r.conversation_id})
         while not eng.done:
+            if r.rev != pipe_rev:  # a human/owner changed something: re-plan the lines
+                pipe_rev = r.rev
+                pipe.schedule()
             move = eng.next_move()
             if move is None:  # waiting for the human
                 r.human_event.clear()
@@ -364,6 +398,10 @@ async def start_negotiation(user_id: str, product_id: str, max_budget: int, extr
         if budget <= 0:
             raise NegotiationError("wallet is empty: top up first")
         conv_id = await _conversation_for(s, user_id, conversation_id)
+        from app.db.models import User as _User
+        cust = await s.get(_User, user_id)
+        recent = (await s.execute(select(Message.text).where(Message.conversation_id == conv_id, Message.role == "user")
+                                  .order_by(Message.created_at.desc()).limit(4))).scalars().all()
         cat = list(p.extras or [])
         wanted = [x for x in cat if str(x.get("id")) in set(extras or []) or str(x.get("label", "")).lower() in {e.lower() for e in extras or []}]
         seed = random.randrange(1, 2**31 - 1)
@@ -374,7 +412,8 @@ async def start_negotiation(user_id: str, product_id: str, max_budget: int, extr
         eng = Engine(p.list_price, p.floor_price, budget, style=shop.agent_style, pacing=pacing, seed=seed, extras=wanted)
         s.expunge(shop)
         r = Runner(negotiation_id=neg.id, user_id=user_id, conversation_id=conv_id, engine=eng, shop=shop,
-                   product_title=p.title, product_card=product_card(p, shop), list_price=p.list_price, extras_catalog=cat)
+                   product_title=p.title, product_card=product_card(p, shop), list_price=p.list_price, extras_catalog=cat,
+                   customer_name=(cust.name if cust else "") or "A customer", lang=detect_language(" ".join(recent)))
         nid = neg.id
     RUNNERS[nid] = r
     r.task = asyncio.create_task(run(r))
@@ -391,6 +430,7 @@ async def human_update(negotiation_id: str, max_budget: int | None = None, extra
     if extras is not None:
         new_extras = [x for x in r.extras_catalog if str(x.get("id")) in set(extras)]
     r.engine.human_update(max_budget=max_budget, extras=new_extras, walk=walk)
+    r.rev += 1
     r.human_event.set()
     async with session_scope() as s:
         neg = await s.get(Negotiation, negotiation_id)
@@ -400,6 +440,56 @@ async def human_update(negotiation_id: str, max_budget: int | None = None, extra
             if neg.status == "ask_human":
                 neg.status = "open"
     return {"max_budget": r.engine.B, "walk": walk, "extras": [x.get("id") for x in r.engine.extras]}
+
+
+async def owner_update(negotiation_id: str, hold_at: int | None = None, gifts: list[str] | None = None,
+                       close: bool = False, note: str = "") -> dict:
+    """The shop owner steps in. The engine clamps everything (never below floor_price, never above list).
+    `note` (no numbers) is woven into the agent's next line, e.g. "Your owner says: throw in free hemming."
+    Returns owner-only info; never send it to the customer's room."""
+    r = RUNNERS.get(negotiation_id)
+    if r is None or r.settling or r.stopped:
+        raise NegotiationError("negotiation is not running")
+    res = r.engine.seller_update(hold_at=hold_at, gifts=gifts, close=close)
+    if note:
+        r.owner_note = _NUM.sub("", note).strip()[:200]
+    r.rev += 1
+    if close and r.engine.status == "open":
+        r.human_event.set()  # the owner closed while we waited on the customer: carry on now
+    return res
+
+
+STOP_LINE = "No problem, {agent}. My customer has decided to stop here for now. Maita basa, thank you for your time!"
+
+
+async def stop(negotiation_id: str, user_id: str, reason: str = "stopped_by_customer") -> dict:
+    """The customer pressed Stop. Ends the Director task cleanly: no more lines, status walked, a polite closing
+    line from the concierge, negotiation.settled {status: walked, stopped: true} + negotiation.ended.
+    Nothing is locked (escrow only locks inside settle(), which a stop can't interrupt)."""
+    r = RUNNERS.get(negotiation_id)
+    if r is None or r.user_id != user_id:
+        raise NegotiationError("negotiation is not running")
+    if r.settling:
+        raise NegotiationError("negotiation already settled")
+    r.stopped = True
+    if r.task is not None and r.task is not asyncio.current_task():
+        r.task.cancel()
+        try:
+            await asyncio.wait_for(asyncio.shield(r.task), 2)
+        except (asyncio.CancelledError, asyncio.TimeoutError, Exception):
+            pass
+    RUNNERS.pop(negotiation_id, None)
+    seq = len(r.engine.moves) + 1
+    text = STOP_LINE.format(agent=r.shop.agent_name or "my friend")
+    await emit_move(r, Prepared(Move(seq=seq, actor="buyer", move="WALK", amount=None, t=r.engine.t), text, None))
+    async with session_scope() as s:
+        neg = await s.get(Negotiation, negotiation_id)
+        if neg is not None and neg.status not in ("settled",):
+            neg.status = "walked"
+            neg.final_price = None
+    await pub(r, "negotiation.settled", {"negotiation_id": negotiation_id, "status": "walked", "stopped": True})
+    await pub(r, "negotiation.ended", {"negotiation_id": negotiation_id, "status": "walked", "reason": reason})
+    return {"ok": True, "status": "walked", "stopped": True}
 
 
 def ack_tts(negotiation_id: str, seq: int, user_id: str | None = None) -> bool:

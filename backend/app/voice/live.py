@@ -36,7 +36,11 @@ You are speaking LIVE by voice. Rules:
 - Never invent prices, stock or product facts. Only quote numbers that a tool returned. Prices are in AIT tokens.
 - You can never move money. Payments, escrow and exchanges need the user's own tap or the word "approve".
 - Shop agents (like Tendai) negotiate in their own voices; you represent the user.
-- If a tool returns an error, say so briefly and offer another way."""
+- If a tool returns an error, say so briefly and offer another way.
+- Code-switch like a real Zimbabwean (see LANGUAGE AND STYLE). Listen to the language the user speaks: if they speak
+  Shona, answer mostly in Shona; if they mix, mix. Always say prices as clear numbers.
+- If the user says "stop", "wait" or "nyarara", stop talking at once and wait. If a haggle is running and they want it
+  to stop, call stop_negotiation. Other instructions for a running haggle ("go up to 400") go through coach_negotiation."""
 
 
 # ── conversation ────────────────────────────────────────────────────────
@@ -129,8 +133,28 @@ async def build_context(user_id: str, conversation_id: str | None, page: str | N
     return ctx
 
 
-def system_instruction(context: str) -> str:
-    return f"{VOICE_PERSONA}\n\n## Context (shared with the chat thread)\n{context}"
+def _code_switch() -> str:
+    try:
+        from app.agents.prompts import CODE_SWITCH  # type: ignore
+
+        return CODE_SWITCH
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def system_instruction(context: str, skills: str = "") -> str:
+    out = f"{VOICE_PERSONA}\n\n{_code_switch()}\n\n## Context (shared with the chat thread)\n{context}"
+    return f"{out}\n\n{skills}" if skills else out
+
+
+async def skills_block(user_id: str) -> str:
+    """AGENTSTORE add-on ("Skills you have installed"), shared with the chat concierge. Empty if none."""
+    try:
+        from app.agents.prompts import installed_skills_block  # type: ignore
+
+        return await installed_skills_block(user_id)
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 # ── tools ───────────────────────────────────────────────────────────────
@@ -232,7 +256,7 @@ async def caimex_ticket() -> dict:
 
 async def live_token(user: User, conversation_id: str | None, page: str | None, voice: str | None) -> dict:
     conv_id = await get_or_create_conversation(user.id, conversation_id, page)
-    sys_instr = system_instruction(await build_context(user.id, conv_id, page))
+    sys_instr = system_instruction(await build_context(user.id, conv_id, page), await skills_block(user.id))
     gemini_error = None
     if settings.voice_live_provider != "caimex":
         decls = tool_declarations()

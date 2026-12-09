@@ -194,6 +194,56 @@ async def start_negotiation(ctx: ToolContext, args: dict) -> dict:
                            "Do not announce a final price: the engine will."}
 
 
+def _live_negotiation_for(user_id: str):
+    from app.negotiation import director
+
+    mine = [r for r in director.RUNNERS.values() if r.user_id == user_id and not r.stopped]
+    return mine[-1] if mine else None
+
+
+async def coach_negotiation(ctx: ToolContext, args: dict) -> dict:
+    """The customer coaches the running haggle by voice ("go up to 400", "ask for the tie"). Same path as
+    POST /negotiations/{id}/human: the budget is clamped to the wallet, the engine sets every price."""
+    from app.money.wallet import get_wallet
+    from app.negotiation import director
+    from app.negotiation.router import parse_instruction
+
+    r = _live_negotiation_for(ctx.user_id)
+    text = str(args.get("instruction") or "").strip()[:500]
+    if r is None:
+        return {"error": "no negotiation is running"}
+    if not text:
+        return {"error": "instruction is empty"}
+    parsed = await parse_instruction(ctx.user_id, text, [str(x.get("id")) for x in r.extras_catalog])
+    if "max_budget" in parsed:
+        async with session_scope() as s:
+            parsed["max_budget"] = min(parsed["max_budget"], (await get_wallet(s, ctx.user_id))["balance"])
+    try:
+        res = await director.human_update(r.negotiation_id, parsed.get("max_budget"), parsed.get("extras"), bool(parsed.get("walk")))
+    except director.NegotiationError as e:
+        return {"error": str(e)}
+    ev = {"negotiation_id": r.negotiation_id, "instruction": text, "by": "customer"}
+    if "max_budget" in parsed:
+        ev["new_max_budget"] = res["max_budget"]
+    if parsed.get("walk"):
+        ev["walk"] = True
+    await publish_user(ctx.user_id, "negotiation.human", ev)
+    return {"ok": True, "applied": {k: v for k, v in parsed.items()}, "note": "Passed to the negotiation; the engine will act on it."}
+
+
+async def stop_negotiation(ctx: ToolContext, args: dict) -> dict:
+    """The customer said stop: end the running haggle cleanly (nothing is locked or paid)."""
+    from app.negotiation import director
+
+    r = _live_negotiation_for(ctx.user_id)
+    if r is None:
+        return {"error": "no negotiation is running"}
+    try:
+        return await director.stop(r.negotiation_id, ctx.user_id)
+    except director.NegotiationError as e:
+        return {"error": str(e)}
+
+
 async def book_call(ctx: ToolContext, args: dict) -> dict:
     """Stub: returns a proposed slot. COMMERCE's bookings create the real Booking on approval."""
     async with session_scope() as s:
@@ -235,6 +285,10 @@ for _t in [
          "in AIT (clamped to their wallet). Optional extras are extra ids like 'tie'.",
          _obj({"product_id": S, "max_budget": I, "extras": {"type": "array", "items": S}}, ["product_id", "max_budget"]),
          start_negotiation, tier="propose"),
+    Tool("coach_negotiation", "While a haggle is running, pass the customer's instruction to it, e.g. 'go up to 400', "
+         "'ask for the tie', 'walk away'. Use their words.", _obj({"instruction": S}, ["instruction"]), coach_negotiation),
+    Tool("stop_negotiation", "Stop the running haggle right now because the customer asked you to stop. Nothing is paid.",
+         _obj({}), stop_negotiation),
     Tool("book_call", "Propose a fitting / video call with a shop's agent or owner.", _obj({"shop": {**S, "description": "shop slug"}, "when": S}, ["shop"]),
          book_call, tier="propose"),
 ]:

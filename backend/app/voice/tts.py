@@ -10,6 +10,7 @@ like a Caimex key ("sk-..."); otherwise the default CAIMEX_API_KEY is used.
 from __future__ import annotations
 
 import asyncio
+import re
 import hashlib
 import inspect
 import logging
@@ -97,6 +98,28 @@ async def _gemini_tts(text: str, voice: str) -> bytes:
         return _wav(data, rate)  # raw L16 PCM -> wav
 
 
+_STYLE_PREFIX = re.compile(r"^\s*(?:\[[^\]]{0,120}\]|\([^)]{0,120}\)|(?:say|speak|read)\b[^:]{0,160}:)\s*", re.I)
+_SPEAKER = re.compile(r"^\s*[A-Z][\w' ]{0,30}:\s+(?=\S)")
+_MD = re.compile(r"(\*\*|__|\*|`|#+\s|^>\s?|^\s*[-•]\s+)", re.M)
+_EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+
+def plain_text(text: str) -> str:
+    """What TTS gets: plain words only. Strips style prefixes ("Say this warmly: …", "[cheerful]"),
+    speaker labels ("Tendai: …"), markdown and emojis, so none of it is read aloud."""
+    t = (text or "").strip()
+    for _ in range(3):
+        nt = _STYLE_PREFIX.sub("", t, count=1)
+        if nt == t:
+            break
+        t = nt
+    t = _SPEAKER.sub("", t, count=1)
+    t = _MD.sub("", t)
+    t = _EMOJI.sub("", t)
+    t = re.sub(r"\[(.*?)\]\((?:https?://)?[^)]*\)", r"\1", t)  # [label](url) → label
+    return re.sub(r"\s+", " ", t).strip().strip('"').strip()
+
+
 def audio_media_type(data_head: bytes) -> str:
     return "audio/wav" if data_head[:4] == b"RIFF" else "audio/mpeg"
 
@@ -104,7 +127,7 @@ def audio_media_type(data_head: bytes) -> str:
 async def tts(text: str, voice: str, key: str | None = None) -> bytes:
     """mp3 bytes. Prefers the AGENTS team's llm.tts (fuel accounting); direct Caimex if it's missing/fails
     or if an explicit agent key ("sk-...") is given."""
-    text = (text or "").strip()[:4000]
+    text = plain_text(text)[:4000]
     if settings.tts_provider == "gemini" and settings.gemini_api_key:
         try:
             return await _gemini_tts(text, voice)
@@ -137,7 +160,7 @@ async def synthesize_to_url(text: str, voice: str, key: str | None = None) -> st
     """Synthesise (once) and cache under blob_dir/audio/<sha1(voice+text)>.mp3 → "/agent/audio/<hash>.mp3".
     (The file may hold WAV from Gemini TTS; the route sniffs and sets the right content type.)"""
     voice = voice if (voice in VOICES or voice in GEMINI_VOICES) else DEFAULT_VOICE
-    text = (text or "").strip()
+    text = plain_text(text)
     h = audio_hash(text, voice)
     path = audio_dir() / f"{h}.mp3"
     if not path.exists():

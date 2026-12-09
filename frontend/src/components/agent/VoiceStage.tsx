@@ -4,7 +4,7 @@ import { Keyboard, LoaderCircle, Mic, Radio, Square, Volume2, VolumeX } from "lu
 import { useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useNet } from "@/net/network";
-import { sendUserText } from "@/realtime/actions";
+import { sendUserText, stopEverything, useAgentBusy } from "@/realtime/actions";
 import { selectActiveNegotiation, selectPendingApproval, useRealtime } from "@/realtime/store";
 import { useSettings } from "@/stores/settings";
 import { usePushToTalk } from "@/voice/pushToTalk";
@@ -93,6 +93,8 @@ export function VoiceStage() {
   const canTalk = tier !== "C";
   const live = useLiveToggle();
   const ptt = usePushToTalk({ onFinal, enabled: canTalk && !live.tierA });
+  const busy = useAgentBusy();
+  const showStop = busy.any || live.active;
 
   return (
     <div className="relative flex h-full flex-col items-center px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
@@ -109,13 +111,30 @@ export function VoiceStage() {
               <ApprovalCard approval={pending} />
             </motion.div>
           ) : neg && neg.status === "live" ? (
-            <motion.div key="neg" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}>
+            <motion.div key="neg" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="md:hidden">
               <OfferCard negotiation={neg} compact />
             </motion.div>
           ) : null}
         </AnimatePresence>
 
         <QuickReplies mode="voice" className="-mx-5 px-5" />
+
+        <AnimatePresence initial={false}>
+          {showStop && (
+            <motion.div key="stop" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => void stopEverything({ live: true })}
+                aria-label={neg?.status === "live" ? "Stop the agent and the negotiation" : "Stop the agent"}
+                data-agent-id="voice-stop"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-fg px-5 text-[14px] font-semibold text-bg shadow-card transition-transform active:scale-95"
+              >
+                <Square className="size-3.5 fill-current" />
+                {neg?.status === "live" ? `Stop (ends the haggle with ${neg.shop.agent_name})` : "Stop"}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="mt-1 flex items-center justify-between">
           <button

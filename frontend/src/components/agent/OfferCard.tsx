@@ -1,11 +1,12 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Gift, Lock, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Gift, Lock, ShieldCheck, Square, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { MediaFrame } from "@/components/catalogue/MediaFrame";
 import { cn, formatAit } from "@/lib/utils";
-import { negotiationPrices, useRealtime, type Negotiation, type NegotiationMove } from "@/realtime/store";
+import { stopNegotiating } from "@/realtime/actions";
+import { negotiationPrices, ownerLabel, useRealtime, type Negotiation, type NegotiationHuman, type NegotiationMove } from "@/realtime/store";
 import { useSettings } from "@/stores/settings";
 import { Orb } from "@/visuals/Orb";
 import { RollingNumber } from "./RollingNumber";
@@ -23,12 +24,52 @@ const MOVE_LABEL: Record<NegotiationMove["move"], string> = {
 function ruleChips(n: Negotiation) {
   const chips: string[] = [];
   for (const h of n.human) {
+    if (h.by === "owner") {
+      for (const g of h.gifts ?? []) chips.push(g.charAt(0).toUpperCase() + g.slice(1));
+      continue;
+    }
     if (h.new_max_budget) chips.push(`Max ${formatAit(h.new_max_budget)}`);
     const perk = h.instruction.match(/free\s+([a-z-]+(?:\s+[a-z-]+)?)/i)?.[1];
     if (perk) chips.push(`Free ${perk.replace(/^(a|an|the)\s+/i, "")}`);
     if (!h.new_max_budget && !perk) chips.push(h.instruction.length > 32 ? `${h.instruction.slice(0, 30)}…` : h.instruction);
   }
   return [...new Set(chips)];
+}
+
+export type TimelineItem = { kind: "move"; m: NegotiationMove } | { kind: "human"; h: NegotiationHuman; i: number };
+
+/** The spoken moves with the humans' interventions (you, the shop owner) in time order. */
+export function negotiationTimeline(n: Negotiation): TimelineItem[] {
+  const items: TimelineItem[] = [
+    ...n.moves.map((m) => ({ kind: "move" as const, m })),
+    ...n.human.map((h, i) => ({ kind: "human" as const, h, i })),
+  ];
+  const t = (x: TimelineItem) => Date.parse(x.kind === "move" ? x.m.ts : x.h.ts) || 0;
+  return items.sort((a, b) => t(a) - t(b) || (a.kind === "move" && b.kind === "move" ? a.m.seq - b.m.seq : 0));
+}
+
+/** One human line in the negotiation: "Tendai's owner (Rudo) says: …" or your own instruction. */
+export function HumanLine({ h, agentName, tint }: { h: NegotiationHuman; agentName: string; tint?: string }) {
+  const owner = h.by === "owner";
+  return (
+    <div className={cn("flex gap-2.5", !owner && "flex-row-reverse text-right")} data-human-line={h.by}>
+      <span
+        aria-hidden
+        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-surface-2 text-fg"
+        style={owner ? { boxShadow: `0 0 0 1px ${tint}` } : undefined}
+      >
+        <UserRound className="size-2.5" />
+      </span>
+      <div className="min-w-0 max-w-[85%]">
+        <p className="text-[11px] text-muted">
+          {owner ? `${ownerLabel(h, agentName)} ${h.mode === "say" ? "says" : "stepped in"}` : "You told your agent"}
+        </p>
+        <p className={cn("mt-0.5 text-[13px] leading-snug", owner && h.mode !== "say" ? "italic text-muted" : "text-fg")}>
+          {owner && h.mode === "say" ? `“${h.instruction}”` : h.instruction}
+        </p>
+      </div>
+    </div>
+  );
 }
 
 /** Compact live negotiation: price, gap meter, rule chips, outcome + the spoken moves. */
@@ -40,8 +81,9 @@ export function OfferCard({ negotiation: n, compact }: { negotiation: Negotiatio
   const chips = ruleChips(n);
   const tint = n.shop.theme_color;
   const [showAll, setShowAll] = useState(false);
-  const moves = showAll || compact ? n.moves : n.moves.slice(-4);
-  const hidden = n.moves.length - moves.length;
+  const timeline = negotiationTimeline(n);
+  const moves = showAll || compact ? timeline : timeline.slice(-5);
+  const hidden = timeline.length - moves.length;
   // Gap meter scale: from 55% of list to list.
   const lo = Math.round(list * 0.55);
   const pct = (v: number) => Math.max(0, Math.min(100, ((v - lo) / (list - lo)) * 100));
@@ -76,7 +118,7 @@ export function OfferCard({ negotiation: n, compact }: { negotiation: Negotiatio
             Deal
           </span>
         ) : (
-          <span className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted">No deal</span>
+          <span className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted">{n.stopped ? "Stopped" : "No deal"}</span>
         )}
       </div>
 
@@ -165,7 +207,7 @@ export function OfferCard({ negotiation: n, compact }: { negotiation: Negotiatio
       )}
 
       {/* moves */}
-      {!compact && n.moves.length > 0 && (
+      {!compact && timeline.length > 0 && (
         <div className="border-t border-border bg-[color-mix(in_oklab,var(--surface-2)_45%,transparent)] px-4 py-3">
           {hidden > 0 && (
             <button
@@ -178,35 +220,41 @@ export function OfferCard({ negotiation: n, compact }: { negotiation: Negotiatio
           )}
           <ol className="flex flex-col gap-2.5" aria-label="Negotiation moves">
             <AnimatePresence initial={false}>
-              {moves.map((m) => (
+              {moves.map((it) =>
+                it.kind === "human" ? (
+                  <motion.li key={`h${it.i}`} layout={!low} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+                    <HumanLine h={it.h} agentName={n.shop.agent_name} tint={tint} />
+                  </motion.li>
+                ) : (
                 <motion.li
-                  key={m.seq}
+                  key={it.m.seq}
                   layout={!low}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={cn("flex gap-2.5", m.actor === "buyer" && "flex-row-reverse text-right")}
+                  className={cn("flex gap-2.5", it.m.actor === "buyer" && "flex-row-reverse text-right")}
                 >
                   <span
                     aria-hidden
-                    className={cn("mt-1 size-2 shrink-0 rounded-full", m.actor === "buyer" && "bg-agent-you")}
-                    style={m.actor === "seller" ? { background: tint } : undefined}
+                    className={cn("mt-1 size-2 shrink-0 rounded-full", it.m.actor === "buyer" && "bg-agent-you")}
+                    style={it.m.actor === "seller" ? { background: tint } : undefined}
                   />
                   <div className="min-w-0 max-w-[85%]">
                     <p className="text-[11px] text-muted">
-                      {m.actor === "buyer" ? "Your agent" : n.shop.agent_name} · {MOVE_LABEL[m.move]}
-                      {m.amount != null && <span className="tabular ml-1 font-medium text-fg">{formatAit(m.amount)}</span>}
+                      {it.m.actor === "buyer" ? "Your agent" : n.shop.agent_name} · {MOVE_LABEL[it.m.move]}
+                      {it.m.amount != null && <span className="tabular ml-1 font-medium text-fg">{formatAit(it.m.amount)}</span>}
                     </p>
-                    <p className="mt-0.5 text-[13px] leading-snug text-fg">{m.text}</p>
+                    <p className="mt-0.5 text-[13px] leading-snug text-fg">{it.m.text}</p>
                   </div>
                 </motion.li>
-              ))}
+                ),
+              )}
             </AnimatePresence>
           </ol>
         </div>
       )}
 
       {/* footer */}
-      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border px-4 py-2.5">
         {escrow ? (
           <span className="inline-flex items-center gap-1.5 text-[12px] text-muted">
             {escrow.status === "locked" ? <Lock className="size-3.5" /> : <ShieldCheck className="size-3.5 text-success" />}
@@ -217,17 +265,29 @@ export function OfferCard({ negotiation: n, compact }: { negotiation: Negotiatio
                 : "Refunded"}
           </span>
         ) : (
-          <span className="text-[12px] text-muted">
+          <span className="whitespace-nowrap text-[12px] text-muted">
             {live ? `${n.moves.length} ${n.moves.length === 1 ? "move" : "moves"}` : n.status === "walked" ? "Tokens safe" : "Settled"}
           </span>
         )}
+        <div className="ml-auto flex items-center gap-3">
+        {live ? (
+          <button
+            type="button"
+            onClick={() => void stopNegotiating(n.id)}
+            data-agent-id={`stop-negotiation-${n.id}`}
+            className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-surface px-3 text-[12px] font-medium text-fg transition-colors hover:border-border-strong hover:bg-surface-2"
+          >
+            <Square className="size-3 fill-current" /> Stop negotiating
+          </button>
+        ) : null}
         <Link
           href={`/stage?negotiation=${encodeURIComponent(n.id)}`}
           data-agent-id={`watch-stage-${n.id}`}
-          className="inline-flex items-center gap-1 text-[12px] font-medium text-fg underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-medium text-fg underline-offset-4 hover:underline"
         >
-          Watch on stage <ArrowUpRight className="size-3.5" />
+          {live ? "Stage" : "Watch on stage"} <ArrowUpRight className="size-3.5" />
         </Link>
+        </div>
       </div>
     </div>
   );

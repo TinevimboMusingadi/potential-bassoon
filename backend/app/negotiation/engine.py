@@ -83,6 +83,9 @@ class Engine:
         self.last_seller: int | None = None
         self._walk = False
         self._b0 = min(round5(0.6 * self.L), self.B)
+        self._F_code = self._F  # the product's floor from the DB: owner instructions can never go below it
+        self.gifts: list[str] = []  # free extras the shop owner threw in (always granted at ACCEPT)
+        self._close = False  # the owner asked their agent to close the deal
 
     # ── public API ──────────────────────────────────────────────────────
     @property
@@ -101,6 +104,30 @@ class Engine:
             self._walk = True
         if self.status == "ask_human":
             self.status = "open"
+
+    def seller_update(self, hold_at: int | None = None, gifts: list[str] | None = None, close: bool = False) -> dict:
+        """The shop OWNER steps in (POST /owner/negotiations/{id}/human). Clamped by code:
+        hold_at is kept within [product floor, min(list, last ask)]: never below floor_price, never above list,
+        and the agent never goes back up on a price it already said. gifts are free extras (granted at ACCEPT).
+        close: the seller accepts the buyer's last offer if it is at or above the (held) floor."""
+        if self.done:
+            return {"hold": False, "gifts": list(self.gifts), "close": False}
+        held = False
+        if hold_at is not None and hold_at > 0:
+            ceiling = min(self.L, self.last_seller if self.last_seller is not None else self.L)
+            f = int(min(max(int(hold_at), self._F_code), ceiling))
+            self._F = max(self._F_code, f)
+            self._F5 = max(self._F, min(ceil5(self._F), ceiling))
+            held = True
+        for g in gifts or []:
+            g = str(g).strip()[:60]
+            if g and g.lower() not in {x.lower() for x in self.gifts}:
+                self.gifts.append(g)
+        if close:
+            self._close = True
+        if self.status == "ask_human" and close and self.last_buyer is not None and self.last_buyer >= self._F:
+            self.status = "open"  # the seller accepts the buyer's last offer on the next move
+        return {"hold": held, "gifts": list(self.gifts), "close": self._close}
 
     def next_move(self) -> Move | None:
         """Compute and record the next move. None when finished or waiting for a human."""
@@ -129,6 +156,9 @@ class Engine:
                 m.extras_granted.append(xid)
             else:
                 m.extras_declined.append(xid)
+        for g in self.gifts:
+            if g not in m.extras_granted:
+                m.extras_granted.append(g)
         self.status, self.final_price = "settled", price
         return m
 
@@ -153,6 +183,8 @@ class Engine:
         last = self.moves[-1]
         if last.move == "ASK_HUMAN":  # resumed after a human answered
             assert self.last_seller is not None
+            if self._close and self.last_buyer is not None and self.last_buyer >= self._F:
+                return self._accept(SELLER, self.last_buyer)
             if self.last_seller <= self.B:
                 return self._accept(BUYER, self.last_seller)
             self.status = "ask_human"
@@ -184,6 +216,17 @@ class Engine:
                 return self._accept(BUYER, self.last_seller)
             self.last_buyer = b
             return self._mk(BUYER, "OFFER", b)
+
+        if self._close and self.last_buyer is not None:
+            if self.last_buyer >= self._F:
+                return self._accept(SELLER, self.last_buyer)
+            # below the floor: jump to the best price, as the final counter
+            s = self._F5 if self.last_seller is None else min(self._F5, self.last_seller)
+            if s <= self.last_buyer:
+                return self._accept(SELLER, self.last_buyer)
+            self.last_seller = s
+            self.t = self.T
+            return self._mk(SELLER, "COUNTER", s)
 
         s = self.L - (self.L - self._F5) * curve(self.t / self.T, self.e_seller)
         s = round5(s + self._jitter())

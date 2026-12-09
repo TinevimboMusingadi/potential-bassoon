@@ -96,12 +96,14 @@ export function ApprovalCard({ approval: a }: { approval: Approval }) {
           {a.status === "approved" ? <Check className="size-5" /> : a.kind === "exchange" ? <Coins className="size-5" /> : <Lock className="size-[18px]" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="eyebrow">{a.kind === "exchange" ? "Approve exchange" : "Approve payment"}</p>
+          <p className="eyebrow">{a.kind === "exchange" ? "Approve exchange" : a.kind === "agent" ? "Approve agent purchase" : "Approve payment"}</p>
           <p className="mt-1 text-[14px] leading-snug text-fg">{a.summary}</p>
           <p className="mt-1 text-[12px] text-muted">
             {a.kind === "escrow"
               ? "Held in escrow. The shop is paid only when you receive it."
-              : "Tokens are held until the purchase completes."}
+              : a.kind === "agent"
+                ? "Nothing moves until you approve. The agent installs for your concierge."
+                : "Tokens are held until the purchase completes."}
           </p>
         </div>
         <p className="tabular shrink-0 text-[18px] font-medium text-fg">

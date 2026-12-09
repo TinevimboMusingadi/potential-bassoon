@@ -78,7 +78,7 @@ export function useVoiceController() {
         case "message.done": {
           if (voice.thinking) voice.set({ thinking: false });
           // Live transcripts were already heard; shop lines only speak via negotiation.move.
-          if (ev.data.mode === "live" || ev.data.role === "store_agent") return;
+          if (ev.data.mode === "live" || ev.data.role === "store_agent" || ev.data.stopped) return;
           if (!speaking()) return;
           const { message_id, text, voice_id } = ev.data;
           const key = text.trim();
@@ -142,6 +142,10 @@ export function useVoiceController() {
         }
         case "negotiation.settled":
           if (ev.data.status === "settled" && typeof navigator !== "undefined") navigator.vibrate?.(20);
+          if (ev.data.stopped) player.cancel(); // Stop pressed (maybe on another device): silence now
+          return;
+        case "negotiation.ended":
+          if (ev.data.reason === "stopped_by_customer") player.cancel();
           return;
         case "exchange.status":
           if (ev.data.status === "completed" && typeof navigator !== "undefined") navigator.vibrate?.(30);

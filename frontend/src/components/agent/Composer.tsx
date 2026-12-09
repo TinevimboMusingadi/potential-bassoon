@@ -1,9 +1,9 @@
 "use client";
-import { ArrowUp, AudioLines } from "lucide-react";
+import { ArrowUp, AudioLines, Square } from "lucide-react";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useNet } from "@/net/network";
-import { sendUserText } from "@/realtime/actions";
+import { sendUserText, stopNegotiating, stopTurn, useAgentBusy } from "@/realtime/actions";
 import { selectLiveNegotiation, useRealtime } from "@/realtime/store";
 import { useVoice } from "@/voice/store";
 import { useLiveToggle } from "./useLiveToggle";
@@ -16,6 +16,7 @@ export function Composer({ autoFocus, className }: { autoFocus?: boolean; classN
   const live = useRealtime(selectLiveNegotiation);
   const setMode = useVoice((s) => s.setUiMode);
   const liveVoice = useLiveToggle();
+  const busy = useAgentBusy();
 
   const placeholder =
     net === "offline"
@@ -69,7 +70,21 @@ export function Composer({ autoFocus, className }: { autoFocus?: boolean; classN
         }}
         className="max-h-[140px] min-h-[40px] flex-1 resize-none bg-transparent py-[9px] text-[15px] leading-[22px] text-fg outline-none placeholder:text-muted"
       />
-      {text.trim() ? (
+      {!text.trim() && (busy.turn || busy.speaking || busy.negotiation) ? (
+        <button
+          type="button"
+          aria-label={busy.turn || busy.speaking ? "Stop the agent" : "Stop negotiating"}
+          title={busy.turn || busy.speaking ? "Stop" : `Stop negotiating with ${live?.shop.agent_name ?? "the shop"}`}
+          onClick={() => {
+            if (busy.turn || busy.speaking) void stopTurn();
+            else if (live) void stopNegotiating(live.id);
+          }}
+          data-agent-id="composer-stop"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-fg text-bg transition-transform active:scale-95"
+        >
+          <Square className="size-[14px] fill-current" strokeWidth={2.25} />
+        </button>
+      ) : text.trim() ? (
         <button
           type="submit"
           aria-label="Send"

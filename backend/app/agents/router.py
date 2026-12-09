@@ -27,6 +27,8 @@ from app.errors import api_error
 router = APIRouter(tags=["agent"])
 
 _DONE = object()
+# Running turns per user, so the customer's Stop button can cancel them (POST /agent/turn/cancel).
+TURNS: dict[str, set[asyncio.Task]] = {}
 
 
 class TurnIn(BaseModel):
@@ -58,8 +60,11 @@ async def agent_turn(body: TurnIn, user: User = Depends(current_user)):
         finally:
             await q.put(_DONE)
 
-    # The turn keeps running (and is persisted) even if the client disconnects mid-stream.
-    concierge.memory.spawn(runner())
+    # The turn keeps running (and is persisted) even if the client disconnects mid-stream (a flaky phone
+    # network must not lose the reply). To stop it, the client calls POST /agent/turn/cancel.
+    task = concierge.memory.spawn(runner())
+    TURNS.setdefault(user.id, set()).add(task)
+    task.add_done_callback(lambda t, uid=user.id: TURNS.get(uid, set()).discard(t))
 
     async def gen():
         while True:
@@ -70,6 +75,20 @@ async def agent_turn(body: TurnIn, user: User = Depends(current_user)):
             yield {"event": event, "data": json.dumps(data, default=str)}
 
     return EventSourceResponse(gen(), ping=15)
+
+
+class CancelIn(BaseModel):
+    conversation_id: str | None = None
+
+
+@router.post("/agent/turn/cancel")
+async def agent_turn_cancel(body: CancelIn | None = None, user: User = Depends(current_user)):
+    """Stop button: cancel the customer's running concierge turn(s). The partial reply is saved and closed with
+    message.done {stopped: true}. Idempotent: nothing running → {cancelled: 0}."""
+    tasks = [t for t in TURNS.get(user.id, set()) if not t.done()]
+    for t in tasks:
+        t.cancel()
+    return {"ok": True, "cancelled": len(tasks)}
 
 
 class ConvIn(BaseModel):

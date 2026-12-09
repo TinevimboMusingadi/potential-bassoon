@@ -38,6 +38,7 @@ MAX_TOKENS = 1500  # includes glm's reasoning tokens; the reply itself is kept s
 REASONING = {"reasoning_effort": "low"}
 
 FALLBACK_TEXT = "Sorry, I lost my train of thought for a second. Could you say that again?"
+STOPPED_TEXT = "Okay, I stopped."
 OUT_OF_FUEL_TEXT = "I'm out of fuel right now. Top up my agent wallet and I'll be right back."
 
 
@@ -169,6 +170,11 @@ async def run_turn(user_id: str, text: str, *, conversation_id: str | None = Non
                 await emit("tool", {"name": name, "args": args})
                 result = await run_tool(ctx, name, args)
                 messages.append({"role": "tool", "tool_call_id": tc.get("id") or "", "content": json.dumps(result, default=str)[:6000]})
+    except asyncio.CancelledError:  # the customer pressed Stop (POST /agent/turn/cancel)
+        error = "stopped"
+        cur = asyncio.current_task()
+        if cur is not None and hasattr(cur, "uncancel"):
+            cur.uncancel()  # finish persisting the partial reply below
     except llm.OutOfFuel:
         error = "out_of_fuel"
         await publish_user(user_id, "agent.fuel", {"agent_type": "customer", "agent_ref": user_id, "remaining_usd": "0",
@@ -178,16 +184,22 @@ async def run_turn(user_id: str, text: str, *, conversation_id: str | None = Non
         log.warning("concierge turn failed: %s: %s", type(e).__name__, str(e)[:200])
 
     text_out = "".join(spoken).strip()
-    if not text_out:
+    if error == "stopped":
+        text_out = text_out or STOPPED_TEXT
+    elif not text_out:
         text_out = OUT_OF_FUEL_TEXT if error == "out_of_fuel" else ("Done, have a look." if used_tools and not error else FALLBACK_TEXT)
+        await say(text_out)
+    if error == "stopped" and not "".join(spoken).strip():
         await say(text_out)
 
     async with session_scope() as s:
         s.add(Message(id=msg_id, conversation_id=conv_id, role="customer_agent", agent_id=AGENT_ID, text=text_out,
                       mode=mode if mode in ("chat", "voice") else "chat", source="caimex",
                       meta={"tools": used_tools, **({"error": error} if error else {})}))
-    await publish_user(user_id, "message.done", {"conversation_id": conv_id, "message_id": msg_id, "role": "customer_agent",
-                                                 "agent_id": AGENT_ID, "text": text_out})
+    done_ev = {"conversation_id": conv_id, "message_id": msg_id, "role": "customer_agent", "agent_id": AGENT_ID, "text": text_out}
+    if error == "stopped":
+        done_ev["stopped"] = True
+    await publish_user(user_id, "message.done", done_ev)
     done = {"message_id": msg_id, "conversation_id": conv_id, "text": text_out, "tools": used_tools}
     if error:
         done["error"] = error

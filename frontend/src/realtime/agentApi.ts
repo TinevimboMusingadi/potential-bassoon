@@ -110,8 +110,8 @@ export async function agentTurn(req: TurnRequest, h: TurnHandlers = {}): Promise
 }
 
 /** POST /approvals/{kind}/{ref_id} */
-export function decideApproval(kind: "escrow" | "exchange", refId: string, decision: "approve" | "reject") {
-  if (isMockApi) return getMockServer().decide(kind, refId, decision);
+export function decideApproval(kind: "escrow" | "exchange" | "agent", refId: string, decision: "approve" | "reject") {
+  if (isMockApi) return getMockServer().decide(kind as "escrow" | "exchange", refId, decision);
   return post<{ ok: boolean }>(`/approvals/${kind}/${encodeURIComponent(refId)}`, { decision });
 }
 
@@ -206,4 +206,32 @@ export async function pingHealth(signal?: AbortSignal): Promise<number> {
     if (!res.ok) throw new AgentApiError(res.status, "health_failed");
   }
   return performance.now() - t0;
+}
+
+/** POST /agent/turn/cancel: the Stop button. The server stops generating and closes the bubble (stopped). */
+export async function cancelTurn(conversationId?: string) {
+  if (isMockApi) return { ok: true, cancelled: 0 };
+  return post<{ ok: boolean; cancelled: number }>(`/agent/turn/cancel`, conversationId ? { conversation_id: conversationId } : {});
+}
+
+/** POST /negotiations/{id}/stop: end a live negotiation cleanly (or refund a deal still waiting for approval). */
+export async function stopNegotiation(negotiationId: string) {
+  if (isMockApi) return { ok: true, status: "walked" };
+  return post<{ ok: boolean; status: string; stopped?: boolean; refunded?: boolean }>(
+    `/negotiations/${encodeURIComponent(negotiationId)}/stop`,
+    {},
+  );
+}
+
+export type PendingApproval = { kind: string; ref_id: string; amount: number; summary: string; status: string; created_at?: string };
+
+/** GET /approvals?status=pending: re-show the Approve card after a reload or on a new device. */
+export async function pendingApprovals(): Promise<PendingApproval[]> {
+  if (isMockApi) return [];
+  const res = await fetch(`${apiUrl}/approvals?status=pending`, { headers: await authed(), cache: "no-store" });
+  if (!res.ok) {
+    check401(res);
+    return [];
+  }
+  return (await res.json()) as PendingApproval[];
 }

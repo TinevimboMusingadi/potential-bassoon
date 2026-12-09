@@ -32,6 +32,12 @@ export type ChatMessage = {
   queued?: boolean;
   /** instruction routed to a live negotiation */
   toNegotiation?: string;
+  /** "owner": said by the shop's human owner (they joined the negotiation) */
+  by?: string;
+  /** display name for `by` lines, e.g. "Tendai's owner (Rudo)" */
+  speaker?: string;
+  /** the user pressed Stop while this reply was streaming */
+  stopped?: boolean;
 };
 
 export type ThreadItemKind =
@@ -55,12 +61,33 @@ export type Negotiation = {
   shop: NegotiationShop;
   max_budget: number;
   moves: NegotiationMove[];
-  human: { instruction: string; new_max_budget?: number; ts: string }[];
+  human: NegotiationHuman[];
   status: "live" | "settled" | "walked";
+  /** the customer pressed Stop */
+  stopped?: boolean;
   final_price?: number;
   saved?: number;
+  extras?: string[];
   escrow?: { escrow_id: string; amount: number; status: "locked" | "released" | "refunded" };
   started_at: string;
+};
+
+export type NegotiationHuman = {
+  instruction: string;
+  new_max_budget?: number;
+  /** customer (you) or the shop's human owner */
+  by: "customer" | "owner";
+  mode?: "say" | "instruct";
+  owner_name?: string;
+  agent_name?: string;
+  gifts?: string[];
+  ts: string;
+};
+
+/** "Tendai's owner (Rudo)" */
+export const ownerLabel = (h: Pick<NegotiationHuman, "owner_name" | "agent_name">, agent?: string) => {
+  const a = h.agent_name || agent || "The shop";
+  return h.owner_name && !/owner$/i.test(h.owner_name) ? `${a}'s owner (${h.owner_name})` : `${a}'s owner`;
 };
 
 export type Approval = EventData<"approval.requested"> & {
@@ -111,6 +138,12 @@ export type RealtimeState = {
   localUserMessage: (m: { text: string; mode: "chat" | "voice" | "live"; queued?: boolean; toNegotiation?: string }) => string;
   localPatch: (localId: string, patch: Partial<ChatMessage>) => void;
   localApproval: (key: string, status: Approval["status"]) => void;
+  /** Stop: close a streaming agent bubble right away (the server's message.done confirms it) */
+  localStopStreaming: () => void;
+  /** Stop: mark a negotiation as stopped locally (the server's negotiation.ended confirms it) */
+  localStopNegotiation: (id: string) => void;
+  /** GET /approvals?status=pending on load: show the Approve card again after a reload */
+  hydrateApprovals: (list: { kind: string; ref_id: string; amount: number; summary: string; created_at?: string }[]) => void;
   reset: () => void;
   /** "New chat": clear the thread (messages, searches, negotiations) but keep wallet/orders/connection.
    *  Chat events at or before the current event id are ignored from now on (also after a reload). */
@@ -119,7 +152,17 @@ export type RealtimeState = {
 
 type Data = Omit<
   RealtimeState,
-  "apply" | "applyMany" | "setConnection" | "localUserMessage" | "localPatch" | "localApproval" | "reset" | "newChat"
+  | "apply"
+  | "applyMany"
+  | "setConnection"
+  | "localUserMessage"
+  | "localPatch"
+  | "localApproval"
+  | "localStopStreaming"
+  | "localStopNegotiation"
+  | "hydrateApprovals"
+  | "reset"
+  | "newChat"
 >;
 
 const initial = (): Data => ({
@@ -192,6 +235,9 @@ function reduce(d: Draft, ev: RealtimeEvent) {
           text: x.text,
           voice_id: x.voice_id,
           mode: x.mode ?? prev?.mode,
+          by: x.by ?? prev?.by,
+          speaker: x.speaker ?? prev?.speaker,
+          stopped: x.stopped ?? prev?.stopped,
           streaming: false,
         },
       };
@@ -276,7 +322,19 @@ function reduce(d: Draft, ev: RealtimeEvent) {
         [n.id]: {
           ...n,
           max_budget: x.new_max_budget ?? n.max_budget,
-          human: [...n.human, { instruction: x.instruction, new_max_budget: x.new_max_budget, ts }],
+          human: [
+            ...n.human,
+            {
+              instruction: x.instruction,
+              new_max_budget: x.new_max_budget,
+              by: x.by === "owner" ? "owner" : "customer",
+              mode: x.mode,
+              owner_name: x.owner_name,
+              agent_name: x.agent_name,
+              gifts: x.gifts,
+              ts,
+            },
+          ],
         },
       };
       break;
@@ -287,7 +345,17 @@ function reduce(d: Draft, ev: RealtimeEvent) {
       if (!n) break;
       d.negotiations = {
         ...d.negotiations,
-        [n.id]: { ...n, status: x.status, final_price: x.final_price, saved: x.saved },
+        [n.id]: { ...n, status: x.status, final_price: x.final_price, saved: x.saved, extras: x.extras, stopped: x.stopped || n.stopped },
+      };
+      break;
+    }
+    case "negotiation.ended": {
+      const x = ev.data;
+      const n = d.negotiations[x.negotiation_id];
+      if (!n) break;
+      d.negotiations = {
+        ...d.negotiations,
+        [n.id]: { ...n, status: x.status, stopped: n.stopped || x.reason === "stopped_by_customer" },
       };
       break;
     }
@@ -432,6 +500,36 @@ export const useRealtime = create<RealtimeState>()((set, get) => ({
     set((s) => {
       const a = s.approvals[key];
       return a ? { approvals: { ...s.approvals, [key]: { ...a, status } } } : s;
+    }),
+
+  localStopStreaming: () =>
+    set((s) => {
+      const streaming = Object.values(s.messages).filter((m) => m.streaming);
+      if (!streaming.length) return s;
+      const messages = { ...s.messages };
+      for (const m of streaming) messages[m.id] = { ...m, streaming: false, stopped: true };
+      return { messages };
+    }),
+
+  localStopNegotiation: (id) =>
+    set((s) => {
+      const n = s.negotiations[id];
+      return n && n.status === "live" ? { negotiations: { ...s.negotiations, [id]: { ...n, status: "walked", stopped: true } } } : s;
+    }),
+
+  hydrateApprovals: (list) =>
+    set((s) => {
+      let approvals = s.approvals;
+      let thread = s.thread;
+      for (const a of list) {
+        if (a.kind !== "escrow" && a.kind !== "exchange" && a.kind !== "agent") continue;
+        const key = approvalKey(a.kind, a.ref_id);
+        if (approvals[key]) continue;
+        const ts = a.created_at && !Number.isNaN(Date.parse(a.created_at)) ? new Date(a.created_at).toISOString() : now();
+        approvals = { ...approvals, [key]: { kind: a.kind as Approval["kind"], ref_id: a.ref_id, amount: a.amount, summary: a.summary ?? "", key, status: "pending", ts } };
+        if (!thread.some((t) => t.key === `approval:${key}`)) thread = [...thread, { key: `approval:${key}`, kind: "approval", ref: key, ts }];
+      }
+      return approvals === s.approvals ? s : { approvals, thread };
     }),
 
   reset: () => set({ ...initial() }),

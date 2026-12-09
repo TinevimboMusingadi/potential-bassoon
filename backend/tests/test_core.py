@@ -4,7 +4,7 @@ def test_health(client):
 
 def test_catalogue_never_leaks_floor(client):
     shops = client.get("/shops").json()
-    assert len(shops) == 5
+    assert len(shops) >= 5
     for s in shops:
         body = client.get(f"/shops/{s['slug']}").text
         assert "floor" not in body

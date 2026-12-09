@@ -2,11 +2,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Lock, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { isMockApi } from "@/api/config";
 import { cn, formatAit } from "@/lib/utils";
 import { useNetMonitor } from "@/net/network";
-import { bindOutbox, sendUserText } from "@/realtime/actions";
+import { bindOutbox, sendUserText, stopNegotiating } from "@/realtime/actions";
+import { negotiationHuman } from "@/realtime/agentApi";
 import { resetDemo, useRealtimeBoot } from "@/realtime/connection";
 import { useRequireSession } from "@/realtime/session";
 import { type Negotiation, selectActiveNegotiation, useRealtime } from "@/realtime/store";
@@ -17,7 +18,7 @@ import { AgentOrb } from "./AgentOrb";
 import { BookingCard, SearchResultsCard } from "./cards";
 import { LiveChip, NetBadge, ModeToggle, TierChip } from "./chips";
 import { Composer } from "./Composer";
-import { OfferCard } from "./OfferCard";
+import { HumanLine, negotiationTimeline, OfferCard } from "./OfferCard";
 import { QuickReplies, STARTERS } from "./QuickReplies";
 import { Thread } from "./Thread";
 import { ORB_LABEL, useAgentOrb } from "./useAgentOrb";
@@ -179,22 +180,46 @@ function DealDesk() {
 /** Live voice: the two agents' lines as they speak (newest at the bottom, latest highlighted). */
 function NegotiationTranscript({ negotiation: n }: { negotiation: Negotiation }) {
   const shopName = n.shop.agent_name || "Shop agent";
-  const moves = [...n.moves].sort((a, b) => a.seq - b.seq);
-  const lastSeq = moves[moves.length - 1]?.seq;
+  const timeline = negotiationTimeline(n);
+  const lastSeq = n.moves.reduce((a, m) => Math.max(a, m.seq), 0);
+  const [coach, setCoach] = useState("");
+  const [sending, setSending] = useState(false);
+  const sendCoach = async () => {
+    const t = coach.trim();
+    if (!t || sending) return;
+    setSending(true);
+    setCoach("");
+    try {
+      await negotiationHuman(n.id, t);
+    } catch {
+      setCoach(t);
+    } finally {
+      setSending(false);
+    }
+  };
   return (
     <section aria-label="Negotiation, live" className="rounded-2xl border border-border bg-surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-[13px] font-semibold text-fg">
           Your agent <span className="text-muted">vs</span> {shopName}
         </h3>
-        {n.status === "live" && (
+        {n.status === "live" ? (
           <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--success)]">
             <span className="size-1.5 animate-pulse rounded-full bg-[var(--success)]" aria-hidden /> Live
           </span>
-        )}
+        ) : n.stopped ? (
+          <span className="text-[12px] font-medium text-muted">Stopped</span>
+        ) : null}
       </div>
-      <ol className="flex max-h-[320px] flex-col gap-2.5 overflow-y-auto pr-1">
-        {moves.map((m) => {
+      <ol className="flex max-h-[320px] flex-col gap-2.5 overflow-y-auto pr-1" data-agent-id="negotiation-transcript">
+        {timeline.map((it) => {
+          if (it.kind === "human")
+            return (
+              <li key={`h${it.i}`}>
+                <HumanLine h={it.h} agentName={shopName} tint={n.shop.theme_color} />
+              </li>
+            );
+          const m = it.m;
           const buyer = m.actor === "buyer";
           return (
             <li key={m.seq} className={cn("flex flex-col", buyer ? "items-end" : "items-start")}>
@@ -215,6 +240,44 @@ function NegotiationTranscript({ negotiation: n }: { negotiation: Negotiation })
           );
         })}
       </ol>
+      {n.status === "live" && (
+        <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendCoach();
+            }}
+          >
+            <label htmlFor={`coach-${n.id}`} className="sr-only">
+              Tell your agent
+            </label>
+            <input
+              id={`coach-${n.id}`}
+              value={coach}
+              onChange={(e) => setCoach(e.target.value)}
+              placeholder={`Tell your agent… (e.g. "go up to 400")`}
+              data-agent-id="voice-coach-input"
+              className="h-9 min-w-0 flex-1 rounded-full border border-border bg-surface-2 px-3 text-[13px] text-fg outline-none placeholder:text-muted focus:border-border-strong"
+            />
+            <button
+              type="submit"
+              disabled={!coach.trim() || sending}
+              className="h-9 shrink-0 rounded-full bg-accent px-3 text-[12px] font-medium text-accent-fg disabled:opacity-40"
+            >
+              Send
+            </button>
+          </form>
+          <button
+            type="button"
+            onClick={() => void stopNegotiating(n.id)}
+            data-agent-id={`voice-stop-negotiation-${n.id}`}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-border text-[12px] font-medium text-fg hover:bg-surface-2"
+          >
+            <span aria-hidden className="size-2.5 rounded-[2px] bg-current" /> Stop negotiating
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -235,8 +298,16 @@ function VoiceDesk() {
       className="flex w-full shrink-0 flex-col gap-4 overflow-y-auto border-t border-border px-4 py-5 md:w-[420px] md:border-l md:border-t-0 md:py-6 md:pl-6 md:pr-8"
       aria-label="What your agent is doing"
     >
-      {neg && <OfferCard negotiation={neg} compact />}
-      {neg && neg.moves.length > 0 && <NegotiationTranscript negotiation={neg} />}
+      {neg && (
+        <div className="shrink-0">
+          <OfferCard negotiation={neg} compact />
+        </div>
+      )}
+      {neg && (neg.moves.length > 0 || neg.human.length > 0 || neg.status === "live") && (
+        <div className="shrink-0">
+          <NegotiationTranscript negotiation={neg} />
+        </div>
+      )}
       {search && <SearchResultsCard result={search} />}
     </aside>
   );

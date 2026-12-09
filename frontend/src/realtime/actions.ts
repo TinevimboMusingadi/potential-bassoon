@@ -11,8 +11,55 @@ import { enqueue, flush, type OutboxItem } from "@/net/queue";
 import { useNet } from "@/net/network";
 import { useVoice } from "@/voice/store";
 import type { ProductCard } from "@/api/types";
-import { agentTurn, decideApproval, negotiationHuman, startNegotiation } from "./agentApi";
+import { create } from "zustand";
+import { getTtsPlayer } from "@/voice/tts-player";
+import { isLiveActive, stopLive } from "@/voice/gemini-live";
+import { agentTurn, cancelTurn, decideApproval, negotiationHuman, startNegotiation, stopNegotiation } from "./agentApi";
 import { selectLiveNegotiation, selectPendingApproval, useRealtime, type Approval } from "./store";
+
+/** Is the concierge working on a turn right now? (drives the Stop button) */
+export const useTurn = create<{ busy: boolean; controller: AbortController | null }>()(() => ({ busy: false, controller: null }));
+
+/** Busy = a turn streaming, a reply being spoken, or a negotiation live. */
+export function useAgentBusy() {
+  const turn = useTurn((s) => s.busy);
+  const streaming = useRealtime((s) => Object.values(s.messages).some((m) => m.streaming && m.role === "customer_agent"));
+  const speaking = useVoice((s) => !!s.speaking || s.thinking);
+  const live = useRealtime((s) => !!selectLiveNegotiation(s));
+  return { turn: turn || streaming, speaking, negotiation: live, any: turn || streaming || speaking || live };
+}
+
+/** Stop the concierge's reply: abort the SSE stream, tell the server to stop generating, hush the voice. */
+export async function stopTurn() {
+  const { controller, busy } = useTurn.getState();
+  controller?.abort();
+  useTurn.setState({ busy: false, controller: null });
+  getTtsPlayer().cancel();
+  useVoice.getState().set({ thinking: false, speaking: null });
+  useRealtime.getState().localStopStreaming();
+  if (busy || controller) await cancelTurn(useRealtime.getState().conversationId ?? undefined).catch(() => {});
+}
+
+/** "Stop negotiating": the director ends it cleanly server-side; audio stops now. */
+export async function stopNegotiating(id: string) {
+  getTtsPlayer().cancel();
+  useVoice.getState().set({ speaking: null });
+  useRealtime.getState().localStopNegotiation(id);
+  try {
+    await stopNegotiation(id);
+  } catch {
+    /* already over: the store has the final state from events */
+  }
+}
+
+/** The big Stop: whatever the agent is doing (reply, speech, live voice, negotiation), stop it now. */
+export async function stopEverything(opts: { negotiation?: boolean; live?: boolean } = {}) {
+  const live = selectLiveNegotiation(useRealtime.getState());
+  const jobs: Promise<unknown>[] = [stopTurn()];
+  if (opts.live && isLiveActive()) jobs.push(stopLive());
+  if (opts.negotiation !== false && live) jobs.push(stopNegotiating(live.id));
+  await Promise.all(jobs);
+}
 
 const APPROVE = /\b(approve|approved|i approve|confirm(?:ed)?)\b/i;
 const REJECT = /\b(reject|decline|don'?t approve|do not approve)\b/i;
@@ -37,6 +84,8 @@ async function runTurn(text: string, mode: "chat" | "voice", localId: string) {
   const rt = useRealtime.getState();
   const net = useNet.getState().effective;
   useVoice.getState().set({ thinking: true });
+  const controller = new AbortController();
+  useTurn.setState({ busy: true, controller });
   // If the live socket is down, render the SSE stream directly so the reply still shows.
   let fallbackId: string | null = null;
   const page = typeof window !== "undefined" ? window.location.pathname : undefined;
@@ -55,8 +104,10 @@ async function runTurn(text: string, mode: "chat" | "voice", localId: string) {
           data: { conversation_id: s.conversationId ?? "local", message_id: fallbackId, role: "customer_agent", agent_id: "customer", text_delta: d },
         });
       },
+      signal: controller.signal,
     },
   ).finally(() => {
+    if (useTurn.getState().controller === controller) useTurn.setState({ busy: false, controller: null });
     const m = useRealtime.getState().messages[localId];
     if (m?.pending) useRealtime.getState().localPatch(localId, { pending: false });
   });
@@ -106,7 +157,13 @@ export async function sendUserText(raw: string, mode: "chat" | "voice") {
   const localId = rt.localUserMessage({ text, mode });
   try {
     await runTurn(text, mode, localId);
-  } catch {
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") {
+      // Stopped by the user: not a network failure, don't queue it for a resend.
+      useVoice.getState().set({ thinking: false });
+      useRealtime.getState().localPatch(localId, { pending: false });
+      return;
+    }
     useVoice.getState().set({ thinking: false });
     useRealtime.getState().localPatch(localId, { pending: false, queued: true });
     await enqueue({ text, mode, localId });
