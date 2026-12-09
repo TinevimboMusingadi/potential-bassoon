@@ -1,0 +1,122 @@
+# MusikaAI on Render (D-024: no Vercel; Render hosts everything). Blueprint spec:
+# https://render.com/docs/blueprint-spec
+#
+# Deploy: Render dashboard → New → Blueprint → pick this repo → fill in the `sync: false` secrets.
+# Step-by-step (and the two URLs to double-check after the first deploy) in backend/README.md.
+# Region: frankfurt is the closest Render region to Zimbabwe (others: oregon, ohio, virginia, singapore).
+
+services:
+  # ── FastAPI backend (Docker) ──────────────────────────────────────────
+  - type: web
+    name: musika-api
+    runtime: docker
+    plan: starter            # paid: no cold start on stage, and needed for the persistent disk
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .         # repo root, so the image can COPY data/shops for seeding
+    healthCheckPath: /health
+    numInstances: 1          # the WS hub + ledger lock are in-process: exactly one instance, one worker
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+        - data/shops/**
+        - render.yaml
+    disk:
+      name: musika-data
+      mountPath: /var/data   # blobs (uploads, TTS audio cache). Survives deploys.
+      sizeGB: 1
+    envVars:
+      - key: ENV
+        value: prod
+      - key: DATABASE_URL
+        fromDatabase:
+          name: musika-db
+          property: connectionString   # internal URL (postgresql://...); config.py maps it to asyncpg
+      - key: JWT_SECRET
+        generateValue: true
+      - key: KEY_ENCRYPTION_SECRET
+        # Render generates a random base64 string; it is NOT guaranteed to be a valid Fernet key.
+        # The code must derive one (see backend/NOTES-PLATFORM.md), or paste a real Fernet key here
+        # (python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())").
+        generateValue: true
+      - key: ADMIN_PIN
+        sync: false          # set a real PIN in the dashboard; the seed default 0000 is for local only
+      # secrets: set in the dashboard (Render prompts for them on the first Blueprint sync)
+      - key: CAIMEX_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CAIMEX_KEYS_MGMT_KEY
+        sync: false
+      - key: CAIMEX_MGMT_KEY
+        sync: false
+      - key: CAIMEX_PAYMENTS_KEY
+        sync: false
+      # modes: flip to live one capability at a time (PLAN-INFRA §9 M4)
+      - key: EXCHANGE_MODE
+        value: mock
+      - key: AGENT_KEYS_MODE
+        value: mock
+      - key: PAYMENTS_PROVIDER
+        value: mock
+      - key: VOICE_LIVE_PROVIDER
+        value: gemini
+      - key: CAIMEX_BASE_URL
+        value: https://api.caimex.ai/v1
+      # infra
+      - key: DATA_DIR
+        value: /app/data/shops
+      - key: BLOB_DIR
+        value: /var/data/blobs
+      - key: BLOB_BACKEND
+        value: local
+      - key: SEED_ON_START
+        value: "true"        # idempotent seed on every boot
+      # Public URLs. Render may add a suffix if the name is taken (e.g. musika-api-x1y2.onrender.com):
+      # after the first deploy, check the real URLs and fix these two + the musika-web vars below.
+      - key: PUBLIC_API_URL
+        value: https://musika-api.onrender.com
+      - key: CORS_ORIGINS
+        value: https://musika-web.onrender.com,http://localhost:3000   # *.onrender.com is also allowed by regex in main.py
+
+  # ── Next.js frontend (Node) ───────────────────────────────────────────
+  - type: web
+    name: musika-web
+    runtime: node
+    plan: starter
+    region: frankfurt
+    # Render clones the WHOLE repo and builds inside rootDir, so the prebuild step
+    # (scripts/sync-shop-images.mjs) can still read ../data/shops.
+    rootDir: frontend
+    buildCommand: npm ci && npm run build   # prebuild copies ../data/shops images → public/shops
+    startCommand: npm start                 # next start honours $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - frontend/**
+        - data/shops/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"          # Node 20 is EOL; the lockfile was built on 22
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # NEXT_PUBLIC_* are inlined at BUILD time: redeploy musika-web after changing them.
+      # (fromService/property host would give the private hostname, so the public URL is explicit.)
+      - key: NEXT_PUBLIC_API_URL
+        value: https://musika-api.onrender.com
+      - key: NEXT_PUBLIC_WS_URL
+        value: wss://musika-api.onrender.com
+      - key: NEXT_PUBLIC_MOCK_API
+        value: "0"
+
+databases:
+  - name: musika-db
+    databaseName: musika
+    user: musika
+    plan: basic-256mb        # paid; "free" works for a trial but expires after 30 days
+    region: frankfurt
+    postgresMajorVersion: "16"
+    ipAllowList: []          # internal connections only (the API uses the internal URL)
+    # pgvector is optional: embeddings are stored as JSON today. To enable later: CREATE EXTENSION vector;

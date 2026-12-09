@@ -1,0 +1,327 @@
+[
+  {
+    "id": "at-p01",
+    "title": "Mid-Range 5G Smartphone, 128 GB",
+    "description": "A 6.6-inch AMOLED panel set in a slim midnight-black shell, with a 5000 mAh cell that carries you through load-shedding evenings. Dual SIM keeps work and personal lines separate.",
+    "category": "smartphone",
+    "color": "midnight black",
+    "tags": [
+      "5g smartphone",
+      "dual sim",
+      "amoled display",
+      "midnight black",
+      "128 gb",
+      "everyday use",
+      "phone",
+      "mobile",
+      "smartphone"
+    ],
+    "sizes": [
+      "128 GB",
+      "256 GB"
+    ],
+    "list_price": 430,
+    "floor_price": 295,
+    "stock": 3,
+    "rating": 4.9,
+    "reviews": 169,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "6.6-inch AMOLED display",
+      "5000 mAh battery",
+      "Dual SIM, 128 GB"
+    ],
+    "materials": "Aluminium frame, strengthened glass back"
+  },
+  {
+    "id": "at-p02",
+    "title": "Budget 4G Smartphone, 64 GB",
+    "description": "An ocean-blue handset with a textured polycarbonate back that resists fingerprints, and a 5000 mAh battery for long days. A dependable first phone, or a quiet backup in the drawer.",
+    "category": "smartphone",
+    "color": "ocean blue",
+    "tags": [
+      "4g smartphone",
+      "budget",
+      "dual sim",
+      "ocean blue",
+      "64 gb",
+      "first phone",
+      "phone",
+      "mobile",
+      "smartphone"
+    ],
+    "sizes": [],
+    "list_price": 190,
+    "floor_price": 125,
+    "stock": 17,
+    "rating": 4.6,
+    "reviews": 59,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "5000 mAh battery",
+      "Dual SIM, 64 GB",
+      "One-year shop warranty"
+    ],
+    "materials": "Textured polycarbonate shell"
+  },
+  {
+    "id": "at-p03",
+    "title": "Flagship Smartphone, 256 GB",
+    "description": "A titanium-grey flagship with a 120 Hz display that moves as fast as you scroll, and a camera that earns its keep at dusk. Fast charging returns it to full between errands.",
+    "category": "smartphone",
+    "color": "titanium grey",
+    "tags": [
+      "flagship",
+      "5g",
+      "256 gb",
+      "120 hz",
+      "titanium grey",
+      "camera phone",
+      "phone",
+      "mobile",
+      "smartphone"
+    ],
+    "sizes": [
+      "256 GB",
+      "512 GB"
+    ],
+    "list_price": 1350,
+    "floor_price": 1050,
+    "stock": 15,
+    "rating": 4.7,
+    "reviews": 56,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "120 Hz display",
+      "Flagship camera system",
+      "Fast charging, 256 GB"
+    ],
+    "materials": "Aluminium frame, tempered glass front"
+  },
+  {
+    "id": "at-p04",
+    "title": "14-inch Student Laptop",
+    "description": "A silver 14-inch chassis light enough for the daily commute to campus, with 8 GB of memory and a 256 GB SSD for notes, assignments and research. Ten hours of battery covers a full timetable.",
+    "category": "laptop",
+    "color": "silver",
+    "tags": [
+      "student laptop",
+      "14 inch",
+      "256 gb ssd",
+      "university",
+      "lightweight",
+      "laptop",
+      "computer",
+      "notebook"
+    ],
+    "sizes": [],
+    "list_price": 700,
+    "floor_price": 470,
+    "stock": 23,
+    "rating": 4.6,
+    "reviews": 32,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "8 GB RAM",
+      "256 GB SSD",
+      "10-hour battery life"
+    ],
+    "materials": "Aluminium-finish chassis, matte keyboard deck"
+  },
+  {
+    "id": "at-p05",
+    "title": "15.6-inch Business Laptop",
+    "description": "A graphite-black 15.6-inch machine built for long spreadsheets, with 16 GB of memory and a 512 GB SSD. A fingerprint reader secures client records; the full-size keyboard suits hour-long sessions.",
+    "category": "laptop",
+    "color": "graphite black",
+    "tags": [
+      "business laptop",
+      "156 inch",
+      "16 gb ram",
+      "fingerprint reader",
+      "graphite black",
+      "office",
+      "computer",
+      "notebook",
+      "laptop"
+    ],
+    "sizes": [],
+    "list_price": 1250,
+    "floor_price": 975,
+    "stock": 2,
+    "rating": 4.8,
+    "reviews": 16,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "16 GB RAM",
+      "512 GB SSD",
+      "Fingerprint security reader"
+    ],
+    "materials": "Graphite polymer shell, reinforced hinges"
+  },
+  {
+    "id": "at-p06",
+    "title": "Wireless Earbuds with Charging Case",
+    "description": "White wireless earbuds with sweat-resistant housings for the gym and the minibus ride home. Noise reduction softens Harare traffic; the pocket case takes them through a full day and beyond.",
+    "category": "earbuds",
+    "color": "white",
+    "tags": [
+      "wireless earbuds",
+      "noise reduction",
+      "sweat resistant",
+      "white",
+      "charging case",
+      "commute",
+      "headphones",
+      "earbuds"
+    ],
+    "sizes": [],
+    "list_price": 50,
+    "floor_price": 40,
+    "stock": 16,
+    "rating": 4.4,
+    "reviews": 88,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "24 hours with case",
+      "Noise reduction for calls",
+      "Sweat-resistant fit"
+    ],
+    "materials": "Soft-touch plastic, silicone ear tips"
+  },
+  {
+    "id": "at-p07",
+    "title": "20,000 mAh Power Bank",
+    "description": "A matte-black 20,000 mAh power bank that refills a phone four times over, sized for a jacket pocket or laptop bag. The quiet answer to a load-shedding schedule.",
+    "category": "power bank",
+    "color": "matte black",
+    "tags": [
+      "power bank",
+      "20000 mah",
+      "load-shedding",
+      "matte black",
+      "portable charger",
+      "backup power"
+    ],
+    "sizes": [],
+    "list_price": 35,
+    "floor_price": 26,
+    "stock": 12,
+    "rating": 4.5,
+    "reviews": 85,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Charges a phone four times",
+      "Load-shedding essential",
+      "One-year shop warranty"
+    ],
+    "materials": "Matte polycarbonate shell, LED indicators"
+  },
+  {
+    "id": "at-p08",
+    "title": "Foldable 28 W Solar Charger",
+    "description": "A 28 W solar panel that folds to the size of a paperback, harvesting Harare sun into phones and power banks. Unfurl it on a balcony or bonnet when the grid is down.",
+    "category": "solar charger",
+    "color": "black and charcoal",
+    "tags": [
+      "solar charger",
+      "28 w",
+      "foldable",
+      "load-shedding",
+      "portable",
+      "backup power",
+      "black"
+    ],
+    "sizes": [],
+    "list_price": 65,
+    "floor_price": 50,
+    "stock": 9,
+    "rating": 4.5,
+    "reviews": 39,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "28 W panel output",
+      "Folds into a bag",
+      "Charges phones and banks"
+    ],
+    "materials": "Ripstop nylon, monocrystalline silicon cells"
+  },
+  {
+    "id": "at-p09",
+    "title": "Rugged Phone Case and Screen Guard",
+    "description": "A black case with reinforced corners that shrugs off drops on pavements and kombi steps, paired with 9H tempered glass. Fitted in minutes, it suits most mid-range phones.",
+    "category": "accessory",
+    "color": "black",
+    "tags": [
+      "phone case",
+      "screen protector",
+      "9h glass",
+      "drop protection",
+      "black",
+      "rugged",
+      "accessory"
+    ],
+    "sizes": [],
+    "list_price": 15,
+    "floor_price": 10,
+    "stock": 13,
+    "rating": 4.2,
+    "reviews": 60,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Reinforced drop protection",
+      "9H tempered glass",
+      "Fits most mid-range phones"
+    ],
+    "materials": "TPU bumper, polycarbonate back, 9H glass"
+  },
+  {
+    "id": "at-p10",
+    "title": "Fast Charger and USB-C Cable Kit",
+    "description": "A 25 W charger with a UK three-pin plug and a 1.5 m braided USB-C cable that survives daily coiling. Reaches a useful charge while the kettle boils.",
+    "category": "accessory",
+    "color": "white",
+    "tags": [
+      "fast charger",
+      "usb-c cable",
+      "25 w",
+      "braided cable",
+      "uk plug",
+      "white",
+      "accessory"
+    ],
+    "sizes": [],
+    "list_price": 20,
+    "floor_price": 15,
+    "stock": 19,
+    "rating": 4.3,
+    "reviews": 31,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "25 W fast charging",
+      "1.5 m braided cable",
+      "UK three-pin plug"
+    ],
+    "materials": "Braided nylon cable, compact white plug"
+  }
+]

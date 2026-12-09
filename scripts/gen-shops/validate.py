@@ -9,7 +9,12 @@ import sys
 from PIL import Image
 
 DATA = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[2] / "data" / "shops"
-VOICES = {"alloy", "ash", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer"}
+VOICES = {"alloy", "ash", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer",  # Caimex / OpenAI names
+          # Gemini TTS prebuilt voices (backend/app/voice/tts.py GEMINI_VOICES accepts these directly)
+          "Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe",
+          "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi",
+          "Laomedeia", "Achernar", "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird",
+          "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"}
 STYLES = {"firm", "friendly", "flexible"}
 IMG = {  # name pattern -> (size, max KB)
     "product": ((1200, 1500), 180), "thumb": ((320, 400), 25),

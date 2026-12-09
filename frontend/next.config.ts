@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Parallel dev servers (one per agent) need separate build dirs.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   devIndicators: false,
   // The mock API reads ../data/shops at request time; make sure the JSON is traced into server bundles.
   outputFileTracingRoot: path.join(__dirname, ".."),

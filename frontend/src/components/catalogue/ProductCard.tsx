@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ProductCard as ProductCardT } from "@/api/types";
 import { cn, sentenceCase } from "@/lib/utils";
 import { useSettings } from "@/stores/settings";
+import { useHydrated } from "@/visuals/env";
 import { MediaFrame } from "./MediaFrame";
 import { Price } from "./Price";
 import { Rating } from "./Rating";
@@ -27,7 +28,9 @@ export function ProductCard({
   className?: string;
 }) {
   const storedLow = useSettings((s) => s.lowData);
-  const low = lowData ?? storedLow;
+  // Settings come from localStorage: use them only after hydration so server and client HTML agree.
+  const hydrated = useHydrated();
+  const low = lowData ?? (hydrated && storedLow);
   const src = low ? product.thumb_url || product.image_url : product.image_url;
   return (
     <Link
@@ -52,9 +55,9 @@ export function ProductCard({
         <p className="truncate text-[13px] text-muted">
           {showShop && product.shop_name ? product.shop_name : product.color ? sentenceCase(product.color) : "\u00a0"}
         </p>
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <Price amount={product.price} className="text-[14px] font-medium text-fg" />
-          <Rating value={product.rating} />
+        <div className="mt-1 flex items-center justify-between gap-x-3 gap-y-1">
+          <Price amount={product.price} compact usd="auto" className="min-w-0 text-[14px] font-medium text-fg" />
+          <Rating value={product.rating} className="shrink-0" />
         </div>
       </div>
     </Link>

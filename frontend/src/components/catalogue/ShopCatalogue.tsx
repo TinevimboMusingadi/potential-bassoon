@@ -62,7 +62,7 @@ export function ShopCatalogue({ products, tint }: { products: ProductCardT[]; ti
 
   return (
     <div>
-      <div className="sticky top-16 z-30 -mx-5 mb-8 border-b border-border bg-[color-mix(in_oklab,var(--bg)_94%,transparent)] px-5 py-3 md:mx-0 md:rounded-none md:px-0">
+      <div className="sticky top-[var(--header-h)] z-30 -mx-5 mb-8 border-b border-border bg-[color-mix(in_oklab,var(--bg)_94%,transparent)] px-5 py-3 md:mx-0 md:rounded-none md:px-0">
         <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
           <Chip active={!category && !color} onClick={() => (setCategory(null), setColor(null))} data-agent-id="filter-all">
             All

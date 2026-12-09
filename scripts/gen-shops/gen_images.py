@@ -40,30 +40,46 @@ COLOR_NAMES = {"#1E3A8A": "deep navy blue", "#A1A1AA": "cool steel silver", "#F9
 NEG = "no watermark, no hands, no faces"
 
 
-def product_prompt(style, b, p):
+TECH_CATS = {"smartphone", "laptop", "earbuds", "power bank", "solar charger", "smartwatch", "fitness band",
+             "smart ring", "headphones", "tracker", "dashcam", "inverter", "battery"}
+
+
+def product_prompt(style, b, p, brief=None):
     extra = ""
     if p["category"] in ("watch", "smartwatch", "gift set"):
         extra = ", sharp focus on the dial, realistic proportions, clean dial with no writing, no numerals and no brand name"
     elif p["category"] in ("suit", "blazer", "dress"):
         extra = ", garment shown full length, neatly pressed, realistic tailoring details"
+    elif p["category"] == "car":
+        extra = ", whole car in frame with space around it, realistic reflections, debadged, blank number plates"
+    if p["category"] in TECH_CATS:
+        extra += ", device with no brand name, no logo, no readable text, no numbers"
+    extra += (brief or {}).get("photo_extra", "") + b.get("photo_extra", "")
     subject = b["photo"]
-    return style.format(subject=subject, color=p["color"], materials=p.get("materials") or "", extra=extra) + \
+    return style.format(subject=subject, color=p["color"] if p["color"] != "n/a" else "neutral tones",
+                        materials=p.get("materials") or "", extra=extra) + \
         ", photorealistic, high detail, " + NEG
 
 
 def hero_prompt(brief):
+    if brief.get("hero_people"):
+        return (f"Wide cinematic documentary-style photograph, {brief['hero_scene']}. "
+                "Real people with natural expressions and correct anatomy, natural hands, shot on a full-frame camera, "
+                "35mm lens, natural light, true-to-life colour, editorial magazine quality, 16:9 landscape, "
+                "photorealistic, no text, no logos, no signage, no readable writing anywhere")
     return (f"Wide cinematic lifestyle still-life photograph, {brief['hero_scene']}. "
             "Elegant, editorial, premium boutique mood, natural colours, 16:9 landscape, "
             "photorealistic, no text, no logos, no signage, no people, no faces")
 
 
 def agent_prompt(brief):
-    hexc = brief["shop"]["theme_color"]
-    return (f"Stylised 3D-illustrated character portrait of {brief['avatar']}, head and shoulders, "
-            "friendly warm smile, looking at the viewer, soft clay-like 3D animated-film illustration style, "
-            "clearly an illustration, not a photograph, smooth stylised features, "
-            f"strong {COLOR_NAMES.get(hexc, hexc)} rim light outlining the silhouette, "
-            "plain dark charcoal background, centered, square composition, no text, no logo")
+    scene = brief.get("agent_scene", "their shop")
+    return (f"Photorealistic close-up headshot portrait photograph of {brief['avatar']}, in {scene}, "
+            "tight head-and-shoulders crop, the face fills the middle of the frame, cropped at mid-chest, "
+            "the background softly out of focus, centered, looking at the camera with a natural, "
+            "warm, genuine smile, soft natural window light, shot on a full-frame camera with an 85mm lens at f/2, "
+            "real skin texture, natural colour grading, authentic and candid, square composition, "
+            "not an illustration, not 3D, not CGI, no text, no logos, no watermark")
 
 
 def crop_to(im, w, h):
@@ -137,7 +153,7 @@ def tasks(briefs, shop=None, only=None):
         img.mkdir(parents=True, exist_ok=True)
         prods = json.loads((DATA / slug / "products.json").read_text())
         for bp, p in zip(b["products"], prods):
-            yield (p["id"], "product", product_prompt(style, bp, p), DATA / slug / p["image"], slug)
+            yield (p["id"], "product", product_prompt(style, bp, p, b), DATA / slug / p["image"], slug)
         yield (f"hero:{slug}", "hero", hero_prompt(b), img / "hero.webp", slug)
         yield (f"agent:{slug}", "agent", agent_prompt(b), img / "agent.webp", slug)
 

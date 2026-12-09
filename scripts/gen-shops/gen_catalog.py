@@ -24,10 +24,10 @@ SIZES = {
     "belt": ["30", "32", "34", "36", "38"],
     "strap": ["18 mm", "20 mm", "22 mm"],
     "none": [],
-}
+}  # a brief may also give "sizes" as an explicit list
 
 SYSTEM = (
-    "You are a senior copywriter for a premium online boutique (think Mr Porter, Apple). "
+    "You are a senior copywriter for a premium online store (think Mr Porter, Apple). "
     "Write restrained, specific, elegant product copy. No exclamation marks, no cheesy claims, "
     "no superlatives like 'best ever', no emojis, no brand names. British English."
 )
@@ -60,7 +60,7 @@ def clean_str(s, maxlen=400):
 
 
 COLOR_SKIP = {"mid", "light", "dark", "deep", "natural", "midnight", "rose", "champagne", "steel",
-              "silver", "graphite", "two-tone"}
+              "silver", "graphite", "two-tone", "na", "matte", "brushed", "jet", "assorted", "pearl", "sky", "ocean"}
 
 
 def norm_tags(raw, b):
@@ -71,6 +71,9 @@ def norm_tags(raw, b):
         if t and t not in tags and t not in COLOR_SKIP:
             tags.append(t)
     tags = tags[:6]
+    for t in b.get("extra_tags", []):  # brief-level search keywords, e.g. "phone" for smartphones
+        if t not in tags:
+            tags.append(t)
     if b["category"] not in tags:
         tags.append(b["category"])
     col = re.sub(r"[^a-z\-]", "", b["color"].split()[0].lower())
@@ -127,7 +130,8 @@ def build(brief, force=False):
         except (TypeError, ValueError):
             price = (lo + hi) // 2
         price = max(lo, min(hi, price))
-        price = int(round(price / 5.0) * 5) if price >= 100 else price
+        step = 100 if price >= 10000 else 5 if price >= 100 else 1
+        price = max(lo, min(hi, int(round(price / step) * step)))
         ratio = rng.uniform(0.65, 0.80)
         floor = min(int(price * ratio), price - 1)
         tags = norm_tags(g.get("tags", []), b)
@@ -140,7 +144,7 @@ def build(brief, force=False):
             "category": b["category"],
             "color": b["color"],
             "tags": tags,
-            "sizes": SIZES[b["sizes"]],
+            "sizes": b["sizes"] if isinstance(b["sizes"], list) else SIZES[b["sizes"]],
             "list_price": price,
             "floor_price": floor,
             "stock": rng.randint(3, 9) if b.get("hero") else rng.randint(2, 24),

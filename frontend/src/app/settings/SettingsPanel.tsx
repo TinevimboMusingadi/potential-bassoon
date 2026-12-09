@@ -1,7 +1,9 @@
 "use client";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, MonitorSmartphone, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { PairPanel } from "@/app/pair/PairPanel";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
@@ -43,6 +45,7 @@ export function SettingsPanel() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const current = mounted ? theme : undefined;
+  const [pairing, setPairing] = useState(false);
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,6 +88,25 @@ export function SettingsPanel() {
           </div>
           <Switch id="low-data" checked={mounted && lowData} onCheckedChange={setLowData} label="Low-data mode" />
         </div>
+      </Card>
+
+      <Card className="p-6 md:p-8" data-agent-id="settings-pair">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.02em] text-fg">
+              <MonitorSmartphone className="size-[18px]" strokeWidth={1.75} /> Pair a screen
+            </h2>
+            <p className="mt-1 max-w-md text-sm text-muted">
+              Put your agent on a projector or TV. The big screen follows what it browses and every negotiation.
+            </p>
+          </div>
+          {!pairing && (
+            <Button variant="secondary" onClick={() => setPairing(true)} data-agent-id="settings-pair-start" className="shrink-0">
+              Show pairing code
+            </Button>
+          )}
+        </div>
+        {pairing && <PairPanel className="mt-8 border-t border-border pt-8" />}
       </Card>
     </div>
   );

@@ -1,0 +1,306 @@
+[
+  {
+    "id": "hf-p01",
+    "title": "Wax Print Cotton, 6-Yard Piece",
+    "description": "A full six-yard length of Dutch-style wax print in indigo, saffron and emerald geometry. Crisp yet yielding, with enough cloth for a long dress and matching headwrap.",
+    "category": "fabric",
+    "color": "indigo, saffron and emerald geometric print",
+    "tags": [
+      "wax print",
+      "ankara",
+      "geometric",
+      "indigo",
+      "cotton",
+      "dressmaking",
+      "fabric"
+    ],
+    "sizes": [],
+    "list_price": 55,
+    "floor_price": 40,
+    "stock": 6,
+    "rating": 4.9,
+    "reviews": 121,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Full six-yard piece",
+      "Colourfast wax print",
+      "Dress and headwrap length"
+    ],
+    "materials": "100% cotton, wax-resist print"
+  },
+  {
+    "id": "hf-p02",
+    "title": "Indigo Shweshwe Cotton, per Metre",
+    "description": "The classic South African printed cotton, in deep indigo scattered with fine white motifs. A crisp hand that softens with washing, suited to dresses, skirts and traditional occasion wear.",
+    "category": "fabric",
+    "color": "indigo with fine white motifs",
+    "tags": [
+      "shweshwe",
+      "indigo",
+      "cotton",
+      "traditional",
+      "dressmaking",
+      "per metre",
+      "fabric"
+    ],
+    "sizes": [],
+    "list_price": 15,
+    "floor_price": 10,
+    "stock": 18,
+    "rating": 4.8,
+    "reviews": 91,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Fine white motif print",
+      "Crisp, softening hand",
+      "Sold by the metre"
+    ],
+    "materials": "Printed cotton, shweshwe style"
+  },
+  {
+    "id": "hf-p03",
+    "title": "Natural Linen, per Metre",
+    "description": "Woven in a natural oatmeal flax, this linen breathes through the hottest months and presses to a quiet lustre. Cut it into summer suits and dresses, or hem it for table linen.",
+    "category": "fabric",
+    "color": "natural oatmeal",
+    "tags": [
+      "linen",
+      "oatmeal",
+      "summer",
+      "breathable",
+      "dressmaking",
+      "fabric"
+    ],
+    "sizes": [],
+    "list_price": 20,
+    "floor_price": 15,
+    "stock": 3,
+    "rating": 4.6,
+    "reviews": 57,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Breathable pure flax",
+      "Softens with each wash",
+      "Suits, dresses, table linen"
+    ],
+    "materials": "100% woven flax linen"
+  },
+  {
+    "id": "hf-p04",
+    "title": "Super 110s Navy Suiting Wool, per Metre",
+    "description": "A fine Super 110s worsted in deep navy, the same cloth local tailoring houses favour for two-piece suits. Allow 3.2 metres for jacket and trousers; the drape is clean and fluid.",
+    "category": "fabric",
+    "color": "navy",
+    "tags": [
+      "suiting",
+      "wool",
+      "navy",
+      "worsted",
+      "tailoring",
+      "per metre",
+      "fabric"
+    ],
+    "sizes": [],
+    "list_price": 55,
+    "floor_price": 40,
+    "stock": 2,
+    "rating": 4.8,
+    "reviews": 66,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Super 110s worsted",
+      "3.2 m for a two-piece",
+      "Tailor's choice cloth"
+    ],
+    "materials": "Super 110s worsted wool"
+  },
+  {
+    "id": "hf-p05",
+    "title": "Charcoal Worsted Suiting, per Metre",
+    "description": "A hard-wearing charcoal worsted with a fine, even twill, made for daily wear. Cut it into office suits and trousers that hold their line from first fitting through years of service.",
+    "category": "fabric",
+    "color": "charcoal grey",
+    "tags": [
+      "suiting",
+      "charcoal",
+      "grey",
+      "worsted",
+      "trousers",
+      "office",
+      "fabric"
+    ],
+    "sizes": [],
+    "list_price": 45,
+    "floor_price": 30,
+    "stock": 23,
+    "rating": 4.6,
+    "reviews": 42,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Hard-wearing daily twill",
+      "Holds a pressed line",
+      "Suits and trousers"
+    ],
+    "materials": "Worsted wool twill"
+  },
+  {
+    "id": "hf-p06",
+    "title": "White Cotton Poplin Shirting, per Metre",
+    "description": "A crisp white poplin woven to a fine, close weave, pressing sharply and holding a collar's shape. The dependable choice for shirts, school uniforms and church whites, sold by the metre.",
+    "category": "fabric",
+    "color": "white",
+    "tags": [
+      "poplin",
+      "white",
+      "shirting",
+      "cotton",
+      "school",
+      "uniform",
+      "fabric"
+    ],
+    "sizes": [],
+    "list_price": 10,
+    "floor_price": 8,
+    "stock": 21,
+    "rating": 4.3,
+    "reviews": 19,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Crisp, close weave",
+      "Presses to a sharp finish",
+      "Shirts and uniforms"
+    ],
+    "materials": "100% cotton poplin"
+  },
+  {
+    "id": "hf-p07",
+    "title": "Silk Satin Lining, per Metre",
+    "description": "A smooth silk satin in deep burgundy, woven to slide cleanly over shirt cuffs and knitwear. The finishing touch inside jackets and dresses, adding weight and a quiet flash of colour.",
+    "category": "lining",
+    "color": "burgundy",
+    "tags": [
+      "lining",
+      "silk",
+      "satin",
+      "burgundy",
+      "jacket",
+      "dressmaking"
+    ],
+    "sizes": [],
+    "list_price": 10,
+    "floor_price": 8,
+    "stock": 6,
+    "rating": 4.3,
+    "reviews": 24,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Slides over cuffs",
+      "Deep burgundy sheen",
+      "Jackets and dresses"
+    ],
+    "materials": "100% silk satin"
+  },
+  {
+    "id": "hf-p08",
+    "title": "Horn Buttons, Set of 12",
+    "description": "Twelve buttons cut from dark brown horn, each showing its own subtle grain. Eight sized for a jacket front, four smaller for the cuffs; a considered finish to any tailored piece.",
+    "category": "notions",
+    "color": "dark brown horn",
+    "tags": [
+      "buttons",
+      "horn",
+      "notions",
+      "tailoring",
+      "dark brown",
+      "set"
+    ],
+    "sizes": [],
+    "list_price": 10,
+    "floor_price": 8,
+    "stock": 19,
+    "rating": 4.3,
+    "reviews": 89,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Genuine horn, varied grain",
+      "Eight front, four cuff",
+      "Jacket-ready set"
+    ],
+    "materials": "Genuine dark brown horn"
+  },
+  {
+    "id": "hf-p09",
+    "title": "Polyester Thread Pack, 12 Spools",
+    "description": "Twelve spools of all-purpose polyester thread in assorted colours, spun strong enough for machine and hand sewing alike. A working drawer's worth of everyday shades, matched to the cloths we stock.",
+    "category": "notions",
+    "color": "assorted colours",
+    "tags": [
+      "thread",
+      "polyester",
+      "sewing",
+      "notions",
+      "spools"
+    ],
+    "sizes": [],
+    "list_price": 5,
+    "floor_price": 4,
+    "stock": 7,
+    "rating": 4.3,
+    "reviews": 15,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Twelve assorted spools",
+      "Machine and hand sewing",
+      "Strong all-purpose thread"
+    ],
+    "materials": "All-purpose polyester thread"
+  },
+  {
+    "id": "hf-p10",
+    "title": "Fusible Interfacing, 5 m Roll",
+    "description": "A five-metre roll of white fusible interfacing that bonds cleanly with a hot iron, giving collars, cuffs and facings their structure. Cut what you need; the roll keeps the rest crisp.",
+    "category": "notions",
+    "color": "white",
+    "tags": [
+      "interfacing",
+      "fusible",
+      "notions",
+      "collars",
+      "sewing",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 15,
+    "floor_price": 10,
+    "stock": 19,
+    "rating": 4.7,
+    "reviews": 16,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Five-metre roll",
+      "Irons on cleanly",
+      "Collars, cuffs, facings"
+    ],
+    "materials": "White fusible interfacing"
+  }
+]

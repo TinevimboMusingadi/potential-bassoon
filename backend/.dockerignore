@@ -1,0 +1,14 @@
+# Used when building with backend/ as the context. The Render/compose build uses the REPO ROOT as
+# context; the Dockerfile COPYs only backend/requirements.txt, backend/app and data/shops, so nothing
+# below can reach the image either way (see NOTES-PLATFORM.md for an optional root .dockerignore).
+.venv/
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+blobs/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/

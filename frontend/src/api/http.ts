@@ -28,7 +28,10 @@ async function request<T>(
   schema: z.ZodType<T>,
   init?: RequestInit & { allow404?: boolean },
 ): Promise<T | null> {
+  // At build time a sleeping API must not stall `next build` (B10): give up quickly, callers fall back.
+  const building = process.env.NEXT_PHASE === "phase-production-build";
   const res = await fetch(`${apiUrl}${path}`, {
+    ...(building ? { signal: AbortSignal.timeout(20_000) } : {}),
     ...init,
     headers: { Accept: "application/json", ...init?.headers },
     next: { revalidate: 30 },

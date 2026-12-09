@@ -1,0 +1,320 @@
+[
+  {
+    "id": "pw-p01",
+    "title": "AMOLED Fitness Smartwatch",
+    "description": "A bright AMOLED display set in a lightweight aluminium case, with continuous heart rate, SpO2 and GPS tracking. The battery runs ten days between charges — enough for a full training block.",
+    "category": "smartwatch",
+    "color": "black",
+    "tags": [
+      "smartwatch",
+      "fitness",
+      "gps",
+      "black",
+      "training",
+      "everyday",
+      "watch"
+    ],
+    "sizes": [
+      "S/M",
+      "M/L"
+    ],
+    "list_price": 170,
+    "floor_price": 115,
+    "stock": 6,
+    "rating": 4.8,
+    "reviews": 151,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Ten-day battery life",
+      "AMOLED touch display",
+      "Heart rate and SpO2"
+    ],
+    "materials": "Aluminium case, fluoroelastomer strap"
+  },
+  {
+    "id": "pw-p02",
+    "title": "Rugged Outdoor GPS Watch",
+    "description": "Built for the Matopos: a fibre-reinforced polymer case, multi-band GPS that holds a fix under rock and canopy, and a 21-day battery. Water rated to 100 metres for river crossings and sudden rain.",
+    "category": "smartwatch",
+    "color": "olive green",
+    "tags": [
+      "hiking",
+      "outdoor",
+      "gps",
+      "rugged",
+      "olive green",
+      "adventure",
+      "watch",
+      "smartwatch"
+    ],
+    "sizes": [],
+    "list_price": 320,
+    "floor_price": 245,
+    "stock": 20,
+    "rating": 4.2,
+    "reviews": 51,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Multi-band GPS accuracy",
+      "21-day battery life",
+      "100 m water rating"
+    ],
+    "materials": "Fibre-reinforced polymer case, silicone strap"
+  },
+  {
+    "id": "pw-p03",
+    "title": "Slim Fitness Band",
+    "description": "A slim silicone band that tracks steps, sleep and heart rate without weighing on the wrist. Fourteen days per charge means you can wear it through the week and forget the cable.",
+    "category": "fitness band",
+    "color": "rose pink",
+    "tags": [
+      "fitness band",
+      "sleep",
+      "steps",
+      "rose pink",
+      "slim",
+      "everyday"
+    ],
+    "sizes": [],
+    "list_price": 55,
+    "floor_price": 40,
+    "stock": 12,
+    "rating": 4.4,
+    "reviews": 20,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Fourteen-day battery",
+      "Sleep and heart tracking",
+      "Featherlight on the wrist"
+    ],
+    "materials": "Soft-touch silicone, polycarbonate body"
+  },
+  {
+    "id": "pw-p04",
+    "title": "Kids' GPS Tracker Watch",
+    "description": "A soft silicone watch that shows your child's location on your phone, with an SOS button and two-way calls over a SIM. Made for the school run and the walk home.",
+    "category": "smartwatch",
+    "color": "sky blue",
+    "tags": [
+      "kids",
+      "gps",
+      "safety",
+      "sky blue",
+      "school",
+      "tracker",
+      "watch",
+      "smartwatch"
+    ],
+    "sizes": [],
+    "list_price": 90,
+    "floor_price": 65,
+    "stock": 9,
+    "rating": 4.6,
+    "reviews": 19,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Live GPS location",
+      "One-press SOS button",
+      "Two-way calls via SIM"
+    ],
+    "materials": "Food-grade silicone strap, polycarbonate shell"
+  },
+  {
+    "id": "pw-p05",
+    "title": "Smart Ring Sleep Tracker",
+    "description": "A matte titanium ring, barely there on the finger, that logs sleep stages and heart rate through the night. Six days to a charge, topped up while you shower.",
+    "category": "smart ring",
+    "color": "matte titanium",
+    "tags": [
+      "smart ring",
+      "sleep",
+      "titanium",
+      "recovery",
+      "minimalist",
+      "night"
+    ],
+    "sizes": [
+      "Size 8",
+      "Size 9",
+      "Size 10",
+      "Size 11"
+    ],
+    "list_price": 250,
+    "floor_price": 170,
+    "stock": 24,
+    "rating": 4.8,
+    "reviews": 42,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Sleep stage tracking",
+      "Six-day battery life",
+      "Matte titanium shell"
+    ],
+    "materials": "Matte titanium shell, resin inner band"
+  },
+  {
+    "id": "pw-p06",
+    "title": "Open-Ear Sports Headphones",
+    "description": "Open-ear buds that rest outside the canal, keeping traffic and training partners audible on the road. Sweat-proof and rated for eight hours, with a wraparound arc that stays put.",
+    "category": "headphones",
+    "color": "graphite",
+    "tags": [
+      "running",
+      "open-ear",
+      "headphones",
+      "sweat-proof",
+      "audio"
+    ],
+    "sizes": [],
+    "list_price": 105,
+    "floor_price": 76,
+    "stock": 5,
+    "rating": 4.8,
+    "reviews": 28,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Open-ear road safety",
+      "Eight-hour battery",
+      "Sweat-proof construction"
+    ],
+    "materials": "Nickel-titanium arc, sweat-proof polymer"
+  },
+  {
+    "id": "pw-p07",
+    "title": "Bluetooth Item Tracker Tags, 2-Pack",
+    "description": "Two white tags that slip onto keys, luggage or a school bag and ring from your phone when they wander. Coin-cell batteries run about a year, then swap out in seconds.",
+    "category": "tracker",
+    "color": "white",
+    "tags": [
+      "tracker",
+      "keys",
+      "luggage",
+      "white",
+      "everyday carry",
+      "bluetooth"
+    ],
+    "sizes": [],
+    "list_price": 30,
+    "floor_price": 20,
+    "stock": 13,
+    "rating": 4.6,
+    "reviews": 33,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "One-year coin-cell battery",
+      "Rings from your phone",
+      "Pack of two"
+    ],
+    "materials": "Impact-resistant polymer shell, CR2032 cell"
+  },
+  {
+    "id": "pw-p08",
+    "title": "Silicone Sport Band",
+    "description": "A teal silicone strap in a soft-touch finish, cut to fit both 20 and 22 mm quick-release lugs. Rinse it after a sweaty session; it dries in minutes.",
+    "category": "strap",
+    "color": "teal",
+    "tags": [
+      "strap",
+      "silicone",
+      "teal",
+      "quick-release",
+      "sport",
+      "watch band"
+    ],
+    "sizes": [
+      "20 mm",
+      "22 mm"
+    ],
+    "list_price": 10,
+    "floor_price": 8,
+    "stock": 19,
+    "rating": 4.6,
+    "reviews": 34,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "20 and 22 mm lugs",
+      "Quick-release spring bars",
+      "Rinse-and-go silicone"
+    ],
+    "materials": "Soft-touch silicone, stainless steel pins"
+  },
+  {
+    "id": "pw-p09",
+    "title": "Woven Nylon Loop Strap",
+    "description": "A tightly woven nylon loop in sand and olive, breathable enough for Bulawayo's hotter months. The hook-and-loop closure adjusts in one pull and holds steady through a long day.",
+    "category": "strap",
+    "color": "sand and olive stripe",
+    "tags": [
+      "strap",
+      "nylon",
+      "breathable",
+      "sand",
+      "olive",
+      "summer"
+    ],
+    "sizes": [
+      "20 mm",
+      "22 mm"
+    ],
+    "list_price": 15,
+    "floor_price": 10,
+    "stock": 14,
+    "rating": 4.6,
+    "reviews": 46,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Breathable woven nylon",
+      "One-pull adjustment",
+      "Hot-weather comfort"
+    ],
+    "materials": "Woven nylon, hook-and-loop closure"
+  },
+  {
+    "id": "pw-p10",
+    "title": "Magnetic Charging Dock",
+    "description": "A compact white dock that snaps magnetically onto the watch case, wired with a braided USB-C cable. Keep one at the office and travel without the nightly cable hunt.",
+    "category": "accessory",
+    "color": "white",
+    "tags": [
+      "charger",
+      "dock",
+      "travel",
+      "white",
+      "accessory",
+      "usb-c"
+    ],
+    "sizes": [],
+    "list_price": 15,
+    "floor_price": 11,
+    "stock": 2,
+    "rating": 4.6,
+    "reviews": 60,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Magnetic snap-on alignment",
+      "Braided USB-C cable",
+      "Desk or travel size"
+    ],
+    "materials": "Matte polycarbonate, braided USB-C cable"
+  }
+]

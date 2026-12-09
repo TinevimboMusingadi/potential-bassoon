@@ -1,0 +1,316 @@
+[
+  {
+    "id": "rh-p01",
+    "title": "Body Wave Human Hair Bundles, 3 x 18-inch",
+    "description": "Three 18-inch wefts of 100% human hair in natural black, the wave soft and defined. Dyeable and heat-friendly, with cuticles aligned to resist shedding; cared for well, it holds its pattern for a year.",
+    "category": "hair",
+    "color": "natural black",
+    "tags": [
+      "human hair",
+      "body wave",
+      "bundles",
+      "natural black",
+      "sew-in",
+      "dyeable",
+      "hair"
+    ],
+    "sizes": [
+      "14-inch",
+      "18-inch",
+      "22-inch"
+    ],
+    "list_price": 210,
+    "floor_price": 165,
+    "stock": 5,
+    "rating": 4.9,
+    "reviews": 149,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "100% human hair",
+      "Dyeable and heat-friendly",
+      "Lasts a year with care"
+    ],
+    "materials": "100% human hair, aligned cuticles"
+  },
+  {
+    "id": "rh-p02",
+    "title": "Knotless Braids Styling Session",
+    "description": "A four-to-five-hour knotless session at our Avondale studio, braiding hair included. Finished at mid-back length with tension-free roots, comfortable from the first day and neat for six weeks or more.",
+    "category": "service",
+    "color": "n/a",
+    "tags": [
+      "knotless braids",
+      "salon service",
+      "protective style",
+      "avondale",
+      "harare",
+      "service"
+    ],
+    "sizes": [],
+    "list_price": 80,
+    "floor_price": 55,
+    "stock": 5,
+    "rating": 4.4,
+    "reviews": 13,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Braiding hair included",
+      "Tension-free knotless roots",
+      "Mid-back length finish"
+    ],
+    "materials": "Braiding hair included"
+  },
+  {
+    "id": "rh-p03",
+    "title": "Lace Front Bob Wig, 12-inch",
+    "description": "A 12-inch blunt bob in natural black, cut on 13x4 HD lace and pre-plucked for a believable hairline. The glueless cap sits securely with combs and an elastic band, on in minutes, off at night.",
+    "category": "wig",
+    "color": "natural black",
+    "tags": [
+      "lace front",
+      "bob wig",
+      "glueless",
+      "hd lace",
+      "natural black",
+      "everyday",
+      "wig"
+    ],
+    "sizes": [],
+    "list_price": 145,
+    "floor_price": 100,
+    "stock": 8,
+    "rating": 4.5,
+    "reviews": 55,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "13x4 HD lace",
+      "Pre-plucked natural hairline",
+      "Glueless, secure fit"
+    ],
+    "materials": "13x4 HD lace, adjustable glueless cap"
+  },
+  {
+    "id": "rh-p04",
+    "title": "Pre-Stretched Braiding Hair, Pack",
+    "description": "Pre-stretched braiding fibre in jet black, soft and itch-free against the scalp. Seals cleanly with a hot-water set; three packs cover a full head of knotless or box braids.",
+    "category": "hair",
+    "color": "jet black",
+    "tags": [
+      "braiding hair",
+      "pre-stretched",
+      "jet black",
+      "itch-free",
+      "hot water set",
+      "hair"
+    ],
+    "sizes": [
+      "Colour 1",
+      "Colour 1B",
+      "Colour 27"
+    ],
+    "list_price": 5,
+    "floor_price": 4,
+    "stock": 2,
+    "rating": 4.7,
+    "reviews": 25,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Itch-free fibre",
+      "Hot-water sealable ends",
+      "Three packs per head"
+    ],
+    "materials": "Pre-stretched synthetic braiding fibre"
+  },
+  {
+    "id": "rh-p05",
+    "title": "Marula and Shea Hair Butter",
+    "description": "A whipped butter of cold-pressed Zimbabwean marula oil and shea, made to seal moisture into curls, twists and relaxed lengths. Work through damp mid-lengths and ends, or smooth onto twists before bed.",
+    "category": "hair care",
+    "color": "cream",
+    "tags": [
+      "marula oil",
+      "shea butter",
+      "moisture",
+      "natural hair",
+      "sealant",
+      "hair care",
+      "cream"
+    ],
+    "sizes": [],
+    "list_price": 10,
+    "floor_price": 8,
+    "stock": 5,
+    "rating": 4.8,
+    "reviews": 22,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Zimbabwean marula oil",
+      "Seals in moisture",
+      "For curls and twists"
+    ],
+    "materials": "Cold-pressed marula oil, shea butter"
+  },
+  {
+    "id": "rh-p06",
+    "title": "Baobab Oil Hair and Body Serum",
+    "description": "Cold-pressed from Zimbabwean baobab seed, this golden oil absorbs fast without a trace of grease. Smooth a few drops through ends for shine, or over damp skin after a shower.",
+    "category": "hair care",
+    "color": "golden",
+    "tags": [
+      "baobab oil",
+      "serum",
+      "shine",
+      "hair and body",
+      "lightweight",
+      "hair care",
+      "golden"
+    ],
+    "sizes": [],
+    "list_price": 15,
+    "floor_price": 10,
+    "stock": 11,
+    "rating": 4.3,
+    "reviews": 71,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Cold-pressed baobab oil",
+      "Light, non-greasy finish",
+      "Hair and body use"
+    ],
+    "materials": "Cold-pressed baobab oil"
+  },
+  {
+    "id": "rh-p07",
+    "title": "Edge Control Gel",
+    "description": "A clear styling gel with a firm, flexible hold that lays edges and tames flyaways without flaking or white residue. Holds through Harare afternoons; brushes out cleanly at the end of the day.",
+    "category": "hair care",
+    "color": "clear",
+    "tags": [
+      "edge control",
+      "gel",
+      "strong hold",
+      "no flaking",
+      "slick styles",
+      "hair care",
+      "clear"
+    ],
+    "sizes": [],
+    "list_price": 10,
+    "floor_price": 8,
+    "stock": 20,
+    "rating": 4.4,
+    "reviews": 72,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Strong, flexible hold",
+      "No flaking or residue",
+      "Clear glossy finish"
+    ],
+    "materials": "Water-based clear gel"
+  },
+  {
+    "id": "rh-p08",
+    "title": "Satin-Lined Sleep Bonnet",
+    "description": "A lilac sleep bonnet with a smooth satin lining and soft, adjustable band, cut generously to sit over braids, curls and rollers without pulling. Wear nightly to keep styles fresh and frizz down.",
+    "category": "accessory",
+    "color": "lilac",
+    "tags": [
+      "satin bonnet",
+      "sleep protection",
+      "braids",
+      "curls",
+      "lilac",
+      "accessory"
+    ],
+    "sizes": [],
+    "list_price": 10,
+    "floor_price": 8,
+    "stock": 22,
+    "rating": 4.8,
+    "reviews": 49,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Satin-lined protection",
+      "Fits braids and curls",
+      "Adjustable, non-slip band"
+    ],
+    "materials": "Satin lining, elastic band"
+  },
+  {
+    "id": "rh-p09",
+    "title": "Ionic Hair Dryer with Diffuser",
+    "description": "A 2000 W ionic dryer in matte black, with three heat settings and a cool shot to set the style. The deep diffuser dries curls gently and frizz-free; a concentrator nozzle smooths for sleek blow-dries.",
+    "category": "styling tool",
+    "color": "matte black",
+    "tags": [
+      "ionic dryer",
+      "diffuser",
+      "curls",
+      "blow-dry",
+      "matte black",
+      "styling tool"
+    ],
+    "sizes": [],
+    "list_price": 65,
+    "floor_price": 50,
+    "stock": 24,
+    "rating": 4.7,
+    "reviews": 72,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "2000 W ionic motor",
+      "Curl-friendly diffuser",
+      "Three heat settings"
+    ],
+    "materials": "Matte black finish, ionic motor"
+  },
+  {
+    "id": "rh-p10",
+    "title": "Gel Nail Kit with UV Lamp",
+    "description": "A compact gel kit in white and nude pink, with a UV lamp, base and top coats and a set of everyday polishes. Everything needed for a chip-resistant gel manicure at home, in about an hour.",
+    "category": "nails",
+    "color": "white and nude pink",
+    "tags": [
+      "gel nails",
+      "uv lamp",
+      "home manicure",
+      "nude pink",
+      "nail kit",
+      "nails",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 40,
+    "floor_price": 30,
+    "stock": 21,
+    "rating": 4.5,
+    "reviews": 49,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "UV lamp included",
+      "Chip-resistant gel finish",
+      "Base and top coats"
+    ],
+    "materials": "Gel polish, UV lamp, applicators"
+  }
+]

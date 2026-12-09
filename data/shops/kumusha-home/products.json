@@ -1,0 +1,309 @@
+[
+  {
+    "id": "kh-p01",
+    "title": "3 kVA Hybrid Solar Inverter",
+    "description": "A pure sine wave hybrid inverter that draws from solar, battery and grid to run lights, television, fridge and laptops through load-shedding. Installation booking across Mutare and Harare is included.",
+    "category": "inverter",
+    "color": "white and grey",
+    "tags": [
+      "inverter",
+      "hybrid",
+      "solar",
+      "load-shedding",
+      "backup",
+      "installation",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 1150,
+    "floor_price": 885,
+    "stock": 3,
+    "rating": 4.8,
+    "reviews": 135,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Runs fridge, TV and laptops",
+      "Installation booking included, Mutare and Harare",
+      "Pure sine wave output"
+    ],
+    "materials": "Powder-coated steel chassis, aluminium heatsink"
+  },
+  {
+    "id": "kh-p02",
+    "title": "5 kWh Lithium Battery Pack",
+    "description": "Built on prismatic LiFePO4 cells with an integrated battery management system, rated for 6,000 cycles of daily use. Wall-mountable and matched to the 3 kVA hybrid inverter for whole-house backup.",
+    "category": "battery",
+    "color": "white",
+    "tags": [
+      "lithium",
+      "lifepo4",
+      "battery",
+      "storage",
+      "backup",
+      "5kwh",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 1850,
+    "floor_price": 1450,
+    "stock": 24,
+    "rating": 4.3,
+    "reviews": 69,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "6,000-cycle LiFePO4 cells",
+      "Pairs with 3 kVA inverter",
+      "Integrated battery management system"
+    ],
+    "materials": "Prismatic LiFePO4 cells, steel enclosure"
+  },
+  {
+    "id": "kh-p03",
+    "title": "Solar Home Lighting Kit, 4 Bulbs",
+    "description": "Four LED bulbs on a compact solar panel with lithium storage, lighting a small house for up to eight hours after dark. A USB port keeps phones charged when the grid is down.",
+    "category": "solar kit",
+    "color": "black and white",
+    "tags": [
+      "solar",
+      "lighting",
+      "kit",
+      "led",
+      "load-shedding",
+      "usb",
+      "solar kit",
+      "black"
+    ],
+    "sizes": [],
+    "list_price": 75,
+    "floor_price": 55,
+    "stock": 24,
+    "rating": 4.6,
+    "reviews": 27,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Eight hours of light",
+      "USB phone charging built in",
+      "Lights four rooms at once"
+    ],
+    "materials": "LED bulbs, lithium pack, solar panel"
+  },
+  {
+    "id": "kh-p04",
+    "title": "Rechargeable Solar Lantern",
+    "description": "A green-cased lantern with a rechargeable battery and solar top-up, bright enough for a room and gentle enough for the veranda. Made for load-shedding nights, trips to kumusha and camping.",
+    "category": "lantern",
+    "color": "green and white",
+    "tags": [
+      "lantern",
+      "rechargeable",
+      "solar",
+      "camping",
+      "load-shedding",
+      "portable",
+      "green"
+    ],
+    "sizes": [],
+    "list_price": 25,
+    "floor_price": 18,
+    "stock": 13,
+    "rating": 4.7,
+    "reviews": 18,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Charges by sun or USB",
+      "Carry handle for travel",
+      "No candles or paraffin"
+    ],
+    "materials": "ABS housing, LED panel, lithium cell"
+  },
+  {
+    "id": "kh-p05",
+    "title": "1.5 L Countertop Blender",
+    "description": "A 1.5 litre glass jug on a stainless steel base with a motor strong enough for maheu, smoothies and homemade peanut butter. Two speeds and a pulse setting keep control in hand.",
+    "category": "blender",
+    "color": "black and stainless steel",
+    "tags": [
+      "blender",
+      "kitchen",
+      "maheu",
+      "smoothies",
+      "countertop",
+      "glass",
+      "black"
+    ],
+    "sizes": [],
+    "list_price": 70,
+    "floor_price": 50,
+    "stock": 2,
+    "rating": 4.2,
+    "reviews": 38,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Handles maheu and nut butters",
+      "1.5 litre glass jug",
+      "Pulse setting for control"
+    ],
+    "materials": "Glass jug, stainless steel blades"
+  },
+  {
+    "id": "kh-p06",
+    "title": "Two-Plate Electric Stove",
+    "description": "A compact white hotplate pair sized for small kitchens and inverter power, drawing gently enough to run on the 3 kVA hybrid system. Cast plates heat evenly and wipe clean after use.",
+    "category": "stove",
+    "color": "white",
+    "tags": [
+      "stove",
+      "electric",
+      "hotplate",
+      "inverter-friendly",
+      "kitchen",
+      "compact",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 65,
+    "floor_price": 50,
+    "stock": 14,
+    "rating": 4.4,
+    "reviews": 27,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Runs on 3 kVA inverter",
+      "Two cast iron plates",
+      "Independent heat controls"
+    ],
+    "materials": "Cast iron plates, enamelled steel housing"
+  },
+  {
+    "id": "kh-p07",
+    "title": "1.7 L Cordless Kettle",
+    "description": "A 1.7 litre kettle in brushed stainless steel with a cordless jug that lifts from its base for pouring. Rapid boil element and automatic shut-off make tea runs quick and safe.",
+    "category": "kettle",
+    "color": "brushed steel",
+    "tags": [
+      "kettle",
+      "stainless steel",
+      "cordless",
+      "fast boil",
+      "kitchen",
+      "tea"
+    ],
+    "sizes": [],
+    "list_price": 35,
+    "floor_price": 25,
+    "stock": 3,
+    "rating": 4.6,
+    "reviews": 44,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Auto shut-off on boil",
+      "Cordless lift-off jug",
+      "1.7 litre capacity"
+    ],
+    "materials": "Brushed stainless steel, concealed element"
+  },
+  {
+    "id": "kh-p08",
+    "title": "260 L Upright Fridge-Freezer",
+    "description": "A 260 litre silver fridge-freezer with an inverter compressor that runs quietly and sips power, holding its cold for ten hours when the grid fails. Sized for family kitchens and load-shedding.",
+    "category": "fridge",
+    "color": "silver",
+    "tags": [
+      "fridge",
+      "freezer",
+      "inverter compressor",
+      "load-shedding",
+      "260l"
+    ],
+    "sizes": [],
+    "list_price": 940,
+    "floor_price": 635,
+    "stock": 7,
+    "rating": 4.7,
+    "reviews": 75,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Ten hours of cold hold",
+      "Quiet, efficient inverter compressor",
+      "260 litres, family sized"
+    ],
+    "materials": "Inverter compressor, toughened glass shelving"
+  },
+  {
+    "id": "kh-p09",
+    "title": "200 L Chest Freezer",
+    "description": "A 200 litre chest freezer in white with a thick insulated lid that holds its cold through extended load-shedding. Deep enough for bulk meat and vegetables, at home or in a tuck-shop.",
+    "category": "freezer",
+    "color": "white",
+    "tags": [
+      "freezer",
+      "chest freezer",
+      "tuck-shop",
+      "storage",
+      "load-shedding",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 700,
+    "floor_price": 480,
+    "stock": 4,
+    "rating": 4.9,
+    "reviews": 31,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Holds cold through load-shedding",
+      "200 litres of storage",
+      "Counter-balanced hinged lid"
+    ],
+    "materials": "Thick foam insulation, powder-coated steel"
+  },
+  {
+    "id": "kh-p10",
+    "title": "16-inch Rechargeable Fan",
+    "description": "A 16-inch white fan with a rechargeable battery that runs for six hours off its charge, keeping bedrooms bearable through October heat and load-shedding evenings. Three speeds and an adjustable head.",
+    "category": "fan",
+    "color": "white",
+    "tags": [
+      "fan",
+      "rechargeable",
+      "portable",
+      "summer",
+      "load-shedding",
+      "16-inch",
+      "white"
+    ],
+    "sizes": [],
+    "list_price": 80,
+    "floor_price": 58,
+    "stock": 15,
+    "rating": 4.2,
+    "reviews": 47,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Six hours on battery",
+      "Three speeds, adjustable tilt",
+      "Charges while mains power lasts"
+    ],
+    "materials": "ABS blades, rechargeable lead-acid battery"
+  }
+]

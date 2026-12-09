@@ -1,0 +1,317 @@
+[
+  {
+    "id": "bm-p01",
+    "title": "2017 Hybrid City Hatchback",
+    "description": "A duty-paid Japanese import with verified 68,000 km and a hybrid drivetrain returning around 25 km per litre. Pearl silver paint has been machine-polished, and the service history is complete.",
+    "category": "car",
+    "color": "pearl silver",
+    "tags": [
+      "hybrid",
+      "hatchback",
+      "pearl silver",
+      "japanese import",
+      "city car",
+      "economical",
+      "vehicle",
+      "car"
+    ],
+    "sizes": [],
+    "list_price": 18500,
+    "floor_price": 12300,
+    "stock": 6,
+    "rating": 4.7,
+    "reviews": 94,
+    "image": "images/p01.webp",
+    "thumb": "images/p01_thumb.webp",
+    "hero": true,
+    "highlights": [
+      "Duty paid, papers ready",
+      "68,000 km, verified",
+      "25 km per litre"
+    ],
+    "materials": "Petrol-electric hybrid, pearl silver metallic"
+  },
+  {
+    "id": "bm-p02",
+    "title": "2016 Compact 5-Door Hatchback",
+    "description": "A 1.3-litre five-door import in deep wine red, showing 82,000 km on a verified odometer. Inexpensive to run and insure, it suits daily Harare commuting and weekend errands alike.",
+    "category": "car",
+    "color": "wine red",
+    "tags": [
+      "hatchback",
+      "wine red",
+      "compact",
+      "13 litre",
+      "city car",
+      "economical",
+      "vehicle",
+      "car"
+    ],
+    "sizes": [],
+    "list_price": 15300,
+    "floor_price": 11900,
+    "stock": 2,
+    "rating": 4.7,
+    "reviews": 57,
+    "image": "images/p02.webp",
+    "thumb": "images/p02_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "1.3 L, low running costs",
+      "82,000 km, inspected",
+      "Five doors, easy parking"
+    ],
+    "materials": "Steel body, wine red metallic paint"
+  },
+  {
+    "id": "bm-p03",
+    "title": "2021 Double-Cab 4x4 Pickup",
+    "description": "A 2.4-litre diesel double cab with genuine 4x4 and 54,000 km, ready for farm tracks and school runs alike. White paint and a load-liner bed have been detailed before handover.",
+    "category": "car",
+    "color": "white",
+    "tags": [
+      "pickup",
+      "double cab",
+      "4x4",
+      "diesel",
+      "white",
+      "workhorse",
+      "vehicle",
+      "car"
+    ],
+    "sizes": [],
+    "list_price": 76000,
+    "floor_price": 54500,
+    "stock": 12,
+    "rating": 4.3,
+    "reviews": 74,
+    "image": "images/p03.webp",
+    "thumb": "images/p03_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "2.4 L diesel, 4x4",
+      "54,000 km, serviced",
+      "Farm and town ready"
+    ],
+    "materials": "Diesel double cab, white paintwork"
+  },
+  {
+    "id": "bm-p04",
+    "title": "Test Drive Booking, 45 Minutes",
+    "description": "An accompanied 45-minute route from Borrowdale to Sam Levy's and back, chosen for its mix of hill, traffic and open road. The fee is credited in full against any purchase.",
+    "category": "service",
+    "color": "n/a",
+    "tags": [
+      "test drive",
+      "booking",
+      "service",
+      "harare",
+      "accompanied",
+      "borrowdale"
+    ],
+    "sizes": [],
+    "list_price": 5,
+    "floor_price": 4,
+    "stock": 6,
+    "rating": 4.9,
+    "reviews": 88,
+    "image": "images/p04.webp",
+    "thumb": "images/p04_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "45 minutes, accompanied",
+      "Borrowdale to Sam Levy's",
+      "Fee credited on purchase"
+    ],
+    "materials": "Accompanied service; no materials"
+  },
+  {
+    "id": "bm-p05",
+    "title": "Vehicle Reservation Deposit, Refundable",
+    "description": "A refundable deposit that holds your chosen vehicle for seven days while finance, insurance and independent inspection are arranged. Should the inspection raise a fault, the full amount is returned.",
+    "category": "service",
+    "color": "n/a",
+    "tags": [
+      "reservation",
+      "deposit",
+      "refundable",
+      "vehicle hold",
+      "service",
+      "inspection"
+    ],
+    "sizes": [],
+    "list_price": 85,
+    "floor_price": 62,
+    "stock": 10,
+    "rating": 4.4,
+    "reviews": 46,
+    "image": "images/p05.webp",
+    "thumb": "images/p05_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Holds any car 7 days",
+      "Refundable if inspection fails",
+      "Written receipt issued"
+    ],
+    "materials": "Refundable service; no materials"
+  },
+  {
+    "id": "bm-p06",
+    "title": "Full HD Front and Rear Dashcam",
+    "description": "Front and rear cameras recording in 1080p with night vision, saving footage on a continuous loop to a microSD card. Discreet enough to leave fitted, and provides clear evidence for insurers.",
+    "category": "dashcam",
+    "color": "black",
+    "tags": [
+      "dashcam",
+      "1080p",
+      "night vision",
+      "loop recording",
+      "insurance",
+      "black"
+    ],
+    "sizes": [],
+    "list_price": 85,
+    "floor_price": 62,
+    "stock": 6,
+    "rating": 4.8,
+    "reviews": 11,
+    "image": "images/p06.webp",
+    "thumb": "images/p06_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "1080p front and rear",
+      "Night vision, loop recording",
+      "Clear evidence for insurers"
+    ],
+    "materials": "ABS housing, microSD storage"
+  },
+  {
+    "id": "bm-p07",
+    "title": "All-Season Tyre 175/65 R15",
+    "description": "An all-season tyre in 175/65 R15, sized for most city hatchbacks, with a silica-rich compound that grips in both summer rain and dry heat. Fitting and balancing are included.",
+    "category": "tyre",
+    "color": "black",
+    "tags": [
+      "tyre",
+      "17565 r15",
+      "all-season",
+      "hatchback",
+      "fitting included",
+      "black",
+      "tire"
+    ],
+    "sizes": [
+      "175/65 R14",
+      "175/65 R15",
+      "185/65 R15"
+    ],
+    "list_price": 90,
+    "floor_price": 70,
+    "stock": 11,
+    "rating": 4.3,
+    "reviews": 85,
+    "image": "images/p07.webp",
+    "thumb": "images/p07_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Fits most city hatchbacks",
+      "Fitting and balancing included",
+      "All-season silica compound"
+    ],
+    "materials": "Silica-rich rubber compound, steel-belted"
+  },
+  {
+    "id": "bm-p08",
+    "title": "Portable Jump Starter and Power Bank",
+    "description": "A lithium jump starter with clamp leads that will turn over a 2.0-litre petrol engine, then slip into the glovebox. USB outputs let it double as a phone power bank.",
+    "category": "accessory",
+    "color": "black and red",
+    "tags": [
+      "jump starter",
+      "power bank",
+      "lithium",
+      "emergency",
+      "portable",
+      "black and red",
+      "accessory"
+    ],
+    "sizes": [],
+    "list_price": 90,
+    "floor_price": 70,
+    "stock": 20,
+    "rating": 4.7,
+    "reviews": 39,
+    "image": "images/p08.webp",
+    "thumb": "images/p08_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Starts 2.0 L petrol",
+      "Doubles as power bank",
+      "Supplied with carry case"
+    ],
+    "materials": "Lithium polymer cell, rubberised casing"
+  },
+  {
+    "id": "bm-p09",
+    "title": "Fitted Seat Covers, Full Set",
+    "description": "A full set of machine-washable covers in hard-wearing charcoal polyester, finished with red contrast stitching and cut to fit most hatchbacks and sedans. They protect original upholstery from sun and daily wear.",
+    "category": "accessory",
+    "color": "charcoal with red stitching",
+    "tags": [
+      "seat covers",
+      "charcoal",
+      "red stitching",
+      "polyester",
+      "washable",
+      "interior",
+      "accessory"
+    ],
+    "sizes": [],
+    "list_price": 55,
+    "floor_price": 40,
+    "stock": 5,
+    "rating": 4.5,
+    "reviews": 92,
+    "image": "images/p09.webp",
+    "thumb": "images/p09_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Machine-washable, full set",
+      "Charcoal with red stitching",
+      "Fits hatchbacks and sedans"
+    ],
+    "materials": "Washable polyester, contrast stitching"
+  },
+  {
+    "id": "bm-p10",
+    "title": "ZRP Roadside Safety Kit",
+    "description": "The kit Zimbabwe Republic Police roadblocks expect: two warning triangles, a reflective vest and a serviceable fire extinguisher, packed in a compact orange bag. Keep it under a seat and drive reassured.",
+    "category": "accessory",
+    "color": "red and orange",
+    "tags": [
+      "zrp",
+      "safety kit",
+      "warning triangles",
+      "reflective vest",
+      "fire extinguisher",
+      "roadblock",
+      "accessory",
+      "red"
+    ],
+    "sizes": [],
+    "list_price": 35,
+    "floor_price": 25,
+    "stock": 13,
+    "rating": 4.3,
+    "reviews": 63,
+    "image": "images/p10.webp",
+    "thumb": "images/p10_thumb.webp",
+    "hero": false,
+    "highlights": [
+      "Triangles, vest, extinguisher",
+      "Meets ZRP roadblock checks",
+      "Compact storage bag"
+    ],
+    "materials": "Reflective fabric, steel extinguisher body"
+  }
+]
