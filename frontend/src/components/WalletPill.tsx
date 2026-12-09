@@ -2,10 +2,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Lock } from "lucide-react";
 import { RollingNumber } from "@/components/agent/RollingNumber";
+import { isMockApi } from "@/api/config";
 import { cn, formatAit } from "@/lib/utils";
 import { useNetMonitor } from "@/net/network";
 import { useRealtimeBoot } from "@/realtime/connection";
 import { useRealtime } from "@/realtime/store";
+import { useHydrated } from "@/visuals/env";
 
 /**
  * Wallet balance from the event store (`wallet.updated`); shows escrow held when non-zero.
@@ -15,13 +17,18 @@ import { useRealtime } from "@/realtime/store";
 export function WalletPill({ balance: fallback = 1000, className }: { balance?: number; className?: string }) {
   useRealtimeBoot("phone");
   useNetMonitor();
-  const wallet = useRealtime((s) => s.wallet);
+  const storeWallet = useRealtime((s) => s.wallet);
+  // The store can be filled before this hydrates (streamed pages): read it only after hydration (#418).
+  const hydrated = useHydrated();
+  const wallet = hydrated ? storeWallet : null;
   const balance = wallet?.balance ?? fallback;
   const held = wallet?.held ?? 0;
+  // Real mode: don't flash the demo default before the real balance arrives.
+  const pending = !isMockApi && !wallet;
   return (
     <div
       data-agent-id="wallet"
-      aria-label={`Wallet balance ${formatAit(balance)} AIT${held ? `, ${formatAit(held)} held in escrow` : ""}`}
+      aria-label={pending ? "Wallet" : `Wallet balance ${formatAit(balance)} AIT${held ? `, ${formatAit(held)} held in escrow` : ""}`}
       className={cn(
         "inline-flex h-9 items-center gap-2 rounded-full border border-border bg-surface pl-2 pr-3.5 text-[13px] text-fg",
         className,
@@ -33,7 +40,11 @@ export function WalletPill({ balance: fallback = 1000, className }: { balance?: 
       >
         AI
       </span>
-      <RollingNumber value={balance} className="font-medium" />
+      {pending ? (
+        <span aria-hidden className="shimmer inline-block h-3 w-10 rounded-full bg-surface-2" />
+      ) : (
+        <RollingNumber value={balance} className="font-medium" />
+      )}
       <span className="text-muted">AIT</span>
       <AnimatePresence initial={false}>
         {held > 0 && (

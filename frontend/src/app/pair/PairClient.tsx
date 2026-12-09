@@ -1,11 +1,13 @@
 "use client";
-import { ArrowLeft, ArrowRight, MonitorSmartphone, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, MonitorSmartphone } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiUrl, isMockApi } from "@/api/config";
 import { Wordmark } from "@/components/Wordmark";
 import { Button } from "@/components/ui/button";
-import { authHeaders, getAuth } from "@/realtime/session";
+import { getAuth } from "@/realtime/session";
+import { useHydrated } from "@/visuals/env";
+import { PairPanel } from "./PairPanel";
 
 const STORAGE_KEY = "musika-auth";
 
@@ -21,7 +23,7 @@ async function errorOf(res: Response, fallback: string) {
  * → {token, room}). `as="stage"`: enter the code, store the session, open /stage.
  * `as="phone"`: show a fresh code for the projector to enter.
  */
-export function PairClient({ as }: { as: "stage" | "phone" }) {
+export function PairClient({ as, code }: { as: "stage" | "phone"; code?: string }) {
   return (
     <div className="dark min-h-dvh bg-bg text-fg">
       <div className="mx-auto flex min-h-dvh max-w-[720px] flex-col px-6 py-8">
@@ -41,7 +43,7 @@ export function PairClient({ as }: { as: "stage" | "phone" }) {
           </Link>
         </div>
         <div className="flex flex-1 flex-col justify-center py-16">
-          {isMockApi ? <MockNote /> : as === "phone" ? <PhoneCode /> : <StageEnter />}
+          {isMockApi ? <MockNote /> : as === "phone" ? <PhoneCode /> : <StageEnter initial={code} />}
         </div>
       </div>
     </div>
@@ -65,8 +67,10 @@ function MockNote() {
   );
 }
 
-function StageEnter() {
-  const [code, setCode] = useState("");
+function StageEnter({ initial }: { initial?: string }) {
+  const [code, setCode] = useState(initial ?? "");
+  // localStorage is only readable after hydration (#418)
+  const hydrated = useHydrated();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = async (c: string) => {
@@ -88,6 +92,14 @@ function StageEnter() {
       setBusy(false);
     }
   };
+  // /pair?code=123456 (the phone's QR): pair straight away
+  const autoSubmitted = useRef(false);
+  useEffect(() => {
+    if (initial && !autoSubmitted.current) {
+      autoSubmitted.current = true;
+      void submit(initial);
+    }
+  }, [initial]);
   return (
     <form
       onSubmit={(e) => {
@@ -127,7 +139,7 @@ function StageEnter() {
           </span>
         )}
       </div>
-      {getAuth() && (
+      {hydrated && getAuth() && (
         <p className="mt-10 text-[14px] text-muted">
           This browser is already signed in.{" "}
           <Link href="/stage" className="text-fg underline underline-offset-4">
@@ -140,56 +152,14 @@ function StageEnter() {
 }
 
 function PhoneCode() {
-  const [code, setCode] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const make = useCallback(async () => {
-    setError(null);
-    setCode(null);
-    if (!getAuth()) {
-      setError("signin");
-      return;
-    }
-    try {
-      const res = await fetch(`${apiUrl}/auth/pair/new`, {
-        method: "POST",
-        headers: { Accept: "application/json", ...authHeaders() },
-      });
-      if (!res.ok) throw new Error(await errorOf(res, "Couldn't make a code. Try again."));
-      setCode(((await res.json()) as { code: string }).code);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }, []);
-  useEffect(() => void make(), [make]);
-  const host = typeof window !== "undefined" ? window.location.host : "";
   return (
     <div>
       <p className="eyebrow mb-3">Pair a screen</p>
-      <h1 className="font-display text-[48px] leading-[1.05]">Show your agent on the big screen.</h1>
-      <p className="mt-4 max-w-[520px] text-[17px] text-muted">
-        On the projector, open <span className="font-mono text-fg">{host}/pair</span> and enter this code. The screen
-        then follows your agent: what it browses, and every negotiation, out loud.
+      <h1 className="font-display text-[44px] leading-[1.05] sm:text-[56px]">Show your agent on the big screen.</h1>
+      <p className="mb-10 mt-4 max-w-[520px] text-[17px] text-muted">
+        The projector mirrors your agent: what it browses, and every negotiation, out loud.
       </p>
-      {error === "signin" ? (
-        <Button asChild size="lg" className="mt-10">
-          <Link href="/login?next=/pair?as=phone">Sign in first</Link>
-        </Button>
-      ) : error ? (
-        <p role="alert" className="mt-10 text-danger">
-          {error}
-        </p>
-      ) : (
-        <p
-          data-agent-id="pair-code-display"
-          className="mt-10 font-mono text-[72px] font-medium tracking-[0.25em] text-fg"
-          aria-live="polite"
-        >
-          {code ?? "······"}
-        </p>
-      )}
-      <Button variant="secondary" size="sm" className="mt-6" onClick={() => void make()}>
-        <RefreshCw /> New code
-      </Button>
+      <PairPanel />
     </div>
   );
 }

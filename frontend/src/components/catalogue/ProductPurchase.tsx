@@ -6,7 +6,18 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Orb } from "@/visuals/Orb";
 
-export function ProductPurchase({ productId, sizes, stock }: { productId: string; sizes: string[]; stock?: number }) {
+export function ProductPurchase({
+  productId,
+  sizes,
+  stock,
+  agentName,
+}: {
+  productId: string;
+  sizes: string[];
+  stock?: number;
+  /** the shop agent your agent will haggle with ("Negotiate with Tendai") */
+  agentName?: string;
+}) {
   const [size, setSize] = useState<string | null>(sizes.length === 1 ? sizes[0] : null);
   const [added, setAdded] = useState(false);
   const soldOut = stock === 0;
@@ -48,7 +59,7 @@ export function ProductPurchase({ productId, sizes, stock }: { productId: string
             data-agent-id="negotiate-cta"
           >
             <Orb size={18} still />
-            Ask my agent to negotiate
+            {agentName ? `Negotiate with ${agentName}` : "Ask my agent to negotiate"}
           </Link>
         </Button>
         <Button
@@ -63,7 +74,9 @@ export function ProductPurchase({ productId, sizes, stock }: { productId: string
           {soldOut ? "Sold out" : added ? "Added to bag" : "Add to bag"}
         </Button>
         <p className="text-center text-[13px] text-muted">
-          Your agent opens below list price and never pays without your approval.
+          {agentName
+            ? `Your agent haggles with ${agentName} below list price, and never pays without your approval.`
+            : "Your agent opens below list price and never pays without your approval."}
         </p>
       </div>
     </div>

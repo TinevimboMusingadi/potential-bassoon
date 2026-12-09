@@ -4,8 +4,11 @@ import { ChevronDown, Mic, MonitorSmartphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PairPanel } from "@/app/pair/PairPanel";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { formatAit } from "@/lib/utils";
 import { selectActiveNegotiation, selectPendingApproval, useRealtime } from "@/realtime/store";
+import { useHydrated } from "@/visuals/env";
 import { useGhostStatus } from "@/visuals/ghost/ghost";
 import { LiveNegotiationTheatre } from "@/visuals/live/LiveTheatre";
 import { AgentOrb } from "@/visuals/orb/AgentOrb";
@@ -32,9 +35,14 @@ const LINGER_MS = 9000;
  */
 export function AgentDock() {
   const pathname = usePathname();
-  const nego = useRealtime(selectActiveNegotiation);
-  const pending = useRealtime(selectPendingApproval);
-  const driving = useGhostStatus((s) => s.running);
+  // Live state comes from the realtime store, which may fill before this hydrates (#418).
+  const hydrated = useHydrated();
+  const storeNego = useRealtime(selectActiveNegotiation);
+  const storePending = useRealtime(selectPendingApproval);
+  const storeDriving = useGhostStatus((s) => s.running);
+  const nego = hydrated ? storeNego : undefined;
+  const pending = hydrated ? storePending : undefined;
+  const driving = hydrated && storeDriving;
   const narrow = useNarrow();
   const live = nego?.status === "live" ? nego : undefined;
 
@@ -112,15 +120,22 @@ export function AgentDock() {
             <Mic className="size-4" strokeWidth={2} />
           </span>
         </Link>
-        <Link
-          href="/pair?as=phone"
-          data-agent-id="pair-screen"
-          aria-label="Pair a screen (show the agent on a projector)"
-          title="Pair a screen"
-          className="glass pointer-events-auto grid size-[52px] place-items-center rounded-full border border-border text-muted shadow-pop transition-colors hover:text-fg"
-        >
-          <MonitorSmartphone className="size-[18px]" strokeWidth={1.75} />
-        </Link>
+        <Sheet>
+          <SheetTrigger
+            data-agent-id="pair-screen"
+            aria-label="Pair a screen (show the agent on a projector)"
+            title="Pair a screen"
+            className="glass pointer-events-auto grid size-[52px] place-items-center rounded-full border border-border text-muted shadow-pop transition-colors hover:text-fg"
+          >
+            <MonitorSmartphone className="size-[18px]" strokeWidth={1.75} />
+          </SheetTrigger>
+          <SheetContent side="bottom" title="Pair a screen" className="mx-auto w-full max-w-[640px] sm:bottom-4 sm:rounded-[24px] sm:border">
+            <div className="no-scrollbar overflow-y-auto px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-2">
+              <h2 className="mb-6 font-display text-[32px] leading-[1.05] text-fg">Show your agent on the big screen.</h2>
+              <PairPanel compact />
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </motion.div>
   );

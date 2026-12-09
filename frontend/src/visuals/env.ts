@@ -42,6 +42,20 @@ export function useMounted() {
   return m;
 }
 
+const noopSubscribe = () => () => undefined;
+/**
+ * false during SSR and the hydration pass, true afterwards (and immediately for components mounted
+ * later, so there is no flash on client navigation). Gate anything read from localStorage, the
+ * realtime store or `window` with it to avoid hydration error #418.
+ */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
+
 /**
  * "Lite" visuals: reduced motion OR low-data mode. Motion becomes fades, the orb becomes the static CSS orb.
  */

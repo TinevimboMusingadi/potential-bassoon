@@ -1,7 +1,7 @@
 import { ArrowRight, Mic, Plus, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import type * as React from "react";
-import { api } from "@/api";
+import { loadCatalogue } from "@/api/catalogue";
 import type { ProductCard as ProductCardT, ShopSummary } from "@/api/types";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WalletPill } from "@/components/WalletPill";
@@ -88,7 +88,7 @@ function BothThemes({ children, className }: { children: React.ReactNode; classN
 }
 
 export default async function DesignPage() {
-  const [shops, products] = await Promise.all([api.getShops(), api.searchProducts()]);
+  const { shops, products } = await loadCatalogue(); // never fails the build (B10)
   const shop = shops[0] ?? SAMPLE_SHOP;
   const product = products.find((p) => p.hero) ?? products[0] ?? SAMPLE_PRODUCT;
 

@@ -1,10 +1,11 @@
-import { ArrowLeft, Check, Clock, Ruler, Truck } from "lucide-react";
+import { ArrowLeft, Check, Clock, Mic, Ruler, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api } from "@/api";
+import { safeStaticParams } from "@/api/catalogue";
 import { SectionHeading } from "@/components/SectionHeading";
-import { AgentChip } from "@/components/catalogue/AgentChip";
 import { Gallery } from "@/components/catalogue/Gallery";
 import { Price } from "@/components/catalogue/Price";
 import { ProductGrid } from "@/components/catalogue/ProductGrid";
@@ -12,12 +13,14 @@ import { ProductPurchase } from "@/components/catalogue/ProductPurchase";
 import { Rating } from "@/components/catalogue/Rating";
 import { FadeIn } from "@/components/motion/Stagger";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { sentenceCase, titleCase } from "@/lib/utils";
 
 export const revalidate = 60;
 
+/** Pre-render the headline products; the rest (and everything, if the API is asleep at build) render on demand (B10). */
 export async function generateStaticParams() {
-  return (await api.searchProducts()).map((p) => ({ id: p.id }));
+  return safeStaticParams(async () => (await api.searchProducts()).map((p) => ({ id: p.id })));
 }
 
 type Props = { params: Promise<{ id: string }> };
@@ -50,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
         )}
       </div>
 
-      <div className="grid gap-8 md:grid-cols-12 md:gap-12 lg:gap-16">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12 lg:gap-16">
         <FadeIn className="md:col-span-7">
           <Gallery
             images={product.images.length ? product.images : product.image_url ? [product.image_url] : []}
@@ -64,13 +67,14 @@ export default async function ProductPage({ params }: Props) {
         <FadeIn delay={0.06} className="px-5 md:col-span-5 md:px-0">
           <div className="md:sticky md:top-24">
             {shop && (
-              <Link href={`/shop/${shop.slug}`} data-agent-id={`shop-${shop.slug}`} className="inline-flex">
-                <AgentChip
-                  name={shop.name}
-                  title={`${shop.agent.name}, ${shop.agent.title}`}
-                  avatar={shop.agent.avatar_url}
-                  tint={shop.theme_color}
-                />
+              <Link
+                href={`/shop/${shop.slug}`}
+                data-agent-id={`shop-${shop.slug}`}
+                className="inline-flex max-w-full items-center gap-2 text-[13px] text-muted hover:text-fg"
+              >
+                <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: shop.theme_color }} />
+                <span className="truncate">{shop.name}</span>
+                {shop.city && <span className="hidden sm:inline">· {shop.city}</span>}
               </Link>
             )}
             <h1
@@ -80,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
               {product.title}
             </h1>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Price amount={product.price} className="text-[26px] font-medium text-fg" />
+              <Price amount={product.price} usd="auto" className="text-[26px] font-medium text-fg" usdClassName="text-[15px]" />
               <Rating value={product.rating} reviews={product.reviews} />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -93,8 +97,38 @@ export default async function ProductPage({ params }: Props) {
               <p className="mt-6 text-[15px] leading-relaxed text-muted">{product.description}</p>
             )}
 
-            <div className="mt-8 border-t border-border pt-8">
-              <ProductPurchase productId={product.id} sizes={product.sizes} stock={product.stock} />
+            {shop && (
+              <div
+                data-agent-id={`product-agent-${shop.slug}`}
+                className="mt-8 flex items-center gap-4 rounded-[var(--radius-card)] border border-border bg-surface p-3 pr-4 shadow-card"
+              >
+                <span
+                  className="relative size-16 shrink-0 overflow-hidden rounded-[14px] bg-surface-2"
+                  style={{ boxShadow: `0 0 0 2px var(--surface), 0 0 0 3.5px ${shop.theme_color}` }}
+                >
+                  {shop.agent.avatar_url && (
+                    <Image src={shop.agent.avatar_url} alt="" fill sizes="64px" className="object-cover object-[50%_20%]" />
+                  )}
+                  <span aria-hidden className="absolute bottom-1 right-1 size-2.5 rounded-full border-2 border-surface bg-success" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-fg">{shop.agent.name}</span>
+                  <span className="block truncate text-[13px] text-muted">
+                    {shop.agent.title} · {shop.name}
+                  </span>
+                </span>
+                <Button asChild variant="secondary" size="sm" className="shrink-0">
+                  <Link href={`/agent?shop=${shop.slug}`} data-agent-id={`talk-${shop.slug}`}>
+                    <Mic />
+                    <span className="hidden sm:inline">Talk to</span>
+                    {shop.agent.name}
+                  </Link>
+                </Button>
+              </div>
+            )}
+
+            <div className="mt-6 border-t border-border pt-8">
+              <ProductPurchase productId={product.id} sizes={product.sizes} stock={product.stock} agentName={shop?.agent.name} />
             </div>
 
             {(product.highlights?.length || product.materials) && (

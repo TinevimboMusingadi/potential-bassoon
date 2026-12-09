@@ -4,6 +4,7 @@
  */
 import "server-only";
 import { api } from "@/api";
+import { isBuildPhase } from "@/api/catalogue";
 import type { ProductCard } from "@/api/types";
 import type { CommerceSeed, OwnerShop } from "./types";
 
@@ -24,7 +25,12 @@ export async function getCommerceSeed(): Promise<CommerceSeed> {
   const [cards, shops] = await Promise.all([
     Promise.all(SEED_PRODUCT_IDS.map((id) => api.getProduct(id))),
     api.getShops(),
-  ]);
+  ]).catch((e: Error) => {
+    // B10: a sleeping API must not fail `next build`; pages hydrate their data at runtime.
+    if (!isBuildPhase()) throw e;
+    console.warn(`[commerce] API unreachable at build time; empty seed. (${e.message})`);
+    return [[], []] as [Awaited<ReturnType<typeof api.getProduct>>[], Awaited<ReturnType<typeof api.getShops>>];
+  });
   const products: Record<string, ProductCard> = {};
   for (const p of cards) {
     if (!p) continue;
