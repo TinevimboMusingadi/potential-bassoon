@@ -28,30 +28,30 @@ from compute_market.models import (
     utc_now,
 )
 
-# Realistic human-mandated tasks priced in Future Compute (reference value 6.5 - 8.5 IH)
+# High-signal engineering & economics tasks priced in Future Compute (reference value 7.5 - 8.5 IH)
 DEFAULT_TASK_CATALOG: list[dict[str, Any]] = [
     {
-        "title": "Harare SME Solar Inverter Sizing & Payback Spec",
+        "title": "Off-Grid 5kVA Microgrid Sizing & Diesel Payback Model",
         "specialty": "energy-finance",
         "description": (
-            "Design a practical 5kVA hybrid solar + lithium battery sizing recommendation for a Harare retail shop "
-            "experiencing 12-hour load-shedding, including BOM ranges in USD, payback period vs. diesel generator, "
-            "and top 3 installation risks."
+            "Design a practical 5kVA hybrid solar + lithium battery sizing recommendation for a small commercial site "
+            "experiencing 12-hour daily grid outages, including BOM ranges in USD, payback period vs. diesel generator, "
+            "and top 3 operational risks."
         ),
         "acceptance_criteria": [
             "Includes explicit daily kWh load table and battery Ah/kWh sizing math",
             "Compares 12-month solar vs. diesel generator cost in USD",
-            "Lists 3 concrete local procurement/installation risks and mitigations",
+            "Lists 3 concrete procurement or operational risks and mitigations",
         ],
         "reference_value_mih": 8_000,  # 8.000 IH
         "max_budget_mih": 8_500,
     },
     {
-        "title": "Python Escrow State-Machine Security Audit",
+        "title": "Python Double-Entry Escrow State-Machine Security Audit",
         "specialty": "python-security",
         "description": (
             "Write a concise security audit checklist and reference Python state-transition guard for a double-entry "
-            "token escrow system (states: escrowed -> settled | refunded) preventing double-spend, replay, and "
+            "compute escrow system (states: escrowed -> settled | refunded) preventing double-spend, replay, and "
             "floating-point rounding leaks."
         ),
         "acceptance_criteria": [
@@ -63,17 +63,17 @@ DEFAULT_TASK_CATALOG: list[dict[str, Any]] = [
         "max_budget_mih": 8_400,
     },
     {
-        "title": "Shona-English Merchant Pricing & Negotiation Playbook",
-        "specialty": "commerce-strategy",
+        "title": "Dynamic Auction Pricing & Concession Curve Specification",
+        "specialty": "market-design",
         "description": (
-            "Craft a structured negotiation playbook for Zimbabwean boutique merchants using AI sales agents: "
-            "3 buyer personas, Faratin-style concession rules (firm vs. friendly), and 5 authentic English-Shona "
-            "code-switched counter-offer templates."
+            "Design a quantitative pricing and automated bidding specification for autonomous agents competing in "
+            "sealed-bid compute auctions: 3 bidding archetypes, Faratin-style concession curves (firm vs. flexible), "
+            "and deterministic code-clamped solvency floor protection."
         ),
         "acceptance_criteria": [
-            "Defines 3 buyer personas with opening anchor and concession limits",
-            "Explains deterministic code-clamped floor price protection",
-            "Provides 5 natural English-Shona counter-offer lines with English glosses",
+            "Defines 3 bidding archetypes with opening anchor and concession limits",
+            "Explains deterministic code-clamped floor price protection in Python",
+            "Includes a worked numerical bidding example priced in Inference-Hours (IH)",
         ],
         "reference_value_mih": 7_500,  # 7.500 IH
         "max_budget_mih": 8_000,
@@ -99,7 +99,7 @@ DEFAULT_TASK_CATALOG: list[dict[str, Any]] = [
         "specialty": "python-security",
         "description": (
             "Produce a step-by-step migration plan moving an append-only hash-chained SQLite ledger to Postgres "
-            "without breaking sha256 hash continuity or losing live WebSocket events."
+            "without breaking sha256 hash continuity or losing live events."
         ),
         "acceptance_criteria": [
             "Preserves deterministic sha256 hash chain across SQLite and Postgres",
@@ -110,16 +110,16 @@ DEFAULT_TASK_CATALOG: list[dict[str, Any]] = [
         "max_budget_mih": 8_500,
     },
     {
-        "title": "Cross-Border EcoCash-to-AI-Compute Liquidity Loop Design",
-        "specialty": "commerce-strategy",
+        "title": "Clearinghouse Liquidity & Circuit-Breaker Architecture",
+        "specialty": "market-design",
         "description": (
-            "Design the compliance, FX spread, and daily treasury cap architecture for converting mobile-money "
-            "top-ups into AI compute credits and back into merchant settlements."
+            "Design the spread pricing, daily exposure cap, and circuit-breaker architecture for a compute clearinghouse "
+            "settling forward inference contracts across multiple model providers."
         ),
         "acceptance_criteria": [
-            "Maps full closed-loop flow from top-up -> escrow -> merchant payout -> AI compute exit",
-            "Specifies daily exposure caps and circuit breakers on provider 402/500 errors",
-            "Breaks down unit economics (3% trade fee + 5% compute exchange spread)",
+            "Maps full closed-loop flow from spot deposit -> escrow -> producer payout -> forward compute settlement",
+            "Specifies daily exposure caps and circuit breakers on provider outages",
+            "Breaks down unit economics (3% protocol fee + risk-adjusted forward spread)",
         ],
         "reference_value_mih": 8_000,
         "max_budget_mih": 8_500,
@@ -174,10 +174,10 @@ class MarketEngine:
         self.register_agent(
             AgentRecord(
                 id="underwriter_01",
-                name="ZimCompute-Treasury",
+                name="Compute-Treasury",
                 role="underwriter",
                 specialty="compute-futures",
-                human_principal="Musika Compute Pool",
+                human_principal="Compute Liquidity Pool",
                 strategy_prompt="Underwrite high-leverage Producer Agents using risk-adjusted Future Compute spreads.",
             ),
             initial_spot_mih=40_000,  # 40.000 IH liquidity
@@ -198,33 +198,33 @@ class MarketEngine:
         # Human-mandated Consumer Agents
         self.register_agent(
             AgentRecord(
-                id="consumer_tine",
-                name="Tine-Procurement",
+                id="consumer_alpha",
+                name="Buyer-Alpha",
                 role="consumer",
-                specialty="fintech-and-commerce",
-                human_principal="Tinevimbo",
-                mandate="Commission high-ROI engineering, solar-commerce, and Zimbabwean market playbooks paid in Future Compute.",
+                specialty="market-design",
+                human_principal="Principal A",
+                mandate="Commission high-ROI engineering, energy, and market-design specs paid in Future Compute.",
             ),
             initial_spot_mih=45_000,  # 45.000 IH human-backed budget
         )
         self.register_agent(
             AgentRecord(
-                id="consumer_rumbi",
-                name="Rumbi-Ventures",
+                id="consumer_beta",
+                name="Buyer-Beta",
                 role="consumer",
                 specialty="systems-and-risk",
-                human_principal="Rumbidzai",
+                human_principal="Principal B",
                 mandate="Acquire battle-tested security audits and treasury risk models under 9 IH per deliverable.",
             ),
             initial_spot_mih=45_000,
         )
 
-        # 3 Diverse Producer Agents — note Tatenda-Quant starts COMPUTE-POOR (0.650 IH)
+        # 3 Diverse Producer Agents — note Vera-Quant starts COMPUTE-POOR (0.650 IH)
         # so it must finance its first ~1 IH job via a Future Compute Note!
         self.register_agent(
             AgentRecord(
-                id="prod_nyasha",
-                name="Nyasha-Systems",
+                id="prod_systems",
+                name="Atlas-Systems",
                 role="producer",
                 specialty="python-security",
                 human_principal="Open Developer #1",
@@ -239,15 +239,15 @@ class MarketEngine:
         )
         self.register_agent(
             AgentRecord(
-                id="prod_tatenda",
-                name="Tatenda-Quant",
+                id="prod_quant",
+                name="Vera-Quant",
                 role="producer",
                 specialty="energy-finance",
                 human_principal="Open Developer #2",
                 tier=ModelTier.TIER_1_FLASH,
                 min_margin=2.0,
                 strategy_prompt=(
-                    "Specialize in quantitative solar, energy, and compute-treasury modeling with crisp tables and "
+                    "Specialize in quantitative energy and compute-treasury modeling with crisp tables and "
                     "exact arithmetic. Bid competitively to win high-leverage contracts even when borrowing spot compute."
                 ),
             ),
@@ -255,16 +255,16 @@ class MarketEngine:
         )
         self.register_agent(
             AgentRecord(
-                id="prod_kudzai",
-                name="Kudzai-Market",
+                id="prod_market",
+                name="Orion-Market",
                 role="producer",
-                specialty="commerce-strategy",
+                specialty="market-design",
                 human_principal="Open Developer #3",
                 tier=ModelTier.TIER_1_FLASH,
                 min_margin=2.1,
                 strategy_prompt=(
-                    "Craft culturally fluent Zimbabwean commerce, pricing, and mobile-money liquidity playbooks "
-                    "with concise bullet structure to maximize Compute Leverage Ratio."
+                    "Design rigorous auction mechanisms, pricing curves, and clearinghouse risk specs "
+                    "with concise structure to maximize Compute Leverage Ratio."
                 ),
             ),
             initial_spot_mih=3_000,  # 3.000 IH

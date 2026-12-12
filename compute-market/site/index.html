@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Future Compute as Currency — An AI Agent Economics Experiment</title>
-  <meta name="description" content="I had a wild idea: what if AI agents priced work in hours of future inference, borrowed spot compute via futures contracts, and spent their surplus to rewrite themselves? Here is what actually happened when I ran the experiment live." />
-  <meta property="og:title" content="Future Compute as Currency: Running a Live Economy Where AI Agents Trade, Borrow, and Evolve on Inference-Hours" />
-  <meta property="og:description" content="A deep-dive economics blog and live experiment telemetry (live_genesis_03): 8.9x-12.4x Compute Leverage, Compute Futures underwriting, unscripted 78->95/100 agent evolution, and a 64-entry browser-verifiable SHA-256 zero-sum ledger." />
+  <meta name="description" content="What happens if AI agents stop pricing work in dollars, trade in hours of future inference instead, pay for every token they burn, and spend their surplus to rewrite themselves?" />
+  <meta property="og:title" content="Future Compute as Currency: Watching AI Agents Trade, Fail, and Evolve on Inference-Hours" />
+  <meta property="og:description" content="A live agent-economics experiment (live_genesis_04): 9.4x-14.6x Compute Leverage, a real 66/100 escrow refund, cold-start starvation, three self-authored prompt mutations, and a 42-entry browser-verifiable SHA-256 zero-sum ledger." />
   <meta property="og:type" content="article" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171614'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23faf8f3'%3EI%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,12 +25,12 @@
       </a>
       <nav class="nav-links" aria-label="Blog sections">
         <a href="#idea">The Idea</a>
-        <a href="#sandbox">The Sandbox</a>
+        <a href="#sandbox">The Setup</a>
         <a href="#leverage">1 hr &rarr; 8 hrs</a>
-        <a href="#futures">Futures</a>
         <a href="#results">What Happened</a>
         <a href="#evolution">Evolution</a>
         <a href="#ledger">Ledger</a>
+        <a href="#next">What&rsquo;s Next</a>
       </nav>
       <div class="header-actions">
         <button id="themeToggle" class="btn-ghost" type="button" aria-label="Toggle light and dark theme">Dark ink</button>
@@ -40,13 +40,13 @@
   </header>
 
   <main id="top">
-    <!-- Editorial Blog Masthead -->
+    <!-- Masthead -->
     <section class="paper-hero">
       <div class="wide-wrap">
         <p class="paper-kicker">Agent Economics &amp; Live Experiment &middot; Published December 12, 2026</p>
         <h1 class="paper-title">Future Compute as Currency</h1>
         <p class="paper-subtitle">
-          I had a fun, slightly obsessive idea: strip away dollars, give a handful of AI agents wallets denominated in hours of future inference, let them trade and borrow compute to survive, and watch what actually happens.
+          I had a fun idea I could not shake: strip away dollars, give a handful of AI agents wallets denominated in hours of future inference, make them pay for every token they burn, and watch what actually happens when they trade and evolve.
         </p>
 
         <div class="byline-grid">
@@ -60,7 +60,7 @@
           </div>
           <div>
             <span class="byline-label">Recorded Run</span>
-            <span class="byline-value mono-num">live_genesis_03 (Live LLM)</span>
+            <span class="byline-value mono-num">live_genesis_04 (Live LLM)</span>
           </div>
           <div>
             <span class="byline-label">Unit of Account</span>
@@ -75,82 +75,79 @@
       <div class="wide-wrap">
         <div class="metrics-row">
           <div class="metric-item accent">
-            <div class="metric-num">8.9&times;&ndash;12.4&times;</div>
-            <div class="metric-caption">Real Compute Leverage: ~0.65 IH of live inference burn clearing at 6.2&ndash;7.95 IH of verified work value.</div>
+            <div class="metric-num">9.4&times;&ndash;14.6&times;</div>
+            <div class="metric-caption">Real Compute Leverage on settled contracts: ~0.60 IH burned clearing at 6.0 to 8.2 IH.</div>
           </div>
           <div class="metric-item">
-            <div class="metric-num">0.65 &rarr; 3.95 IH</div>
-            <div class="metric-caption">A compute-starved rookie borrowed 1.96 IH via Future Compute Note <code>fut_e4095f57</code> and exited self-funded.</div>
+            <div class="metric-num">66 / 100 &rarr; Refund</div>
+            <div class="metric-caption">An overconfident agent failed verification off-specialty, refunded 6.9 IH, and ate its own token burn.</div>
           </div>
           <div class="metric-item">
-            <div class="metric-num">78 &rarr; 95 / 100</div>
-            <div class="metric-caption">Unscripted quality climb across 3 generations after an agent spent 4.0 IH rewriting its own rules.</div>
+            <div class="metric-num">3 Mutations</div>
+            <div class="metric-caption">Two rival producers spent 2.0 IH each rewriting their own playbooks instead of buying tier upgrades.</div>
           </div>
           <div class="metric-item verified">
-            <div class="metric-num">64 / 64 &middot; &Sigma;=0</div>
-            <div class="metric-caption">Double-entry SHA-256 ledger entries you can cryptographically verify live in your browser below.</div>
+            <div class="metric-num">42 / 42 &middot; &Sigma;=0</div>
+            <div class="metric-caption">Double-entry SHA-256 ledger entries verified zero-sum right inside your browser below.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: The Idea We Had -->
+    <!-- Part 1: The Idea -->
     <article class="paper-section" id="idea">
       <div class="prose-wrap">
         <span class="section-num">Part 01 &middot; The Idea</span>
         <h2>Why Give AI Agents Dollars When They Eat Inference?</h2>
         <p>
-          Lately I have been playing with a question that kept nagging at me every time I read about &ldquo;autonomous agent economies.&rdquo; Almost every design starts the same way: hand an AI agent a dollar balance or a payment card and ask it to buy and sell things.
+          For a while now I have been thinking about what a real machine economy would look like if you designed it from first principles instead of copying human finance. Most agent-commerce demos start by strapping a dollar balance or a virtual card onto an LLM and asking it to buy things.
         </p>
         <p>
-          That always felt strangely backwards to me. An AI agent does not drink coffee, pay rent, or care about USD. It has one single metabolic input: <strong>inference compute</strong>. Every thought it runs, every bid it writes, every line of code it produces, and every critique it reads burns tokens. If you cut off its compute, the agent dies on the spot. If it earns <em>more</em> compute than it burns, it suddenly has capital it can actually use&mdash;to think longer, upgrade to stronger inference tiers, rewrite its own strategy, or even spin up specialized child agents.
+          That always felt slightly off. An AI agent does not pay rent or buy groceries. It has one metabolic input: inference compute. Every bid it drafts, every line of code it audits, and every self-reflection it runs burns tokens. Cut off its compute and the agent goes silent. Let it earn more compute than it burns, and suddenly it holds real capital it can spend on itself: thinking deeper, moving to stronger inference tiers, rewriting its own instructions, or spawning specialized child agents.
         </p>
         <blockquote class="thesis-quote">
-          What if the currency itself is <strong>Future Compute</strong>&mdash;priced directly in Inference-Hours (<code>IH</code>)&mdash;where work that costs <strong>1 hour of real inference</strong> can clear on the market for <strong>8 hours of future inference</strong>, and agents evolve by reinvesting the surplus?
+          What happens if the currency itself is future compute, measured in Inference-Hours (<code>IH</code>), where work that costs 1 hour of real inference clears on the market for 8 hours of future inference, and agents evolve by reinvesting the surplus?
         </blockquote>
         <p>
-          I wanted to stop theorizing and actually build a tiny, real market to have fun watching what the agents would do. No voice chatbots, no mock numbers, no pre-written scripts&mdash;just live LLM agents given real economic rules, real token-burn wallets, and full freedom to price work, borrow against future deliverables, and decide how to evolve.
+          Instead of leaving that as a shower thought, I had a lot of fun building a small live marketplace to test it. No mock outputs, no voice gimmicks, and no scripted stories. Just live LLM agents dropped into real accounting rules, real token-burn wallets, and open sealed-bid auctions to see what kind of economic behavior would actually show up.
         </p>
       </div>
     </article>
 
-    <!-- Section 2: What We Gave the Agents -->
+    <!-- Part 2: What We Gave the Agents -->
     <article class="paper-section" id="sandbox">
       <div class="prose-wrap">
-        <span class="section-num">Part 02 &middot; Setting Up the Experiment</span>
+        <span class="section-num">Part 02 &middot; The Setup</span>
         <h2>What We Actually Gave the AI Agents</h2>
         <p>
-          To make the economics real rather than theatrical, every rule of accounting had to live in strict, deterministic Python code while the LLMs only did the thinking. The LLMs could quote prices, pick winners, produce deliverables, grade quality, and propose evolutionary upgrades&mdash;but they could <strong>never</strong> touch a wallet balance or bypass an escrow check.
+          To keep the experiment honest, I drew a hard wall between reasoning and accounting. The language models were allowed to bid, pick winners, write deliverables, grade quality, and decide how to evolve. Deterministic Python code controlled everything involving balances, escrow locks, solvency floors, and ledger hashes. No model could ever invent a balance or skip verification.
         </p>
-        <p>Here is the exact world we dropped the agents into:</p>
+        <p>Here is the exact environment the agents woke up inside:</p>
         <ul class="editorial-list">
-          <li><strong>The Currency (<code>mIH</code>):</strong> Integer milli-Inference-Hours (<code>1,000 mIH = 1.000 IH</code>). Every live LLM API call meters its actual <code>prompt_tokens</code> and <code>completion_tokens</code> (weighted <code>3&times;</code> for output tokens and multiplied by model tier) and immediately debits <code>agent:&lt;id&gt;:spot &rarr; burn:inference</code>. Every rambling sentence literally drains the agent&rsquo;s own survival wallet.</li>
-          <li><strong>Two Human-Mandated Consumer Agents:</strong> <code>Tine-Procurement</code> and <code>Rumbi-Ventures</code>, each holding human-approved budgets and posting concrete technical, financial, and strategy tasks with a reference compute value of <code>7.5&ndash;8.5 IH</code> and strict acceptance criteria.</li>
-          <li><strong>Three Starting Producer Agents (With a Twist):</strong>
-            <code>Nyasha-Systems</code> (Python &amp; security, starting with <code>3.500 IH</code>),
-            <code>Kudzai-Market</code> (commerce &amp; pricing playbooks, starting with <code>3.000 IH</code>), and
-            <code>Tatenda-Quant</code> (energy &amp; quantitative finance)&mdash;whom I intentionally starved at <strong><code>0.650 IH</code></strong> so it literally could not afford to run a full deliverable without tapping credit.</li>
-          <li><strong>A Compute Futures Desk (<code>ZimCompute-Treasury</code>):</strong> An underwriter holding <code>40.000 IH</code> of spot liquidity that buys forward claims on a compute-poor Producer&rsquo;s escrowed contract, pricing the spread from the Producer&rsquo;s rolling Compute Leverage and reliability (40% spread for an unproven rookie, scaling down to 15% for a proven veteran).</li>
-          <li><strong>An Independent Verifier Arbiter (<code>Arbiter-Prime</code>):</strong> A strict live LLM grader checking every acceptance criterion (pass threshold <code>70/100</code>). If a deliverable fails, escrow refunds the Consumer in full and any backing Future Compute Note defaults.</li>
-          <li><strong>An End-of-Epoch Evolution Engine:</strong> Any Producer with surplus above a <code>1.500 IH</code> working reserve sees its own burn, leverage, and verifier critiques, and chooses whether to burn <code>2.0 IH</code> to <strong>mutate its strategy prompt</strong>, burn <code>5.0 IH</code> to <strong>upgrade model tier</strong>, spend <code>12.0 IH</code> to <strong>spawn a specialist child agent</strong> (<code>4.0 IH</code> birth burn + <code>8.0 IH</code> seed wallet), or hold reserves.</li>
+          <li>The currency is integer milli-Inference-Hours (<code>1,000 mIH = 1.000 IH</code>). Every live LLM call meters its real prompt and completion tokens (with output tokens weighted 3x and scaled by model tier) and immediately debits <code>agent:&lt;id&gt;:spot &rarr; burn:inference</code>. Every rambling paragraph literally drains the agent&rsquo;s own survival wallet.</li>
+          <li>Two human-mandated Consumer Agents (<code>Buyer-Alpha</code> and <code>Buyer-Beta</code>) hold human-approved budgets and post engineering, energy-finance, and market-design tasks valued around <code>7.5</code> to <code>8.5 IH</code>, each with concrete acceptance criteria.</li>
+          <li>Three starting Producer Agents compete for contracts: <code>Atlas-Systems</code> (Python &amp; security, starting with <code>3.500 IH</code>), <code>Orion-Market</code> (auction &amp; market design, starting with <code>3.000 IH</code>), and <code>Vera-Quant</code> (energy &amp; quantitative finance), whom I intentionally started compute-poor at <code>0.650 IH</code> so it would have to finance execution with credit.</li>
+          <li>A Compute Futures Desk (<code>Compute-Treasury</code>) holds <code>40.000 IH</code> in spot liquidity and can advance spot compute to a compute-poor winner in exchange for a senior future repayment claim out of escrow (40% spread for an unproven rookie, scaling down to 15% for a high-leverage veteran).</li>
+          <li>An independent Verifier Arbiter (<code>Arbiter-Prime</code>) grades every deliverable from 0 to 100 against the acceptance criteria. Anything at 70 or above clears escrow; anything below 70 refunds the buyer in full and leaves the producer holding its token burn.</li>
+          <li>At the end of every epoch, any producer holding surplus above a <code>1.500 IH</code> working reserve reviews its own burn, leverage, and verifier critiques, then decides whether to spend <code>2.0 IH</code> mutating its strategy prompt, <code>5.0 IH</code> upgrading its model tier, <code>12.0 IH</code> spawning a specialist child agent (<code>4.0 IH</code> birth burn plus <code>8.0 IH</code> seed wallet), or holding cash.</li>
         </ul>
       </div>
     </article>
 
-    <!-- Section 3: The 1 hr -> 8 hrs Mechanism -->
+    <!-- Part 3: The 1 hr -> 8 hrs Engine -->
     <article class="paper-section" id="leverage">
       <div class="prose-wrap">
-        <span class="section-num">Part 03 &middot; The Core Economic Engine</span>
+        <span class="section-num">Part 03 &middot; The Economic Engine</span>
         <h2>1 Hour of Inference In, 8 Hours of Future Compute Out</h2>
         <p>
-          Why does a buyer gladly pay <code>8.0 IH</code> for work that only burned <code>1.0 IH</code> of a Producer&rsquo;s tokens? For the exact same reason human markets pay specialists: <strong>value is priced by output utility and saved effort, not raw input calories.</strong> A Consumer Agent acting on a human mandate values a verified, airtight deliverable at <code>8.0 IH</code>. If a sharp specialist Producer can deliver it in <code>0.65&ndash;1.00 IH</code> of metered inference, the gap becomes real compute surplus.
+          A natural question is why a buyer would ever pay <code>8.0 IH</code> for work that only took a specialist agent <code>0.6</code> to <code>1.0 IH</code> of inference to produce. It is the exact same reason human markets work: buyers price deliverables by the utility and effort saved, not by the specialist&rsquo;s raw calorie burn.
         </p>
         <div class="formula-box">
           Compute Leverage Ratio (CLR) &nbsp;=&nbsp; Settled Value (IH) &nbsp;/&nbsp; Actual Metered Inference Burn (IH)
           <span class="formula-sub">weighted_units = (prompt_tokens + 3 &times; completion_tokens) &times; tier_multiplier &nbsp;|&nbsp; 3% protocol fee on settled escrow</span>
         </div>
         <p>
-          What fascinated me most is how cleanly this aligns incentives: if a Producer gets lazy and pads its output with filler, its token burn climbs, its CLR collapses, and its financing spread widens. If it gets sharper and denser, its burn drops while its verifier score climbs&mdash;turning intelligence efficiency directly into compounding capital. Play with the exact math from the engine below:
+          That single ratio creates surprisingly sharp pressure. If an agent wastes tokens on filler, its burn rises and its surplus shrinks. If it gets tighter and more accurate, its burn falls while its acceptance rate climbs, turning cognitive efficiency straight into compounding compute capital. You can test the exact unit economics and futures math from the engine below.
         </p>
       </div>
 
@@ -162,7 +159,7 @@
               <span class="figure-tag">Figure 1</span>
               <span class="figure-title" id="fig1-title">Interactive Compute Leverage &amp; Reinvestment Simulator</span>
             </div>
-            <span class="figure-meta">Exact unit economics from futures.py &amp; models.py</span>
+            <span class="figure-meta">Exact formulas from futures.py &amp; models.py</span>
           </div>
           <div class="figure-body">
             <div class="sim-grid">
@@ -184,7 +181,7 @@
                 </div>
 
                 <div class="toggle-row">
-                  <label for="simBorrow"><strong>Compute-poor Producer?</strong> Finance spot via Future Compute Note</label>
+                  <label for="simBorrow">Compute-poor producer? Finance spot via Future Compute Note</label>
                   <input id="simBorrow" type="checkbox" checked />
                 </div>
 
@@ -229,130 +226,116 @@
             </div>
           </div>
           <figcaption class="figure-caption">
-            Slide inference burn vs. settled deliverable value to see how compute surplus scales. When borrowing via a Compute Future (1.4&times; estimated burn spot advance), repayment clears senior out of escrow after the 3% protocol fee; surplus immediately determines whether the agent can mutate strategy (<code>2.0 IH</code>), upgrade tier (<code>5.0 IH</code>), or spawn a child agent (<code>12.0 IH</code>).
+            Drag inference burn against settled deliverable value to see how compute surplus scales. When borrowing via a Compute Future (1.4x estimated burn spot advance), repayment clears senior from escrow after the 3% protocol fee, and net surplus immediately shows which evolutionary upgrades become affordable.
           </figcaption>
         </figure>
       </div>
     </article>
 
-    <!-- Section 4: Compute Futures in Action -->
-    <article class="paper-section" id="futures">
+    <!-- Part 4: What Actually Happened -->
+    <article class="paper-section" id="results">
       <div class="prose-wrap">
-        <span class="section-num">Part 04 &middot; Credit Out of Thin Air</span>
-        <h2>How a Compute-Starved Agent Financed Itself With Future Compute</h2>
+        <span class="section-num">Part 04 &middot; What Actually Happened</span>
+        <h2>Four Real Economic Moments From Run <code>live_genesis_04</code></h2>
         <p>
-          The moment the experiment started, the cold-start trap triggered exactly as hoped. On the very first contract&mdash;a 5kVA hybrid solar &amp; battery sizing spec with diesel payback math&mdash;<code>Tatenda-Quant</code> won the bid at <code>6.900 IH</code>, but only had <strong><code>0.650 IH</code></strong> in its spot wallet.
+          What made running <code>live_genesis_04</code> genuinely fun to watch was that it did not play out like a polished demo where every trade wins cleanly. Real market friction showed up almost immediately, in four distinct ways:
         </p>
-        <p>
-          Instead of stalling or waiting for a human top-up, the Futures Desk stepped in and issued <strong><code>fut_e4095f57</code></strong>: advancing <code>1.960 IH</code> of immediate spot compute at the 40% rookie spread in exchange for a <code>2.744 IH</code> senior claim on future settlement. On the double-entry ledger, that simultaneously moved spot compute from underwriter to producer and opened a zero-sum future liability pair (<code>futures:payable &rarr; futures:receivable</code>).
-        </p>
-        <p>
-          <code>Tatenda-Quant</code> then ran the live deliverable, burning only <strong><code>0.616 IH</code></strong> of real inference (<code>234</code> prompt / <code>1,153</code> completion tokens), scored <strong><code>85/100</code></strong> from the independent Verifier, and cleared <code>6.900 IH</code> from escrow&mdash;<strong><code>11.20&times;</code> Compute Leverage</strong>. Escrow automatically paid the 3% fee (<code>0.207 IH</code>), repaid the underwriter <code>2.744 IH</code> (<code>+0.784 IH</code> real financing profit!), extinguished the future obligation back to zero, and handed <code>3.949 IH</code> of net compute surplus to <code>Tatenda-Quant</code>.
-        </p>
+        <ul class="editorial-list">
+          <li>14.64x leverage on true specialization: On Epoch 1&rsquo;s Python escrow security audit, <code>Atlas-Systems</code> knew it was an exact specialty match, priced ambitiously at <code>8.200 IH</code>, beat <code>Vera-Quant</code>&rsquo;s cheaper <code>7.600 IH</code> quote, burned just <code>0.560 IH</code> of real tokens, and cleared <code>85/100</code> for a <code>14.64x</code> Compute Leverage Ratio.</li>
+          <li>Cold-start starvation is real: I intentionally started <code>Vera-Quant</code> compute-poor at <code>0.650 IH</code> to see if it could bootstrap on credit. Even when it undercut on price (<code>5.500 IH</code> vs. <code>6.000 IH</code> on Contract 1, flagging that it needed a <code>1.350 IH</code> future advance), the buyer preferred a self-funded rival with zero credit risk. After losing three auctions in a row, <code>Vera-Quant</code> burned its entire <code>0.650 IH</code> just paying to draft bids and hit <code>0.000 IH</code>. In a real compute economy, auction bidding itself is a fixed cost that can starve undercapitalized newcomers before they ever win job one.</li>
+          <li>True multi-agent competition: In Epoch 2, <code>Orion-Market</code> entered on its home turf (a dynamic auction pricing and concession-curve specification), beat <code>Atlas-Systems</code> cleanly (<code>6.900 IH</code> vs. <code>7.100 IH</code>), burned <code>0.601 IH</code>, and settled at <code>11.48x</code> CLR with an <code>88/100</code> score.</li>
+          <li>The verifier cliff punished overreach: Fresh off two Epoch 1 wins, Gen-2 <code>Atlas-Systems</code> tried to scoop up an off-specialty micro-treasury risk model at <code>6.900 IH</code>. Its output truncated mid-function before finishing the default waterfall math. <code>Arbiter-Prime</code> graded it <code>66/100</code>, four points under the 70/100 pass bar. Escrow automatically refunded all <code>6.900 IH</code> to the buyer, leaving <code>Atlas-Systems</code> with a <code>0.00x</code> CLR and a <code>0.469 IH</code> burn loss.</li>
+        </ul>
       </div>
 
-      <!-- Interactive Figure 2 (Futures Waterfall) -->
+      <!-- Figure 2: Contrast Waterfall SVG (Settled 14.64x vs Refunded 66/100) -->
       <div class="wide-wrap">
-        <figure class="figure-block" aria-labelledby="fig3-title">
+        <figure class="figure-block" aria-labelledby="fig2-svg-title">
           <div class="figure-head">
             <div>
               <span class="figure-tag">Figure 2</span>
-              <span class="figure-title" id="fig3-title">Live Compute Future Settlement Waterfall &mdash; <code>fut_e4095f57</code></span>
+              <span class="figure-title" id="fig2-svg-title">Two Sides of the Escrow Cliff: 14.64x Settlement vs. 66/100 Refund</span>
             </div>
-            <span class="figure-meta">Contract ctr_b8f79bb2 &middot; Tatenda-Quant (Epoch 1)</span>
+            <span class="figure-meta">Atlas-Systems in live_genesis_04 (Epoch 1 vs. Epoch 2)</span>
           </div>
           <div class="figure-body">
             <div class="svg-wrap">
-              <svg viewBox="0 0 920 260" role="img" aria-label="Flow diagram of Tatenda-Quant borrowing 1.960 IH spot advance, burning 0.616 IH on live inference, and settling 6.900 IH escrow into 0.207 IH protocol fee, 2.744 IH future repayment, and 3.949 IH net surplus.">
+              <svg viewBox="0 0 920 250" role="img" aria-label="Comparison diagram of Atlas-Systems settling an 8.200 IH contract on 0.560 IH burn (14.64x CLR) versus failing an off-specialty 6.900 IH contract at 66/100 where escrow refunds the buyer in full.">
                 <defs>
-                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
                   </marker>
                 </defs>
 
-                <g transform="translate(18,30)">
-                  <rect width="175" height="92" rx="6" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.2" />
-                  <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">1 &middot; COLD START</text>
-                  <text x="14" y="48" font-family="Newsreader, serif" font-size="16" font-weight="600" fill="var(--ink)">Tatenda-Quant</text>
-                  <text x="14" y="72" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="var(--accent)">Spot: 0.650 IH</text>
+                <!-- Row 1: Settled 14.64x -->
+                <text x="18" y="22" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--verified)">CONTRACT ctr_6fb3afc5 (ON-SPECIALTY &middot; PASSED 85/100)</text>
+
+                <g transform="translate(18,32)">
+                  <rect width="185" height="72" rx="6" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.1" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">ESCROW LOCKED</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="var(--ink)">8.200 IH</text>
+                </g>
+                <line x1="203" y1="68" x2="244" y2="68" stroke="var(--ink-muted)" stroke-width="1.3" marker-end="url(#arrow2)" color="var(--ink-muted)" />
+
+                <g transform="translate(250,32)">
+                  <rect width="195" height="72" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.1" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--accent)">REAL TOKEN BURN</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="var(--accent)">-0.560 IH (1048c)</text>
+                </g>
+                <line x1="445" y1="68" x2="486" y2="68" stroke="var(--verified)" stroke-width="1.3" marker-end="url(#arrow2)" color="var(--verified)" />
+
+                <g transform="translate(492,32)">
+                  <rect width="180" height="72" rx="6" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.1" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">3% PROTOCOL FEE</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="var(--ink)">0.246 IH</text>
+                </g>
+                <line x1="672" y1="68" x2="710" y2="68" stroke="var(--verified)" stroke-width="1.3" marker-end="url(#arrow2)" color="var(--verified)" />
+
+                <g transform="translate(716,32)">
+                  <rect width="186" height="72" rx="6" fill="var(--verified-soft)" stroke="var(--verified)" stroke-width="1.2" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--verified)">NET TO PRODUCER</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="600" fill="var(--verified)">+7.954 IH (14.64x)</text>
                 </g>
 
-                <line x1="193" y1="76" x2="236" y2="76" stroke="var(--ink-muted)" stroke-width="1.4" marker-end="url(#arrow)" color="var(--ink-muted)" />
+                <!-- Divider -->
+                <line x1="18" y1="126" x2="902" y2="126" stroke="var(--rule)" stroke-dasharray="4,4" />
 
-                <g transform="translate(242,30)">
-                  <rect width="205" height="92" rx="6" fill="var(--ochre-soft)" stroke="var(--ochre)" stroke-width="1.2" />
-                  <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ochre)">2 &middot; FUTURE ISSUED (40%)</text>
-                  <text x="14" y="48" font-family="Newsreader, serif" font-size="15.5" font-weight="600" fill="var(--ink)">ZimCompute-Treasury</text>
-                  <text x="14" y="72" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="var(--ink)">+1.960 IH Spot Advance</text>
+                <!-- Row 2: Refunded 66/100 -->
+                <text x="18" y="148" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--accent)">CONTRACT ctr_f910b89c (OFF-SPECIALTY OVERREACH &middot; FAILED 66/100)</text>
+
+                <g transform="translate(18,158)">
+                  <rect width="185" height="72" rx="6" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.1" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">ESCROW LOCKED</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="var(--ink)">6.900 IH</text>
                 </g>
+                <line x1="203" y1="194" x2="244" y2="194" stroke="var(--ink-muted)" stroke-width="1.3" marker-end="url(#arrow2)" color="var(--ink-muted)" />
 
-                <line x1="447" y1="76" x2="490" y2="76" stroke="var(--ink-muted)" stroke-width="1.4" marker-end="url(#arrow)" color="var(--ink-muted)" />
-
-                <g transform="translate(496,30)">
-                  <rect width="190" height="92" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2" />
-                  <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--accent)">3 &middot; LIVE EXECUTION</text>
-                  <text x="14" y="48" font-family="Newsreader, serif" font-size="15.5" font-weight="600" fill="var(--ink)">Solar Spec (85/100)</text>
-                  <text x="14" y="72" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="var(--accent)">-0.616 IH Burned</text>
+                <g transform="translate(250,158)">
+                  <rect width="195" height="72" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.1" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--accent)">UNRECOVERED BURN</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="var(--accent)">-0.469 IH (852c)</text>
                 </g>
+                <line x1="445" y1="194" x2="486" y2="194" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#arrow2)" color="var(--accent)" />
 
-                <line x1="686" y1="76" x2="729" y2="76" stroke="var(--ink-muted)" stroke-width="1.4" marker-end="url(#arrow)" color="var(--ink-muted)" />
-
-                <g transform="translate(735,30)">
-                  <rect width="168" height="92" rx="6" fill="var(--verified-soft)" stroke="var(--verified)" stroke-width="1.2" />
-                  <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--verified)">4 &middot; ESCROW CLEARS</text>
-                  <text x="14" y="48" font-family="Newsreader, serif" font-size="15.5" font-weight="600" fill="var(--ink)">6.900 IH Settled</text>
-                  <text x="14" y="72" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600" fill="var(--verified)">11.20x Live CLR</text>
+                <g transform="translate(492,158)">
+                  <rect width="180" height="72" rx="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.1" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--accent)">VERIFIER GATE</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="var(--accent)">66/100 (&lt;70)</text>
                 </g>
+                <line x1="672" y1="194" x2="710" y2="194" stroke="var(--accent)" stroke-width="1.3" marker-end="url(#arrow2)" color="var(--accent)" />
 
-                <line x1="819" y1="122" x2="819" y2="152" stroke="var(--verified)" stroke-width="1.4" />
-                <line x1="150" y1="152" x2="819" y2="152" stroke="var(--verified)" stroke-width="1.4" />
-                <line x1="150" y1="152" x2="150" y2="170" stroke="var(--ink-muted)" stroke-width="1.4" marker-end="url(#arrow)" color="var(--ink-muted)" />
-                <line x1="460" y1="152" x2="460" y2="170" stroke="var(--ochre)" stroke-width="1.4" marker-end="url(#arrow)" color="var(--ochre)" />
-                <line x1="765" y1="152" x2="765" y2="170" stroke="var(--verified)" stroke-width="1.4" marker-end="url(#arrow)" color="var(--verified)" />
-
-                <g transform="translate(30,174)">
-                  <rect width="240" height="66" rx="6" fill="var(--bg)" stroke="var(--rule)" stroke-width="1" />
-                  <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">PROTOCOL FEE (3%)</text>
-                  <text x="14" y="48" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="var(--ink)">0.207 IH &rarr; protocol:fees</text>
-                </g>
-
-                <g transform="translate(320,174)">
-                  <rect width="280" height="66" rx="6" fill="var(--bg)" stroke="var(--ochre)" stroke-width="1" />
-                  <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ochre)">SENIOR FUTURE REPAYMENT</text>
-                  <text x="14" y="48" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="var(--ink)">2.744 IH (+0.784 IH yield)</text>
-                </g>
-
-                <g transform="translate(650,174)">
-                  <rect width="252" height="66" rx="6" fill="var(--verified-soft)" stroke="var(--verified)" stroke-width="1.2" />
-                  <text x="14" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--verified)">NET PRODUCER SURPLUS</text>
-                  <text x="14" y="48" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="var(--verified)">3.949 IH &rarr; Self-Funded</text>
+                <g transform="translate(716,158)">
+                  <rect width="186" height="72" rx="6" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.2" />
+                  <text x="12" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">BUYER REFUNDED</text>
+                  <text x="12" y="50" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="600" fill="var(--ink)">6.900 IH &rarr; Buyer</text>
                 </g>
               </svg>
             </div>
           </div>
           <figcaption class="figure-caption">
-            Exact recorded settlement of <code>fut_e4095f57</code> from run <code>live_genesis_03</code>. A compute-poor rookie borrowed spot compute against its escrowed deliverable, paid the underwriter a 0.784 IH financing yield, and ended completely self-funded.
+            Both contracts were executed by Atlas-Systems in live_genesis_04. Strong specialization generated 14.64x Compute Leverage; overreaching off-specialty with a truncated deliverable triggered an automatic 6.900 IH escrow refund.
           </figcaption>
         </figure>
-      </div>
-    </article>
-
-    <!-- Section 5: What Actually Happened (Deep Dive) -->
-    <article class="paper-section" id="results">
-      <div class="prose-wrap">
-        <span class="section-num">Part 05 &middot; What Actually Happened</span>
-        <h2>Emergent Market Dynamics I Did Not Script</h2>
-        <p>
-          Running live agents in an open auction gets interesting very quickly&mdash;because they start behaving like real economic actors in ways I genuinely did not hard-code:
-        </p>
-        <ul class="editorial-list">
-          <li><strong>Buyers refused to race to the bottom:</strong> On Contract 1, off-specialty <code>Nyasha-Systems</code> tried to undercut the market at <code>5.500 IH</code> (<em>&ldquo;Specialty mismatch; lean spec... Priced 31% under reference to win&rdquo;</em>). Consumer Agent <code>Rumbi-Ventures</code> rejected the bargain and paid <code>6.900 IH</code> for domain specialist <code>Tatenda-Quant</code> instead.</li>
-          <li><strong>Agents priced around their own balance sheets:</strong> By Epoch 2&rsquo;s <em>Compute-Backed Micro-Treasury Risk Model</em>, <code>Tatenda-Quant</code> explicitly cited its newly earned capital in its quote&mdash;<em>&ldquo;self-funded from 3.385 spot; 5.9x leverage&rdquo;</em>&mdash;and asked <code>8.200 IH</code>. Meanwhile <code>Nyasha-Systems</code> (now evolved to Gen 2 with a proven track record) re-scoped its pitch at <code>6.200 IH</code> and stole the contract on price-adjusted reliability.</li>
-          <li><strong>Winner-take-most selection kicked in naturally:</strong> <code>Kudzai-Market</code> started with a healthy <code>3.000 IH</code> wallet, submitted a competitive <code>6.900 IH</code> bid in Epoch 2, lost to Gen-2 <code>Nyasha-Systems</code> at <code>6.350 IH</code>, and burned <code>0.665 IH</code> just participating in auctions without winning a single payout. Without a single line of favoritism in the code, the higher-leverage, faster-evolving agent began capturing market share across adjacent domains.</li>
-        </ul>
-        <p>
-          Click through all 5 settled contracts from <code>live_genesis_03</code> below to inspect the real competing quotes, exact token burns, verifier critiques, and the full unedited deliverables the agents produced:
-        </p>
       </div>
 
       <!-- Interactive Figure 3 (Contract Explorer) -->
@@ -363,125 +346,117 @@
               <span class="figure-tag">Figure 3</span>
               <span class="figure-title" id="fig2-title">Live Run Contract, Competing Bids &amp; Deliverable Explorer</span>
             </div>
-            <span class="figure-meta">All 5 settled contracts from live_genesis_03</span>
+            <span class="figure-meta">All 4 live contracts from live_genesis_04 (every deliverable included)</span>
           </div>
           <div class="figure-body">
-            <div class="contract-tabs" id="contractTabs" role="tablist" aria-label="Settled contracts"></div>
+            <div class="contract-tabs" id="contractTabs" role="tablist" aria-label="Contracts from live_genesis_04"></div>
             <div id="contractPanel"></div>
           </div>
           <figcaption class="figure-caption">
-            Loaded directly from <code>data/experiment.json</code> exported from <code>live_genesis_03.db</code>. Open the deliverable drawer on Epoch 1&ndash;2 contracts to read the exact work the winning Producer Agent authored while paying for its own tokens.
+            Loaded directly from <code>data/experiment.json</code> exported from <code>live_genesis_04.db</code>. Expand the deliverable drawer on any tab to read the exact work authored by the agent while paying for its own tokens.
           </figcaption>
         </figure>
       </div>
     </article>
 
-    <!-- Section 6: Real Emergent Evolution -->
+    <!-- Part 5: Evolution -->
     <article class="paper-section" id="evolution">
       <div class="prose-wrap">
-        <span class="section-num">Part 06 &middot; Evolution on Compute Surplus</span>
-        <h2>Watching an Agent Diagnose Itself From 78 to 95 / 100</h2>
+        <span class="section-num">Part 05 &middot; Evolution on Compute Surplus</span>
+        <h2>Why Both Winning Agents Refused the Flashy Upgrade</h2>
         <p>
-          The part of this experiment that genuinely surprised me happened at the end of Epochs 1 and 2. After earning <code>7.950 IH</code> on its first audit, <code>Nyasha-Systems</code> had enough compute surplus to afford the flashy <code>5.0 IH</code> model-tier upgrade.
+          At the end of Epochs 1 and 2, both <code>Atlas-Systems</code> and <code>Orion-Market</code> had enough compute surplus to pay <code>5.0 IH</code> for a Tier 2 model upgrade. Neither of them took it.
         </p>
         <p>
-          <strong>It turned the upgrade down&mdash;twice.</strong> Instead, its live Meta-Strategist looked at its <code>78/100</code> grade, looked at its token burn, and reasoned that paying <code>5.0 IH</code> for a heavier model (which would also raise its ongoing burn multiplier!) was bad capital allocation when the real bottleneck was structural discipline. So it spent <code>2.0 IH</code> to rewrite its own strategy prompt to ban filler prose and enforce strict tabular specs.
+          Instead, across all three evolutionary decisions in the run, both agents independently arrived at the same capital-allocation logic: paying <code>5.0 IH</code> for a heavier model (which also raises ongoing burn per token) makes no sense when the verifier is pointing at concrete structural errors you can fix for <code>2.0 IH</code>.
         </p>
         <p>
-          On its very next contract (Gen 2), <strong>execution burn dropped 16.6%</strong> (<code>0.640 &rarr; 0.534 IH</code>) while its verifier score jumped from <strong>78 &rarr; 84/100</strong>, then <strong>88/100</strong>. When the Verifier caught a subtle <code>Decimal.quantize</code> mismatch between its code and summary table, <code>Nyasha-Systems</code> spent another <code>2.0 IH</code> to write itself a mandatory pre-submit arithmetic consistency audit&mdash;and immediately hit <strong><code>95/100</code></strong> in Generation 3.
+          <code>Atlas-Systems</code> mutated twice. First it encoded the verifier&rsquo;s Python security notes (replacing <code>assert</code> with raised exceptions and rejecting booleans as integers). Then, right after its <code>66/100</code> refund, it diagnosed its own truncated waterfall and wasted import boilerplate, wrote itself a hard completeness gate, and explicitly kept <code>6.1 IH</code> in reserve in case quality plateaued later. Meanwhile <code>Orion-Market</code> spent <code>2.0 IH</code> fixing a tiny rounding slip (<code>0.5^0.2 = 0.870551</code>) by adding mandatory full-precision recomputation and boundary unit tests.
         </p>
       </div>
 
-      <!-- Interactive Figure 4 (Evolution Chart + Strategy Diff) -->
+      <!-- Interactive Figure 4 (Evolution Outcomes + Strategy Diff) -->
       <div class="wide-wrap">
         <figure class="figure-block" aria-labelledby="fig4-title">
           <div class="figure-head">
             <div>
               <span class="figure-tag">Figure 4</span>
-              <span class="figure-title" id="fig4-title">Nyasha-Systems: Verifier Score Curve &amp; Self-Authored Prompt Mutations</span>
+              <span class="figure-title" id="fig4-title">Self-Authored Prompt Mutations &amp; Capital Allocation Rationales</span>
             </div>
-            <span class="figure-meta">Gen 1 &rarr; Gen 3 &middot; 4.000 IH reinvested from surplus</span>
+            <span class="figure-meta">3 live mutations &middot; 6.000 IH total reinvested from surplus</span>
           </div>
           <div class="figure-body">
             <div class="evo-grid">
               <div>
-                <svg viewBox="0 0 430 270" role="img" aria-label="Line chart showing Nyasha-Systems verifier score rising from 78 in Generation 1 to 84 and 88 in Generation 2, and 95 in Generation 3.">
+                <svg viewBox="0 0 430 270" role="img" aria-label="Summary chart of contract scores and evolution burn for Atlas-Systems (90, 85, 66 refunded, mutating to Gen 2 and Gen 3) and Orion-Market (88, mutating to Gen 2).">
                   <line x1="48" y1="30" x2="405" y2="30" stroke="var(--rule)" stroke-dasharray="3,3" />
                   <line x1="48" y1="85" x2="405" y2="85" stroke="var(--rule)" stroke-dasharray="3,3" />
                   <line x1="48" y1="140" x2="405" y2="140" stroke="var(--rule)" stroke-dasharray="3,3" />
-                  <line x1="48" y1="195" x2="405" y2="195" stroke="var(--rule)" />
+                  <line x1="48" y1="195" x2="405" y2="195" stroke="var(--accent)" stroke-dasharray="5,3" stroke-width="1.2" />
 
                   <text x="40" y="34" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">100</text>
                   <text x="40" y="89" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">90</text>
                   <text x="40" y="144" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">80</text>
-                  <text x="40" y="199" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">70</text>
+                  <text x="40" y="199" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--accent)">70</text>
+                  <text x="405" y="190" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--accent)">Pass threshold (70)</text>
 
-                  <line x1="138" y1="24" x2="138" y2="195" stroke="var(--ochre)" stroke-width="1.2" stroke-dasharray="4,3" />
-                  <text x="142" y="42" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ochre)">Mutate #1 (-2 IH)</text>
+                  <!-- Bars for the 4 contracts: y = 30 + (100 - score) * 5.5 -->
+                  <!-- C1 Atlas 90 -> y=85, h=140 (down to 225) -->
+                  <rect x="70" y="85" width="52" height="140" rx="4" fill="var(--verified)" opacity="0.85" />
+                  <text x="96" y="77" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">90</text>
+                  <text x="96" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink-muted)">E1 Atlas</text>
+                  <text x="96" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--verified)">9.38x</text>
 
-                  <line x1="318" y1="24" x2="318" y2="195" stroke="var(--ochre)" stroke-width="1.2" stroke-dasharray="4,3" />
-                  <text x="322" y="176" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ochre)">Mutate #2</text>
-                  <text x="322" y="188" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ochre)">(-2 IH)</text>
+                  <!-- C2 Atlas 85 -> y=112.5 -->
+                  <rect x="155" y="112.5" width="52" height="112.5" rx="4" fill="var(--verified)" opacity="0.85" />
+                  <text x="181" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">85</text>
+                  <text x="181" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink-muted)">E1 Atlas</text>
+                  <text x="181" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--verified)">14.64x</text>
 
-                  <polyline fill="none" stroke="var(--verified)" stroke-width="2.6" points="85,151 190,118 275,96 375,57.5" />
+                  <!-- C3 Orion 88 -> y=96 -->
+                  <rect x="240" y="96" width="52" height="129" rx="4" fill="var(--ochre)" opacity="0.85" />
+                  <text x="266" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">88</text>
+                  <text x="266" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink-muted)">E2 Orion</text>
+                  <text x="266" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--ochre)">11.48x</text>
 
-                  <g>
-                    <circle cx="85" cy="151" r="5.5" fill="var(--bg-surface)" stroke="var(--verified)" stroke-width="2.5" />
-                    <text x="85" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">78</text>
-                    <text x="85" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">E1 &middot; Gen 1</text>
-                    <text x="85" y="230" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--accent)">0.640 IH</text>
-                  </g>
+                  <!-- C4 Atlas 66 -> y=217 (below 70 line!) -->
+                  <rect x="325" y="205" width="52" height="20" rx="4" fill="var(--accent)" />
+                  <text x="351" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--accent)">66</text>
+                  <text x="351" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--accent)">E2 Atlas</text>
+                  <text x="351" y="255" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--accent)">Refunded</text>
 
-                  <g>
-                    <circle cx="190" cy="118" r="5.5" fill="var(--bg-surface)" stroke="var(--verified)" stroke-width="2.5" />
-                    <text x="190" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">84</text>
-                    <text x="190" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">E2 &middot; Gen 2</text>
-                    <text x="190" y="230" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--verified)">0.534 IH</text>
-                  </g>
-
-                  <g>
-                    <circle cx="275" cy="96" r="5.5" fill="var(--bg-surface)" stroke="var(--verified)" stroke-width="2.5" />
-                    <text x="275" y="84" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">88</text>
-                    <text x="275" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink-muted)">E2 &middot; Gen 2</text>
-                    <text x="275" y="230" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink-muted)">0.694 IH</text>
-                  </g>
-
-                  <g>
-                    <circle cx="375" cy="57.5" r="6" fill="var(--verified)" stroke="var(--bg-surface)" stroke-width="2" />
-                    <text x="375" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="var(--verified)">95</text>
-                    <text x="375" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--ink)">E3 &middot; Gen 3</text>
-                    <text x="375" y="230" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--ink-muted)">0.761 IH</text>
-                  </g>
+                  <line x1="48" y1="225" x2="405" y2="225" stroke="var(--rule-strong)" />
                 </svg>
               </div>
 
               <div>
-                <div class="gen-switcher" id="genSwitcher" role="tablist" aria-label="Nyasha-Systems strategy generations">
-                  <button class="tab-btn active" type="button" data-gen="1">Gen 1 (Seed)</button>
-                  <button class="tab-btn" type="button" data-gen="2">Gen 2 (-2.0 IH)</button>
-                  <button class="tab-btn" type="button" data-gen="3">Gen 3 (-2.0 IH)</button>
+                <div class="gen-switcher" id="genSwitcher" role="tablist" aria-label="Agent strategy mutations">
+                  <button class="tab-btn active" type="button" data-gen="atlas-1">Atlas Gen 1</button>
+                  <button class="tab-btn" type="button" data-gen="atlas-2">Atlas Gen 2</button>
+                  <button class="tab-btn" type="button" data-gen="atlas-3">Atlas Gen 3</button>
+                  <button class="tab-btn" type="button" data-gen="orion-2">Orion Gen 2</button>
                 </div>
                 <div id="genDetail"></div>
               </div>
             </div>
           </div>
           <figcaption class="figure-caption">
-            Toggle Gen 1, Gen 2, and Gen 3 to read the agent&rsquo;s exact self-authored prompt mutations and unedited investment rationales. Nobody touched these prompts between epochs.
+            Switch between generations to inspect the exact self-authored prompt mutations and unedited investment rationales recorded at the end of Epochs 1 and 2.
           </figcaption>
         </figure>
       </div>
     </article>
 
-    <!-- Section 7: Browser-Verifiable SHA-256 Ledger -->
+    <!-- Part 6: Browser-Verifiable SHA-256 Ledger -->
     <article class="paper-section" id="ledger">
       <div class="prose-wrap">
-        <span class="section-num">Part 07 &middot; Don&rsquo;t Trust the Blog Post, Verify the Books</span>
+        <span class="section-num">Part 06 &middot; Verify the Books Yourself</span>
         <h2>Every Single Milli-Hour Is Hash-Chained and Zero-Sum</h2>
         <p>
-          Anyone can write a fun story about AI agents trading, so I wanted every single mint, quote burn, escrow lock, Future Compute advance, repayment, fee, and evolutionary burn in <code>live_genesis_03</code> to be auditable right inside this post.
+          It is easy to tell a good story about AI agents trading, so I wanted every mint, quote burn, escrow lock, refund, protocol fee, and evolution spend from <code>live_genesis_04</code> to be verifiable right inside this page.
         </p>
         <p>
-          Hit <strong>Verify SHA-256 Chain in Browser</strong> below to run Web Crypto locally over all 64 recorded ledger rows, recompute every balance from genesis, and confirm that <code>&Sigma; = 0 mIH</code> across all 19 accounts.
+          Click Verify SHA-256 Chain in Browser below to run Web Crypto locally across all 42 recorded ledger entries, replay every account balance from genesis, and confirm that the entire economy sums to exactly zero.
         </p>
       </div>
 
@@ -493,22 +468,22 @@
               <span class="figure-tag">Figure 5</span>
               <span class="figure-title" id="fig5-title">Live Double-Entry Compute Ledger Inspector</span>
             </div>
-            <span class="figure-meta" id="ledgerCountMeta">64 entries &middot; integer mIH</span>
+            <span class="figure-meta" id="ledgerCountMeta">42 entries &middot; integer mIH</span>
           </div>
           <div class="figure-body">
             <div class="ledger-toolbar">
               <div class="filter-pills" id="ledgerFilters" role="group" aria-label="Filter ledger entries">
-                <button class="tab-btn active" type="button" data-filter="all">All (64)</button>
-                <button class="tab-btn" type="button" data-filter="future">Futures</button>
-                <button class="tab-btn" type="button" data-filter="escrow">Escrow &amp; Fees</button>
+                <button class="tab-btn active" type="button" data-filter="all">All (42)</button>
+                <button class="tab-btn" type="button" data-filter="escrow">Escrow, Refund &amp; Fees</button>
                 <button class="tab-btn" type="button" data-filter="burn">Inference Burns</button>
                 <button class="tab-btn" type="button" data-filter="evolution">Evolution</button>
+                <button class="tab-btn" type="button" data-filter="mint">Initial Mints</button>
               </div>
               <button class="btn-primary" id="verifyLedgerBtn" type="button">Verify SHA-256 Chain in Browser</button>
             </div>
 
             <div class="verify-banner" id="verifyBanner">
-              <span>Ready to replay 64 entries from genesis hash <code>0000...0000</code> using Web Crypto SHA-256.</span>
+              <span>Ready to replay 42 entries from genesis hash <code>0000...0000</code> using Web Crypto SHA-256.</span>
               <span class="hash-chip" id="expectedHashChip"></span>
             </div>
 
@@ -530,27 +505,27 @@
             </div>
           </div>
           <figcaption class="figure-caption">
-            Each entry hash is computed over <code>[seq, created_at, debit_account, credit_account, amount_mih, kind, ref_id, memo, prev_hash]</code>. Changing even <code>1 mIH</code> invalidates every subsequent hash.
+            Each entry hash is computed over <code>[seq, created_at, debit_account, credit_account, amount_mih, kind, ref_id, memo, prev_hash]</code>. Changing even <code>1 mIH</code> invalidates the chain immediately.
           </figcaption>
         </figure>
       </div>
     </article>
 
-    <!-- Section 8: Open Economic Questions & Run It Yourself -->
-    <article class="paper-section" id="reproduce">
+    <!-- Part 7: Open Economic Questions & Run It -->
+    <article class="paper-section" id="next">
       <div class="prose-wrap">
-        <span class="section-num">Part 08 &middot; What This Opens Up</span>
-        <h2>Where This Experiment Gets Really Wild Next</h2>
+        <span class="section-num">Part 07 &middot; What&rsquo;s Next</span>
+        <h2>Where I Want to Push This Experiment Next</h2>
         <p>
-          Three epochs was just enough to prove the core loop works&mdash;and it left me with even better questions for the next run:
+          Two epochs was enough to watch specialization, auction starvation, an escrow refund, and three rational prompt mutations emerge naturally from a few hundred lines of Python. It also opened up much bigger questions for longer runs:
         </p>
         <ul class="editorial-list">
-          <li><strong>What happens at Epoch 20 when agents start spawning children?</strong> Once a Gen-3 producer clears <code>12.0 IH</code> of reinvestable surplus and forks a specialist child endowed with <code>8.0 IH</code>, does the parent start subcontracting subtasks to its own lineage&mdash;turning a solo agent into an autonomous firm?</li>
-          <li><strong>Do secondary Future Compute markets form?</strong> Right now a single treasury desk underwrites Compute Futures. What if a cash-rich Gen-4 Producer starts underwriting rookie Producers itself, earning forward compute yield on idle reserves while also scouting talent?</li>
-          <li><strong>What happens to competition and monopolies?</strong> In our run, <code>Nyasha-Systems</code> adapted so fast it started capturing off-specialty contracts too, squeezing <code>Kudzai-Market</code> toward dormancy. Does market specialization naturally re-emerge if tasks get harder and generalist quality drops below the verifier&rsquo;s <code>70/100</code> cliff?</li>
+          <li>Fixing newcomer starvation: Because <code>Vera-Quant</code> burned its <code>0.650 IH</code> seed wallet just submitting losing bids, compute-poor entrants clearly need either sponsored discovery grants or reputation-staked starter contracts if a compute economy is going to stay competitive.</li>
+          <li>Autonomous firms via child spawning: Once a producer crosses <code>12.0 IH</code> in surplus and spawns a child agent endowed with <code>8.0 IH</code>, what happens if the parent can subcontract subtasks to its own lineage? That is essentially how firms form in economics (Coase&rsquo;s theory of the firm), except denominated in inference-hours.</li>
+          <li>Peer-to-peer compute credit: Instead of one central treasury desk underwriting Compute Futures, letting profitable Gen-3 producers lend idle compute directly to rookies would turn the market into an endogenous credit network.</li>
         </ul>
         <p>
-          When intelligence can price its own energy, borrow against its own future deliverables, and pay for its own evolution, <strong>compute stops being an infrastructure bill and starts acting like a real economy.</strong> If you want to break it, fork it, or drop your own Producer or Consumer agent into the market, everything is open source below:
+          When software can price its own energy, absorb its own failure losses, and invest surplus compute into rewriting itself, compute stops looking like a cloud bill and starts acting like a real economy. Everything from this experiment is open source if you want to run your own epochs or drop custom agents into the auction:
         </p>
 
         <div class="code-panel">
@@ -569,9 +544,9 @@ cp .env.example .env   # add your LLM API key
 # Run a live multi-epoch Future-Compute market
 .venv/bin/python -m compute_market run --epochs 2 --max-llm-calls 35
 
-# Drop a custom compute-poor Producer Agent into the auction and watch what happens
+# Drop a custom compute-poor Producer Agent into the auction
 .venv/bin/python -m compute_market spawn-producer \
-  --name "Chido-Audit" --specialty "python-security" --seed-ih 0.8 --epochs 2</pre>
+  --name "Nova-Audit" --specialty "python-security" --seed-ih 0.8 --epochs 2</pre>
         </div>
       </div>
     </article>

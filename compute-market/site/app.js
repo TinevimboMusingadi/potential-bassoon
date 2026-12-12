@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Future Compute as Currency — Interactive Monograph Logic
-   Powers: Theme toggle · Simulator · Contract Explorer · Evolution Diff ·
-           Browser-side Web Crypto SHA-256 Ledger Verifier
+   Future Compute as Currency — Interactive Blog Logic
+   Powers: Theme toggle, Simulator, Live Contract Explorer, Evolution Diff,
+           and Browser-Side Web Crypto SHA-256 Ledger Verifier (live_genesis_04)
    ========================================================================== */
 
 (function () {
@@ -11,7 +11,7 @@
   const GENESIS_HASH = "0".repeat(64);
   const fmtIH = (mih) => `${(mih / MIH_PER_IH).toFixed(3)} IH`;
 
-  // ── 1. Theme Toggle & Reading Progress ─────────────────────────────────
+  // 1. Theme toggle & reading progress hairline
   const themeBtn = document.getElementById("themeToggle");
   const savedTheme = localStorage.getItem("fc-theme");
   if (savedTheme === "dark") {
@@ -60,7 +60,7 @@
     });
   });
 
-  // ── 2. Figure 1: Interactive Compute Leverage Simulator ────────────────
+  // 2. Figure 1: Compute Leverage Simulator
   const simBurn = document.getElementById("simBurn");
   const simPrice = document.getElementById("simPrice");
   const simBorrow = document.getElementById("simBorrow");
@@ -107,17 +107,11 @@
       evoEl.textContent = "Negative Leverage -> Dormant";
     }
 
-    // Waterfall bar shares of settled price
     const total = Math.max(price, fee + burn + financingCost);
-    const pctFee = (fee / total) * 100;
-    const pctBurn = (burn / total) * 100;
-    const pctSpread = (financingCost / total) * 100;
-    const pctNet = Math.max(0, (netSurplus / total) * 100);
-
-    document.getElementById("barFee").style.width = `${pctFee}%`;
-    document.getElementById("barBurn").style.width = `${pctBurn}%`;
-    document.getElementById("barSpread").style.width = `${pctSpread}%`;
-    document.getElementById("barNet").style.width = `${pctNet}%`;
+    document.getElementById("barFee").style.width = `${(fee / total) * 100}%`;
+    document.getElementById("barBurn").style.width = `${(burn / total) * 100}%`;
+    document.getElementById("barSpread").style.width = `${(financingCost / total) * 100}%`;
+    document.getElementById("barNet").style.width = `${Math.max(0, (netSurplus / total) * 100)}%`;
 
     document.getElementById("simLegend").innerHTML = `
       <span><i class="legend-dot" style="background:var(--ink-muted)"></i>3% Fee ${fee.toFixed(2)} IH</span>
@@ -130,43 +124,59 @@
   [simBurn, simPrice, simBorrow, simCredit].forEach((el) => el.addEventListener("input", updateSimulator));
   updateSimulator();
 
-  // ── 3. Figure 4: Evolution Generation Switcher ─────────────────────────
+  // 3. Figure 4: Evolution Generation Switcher (real live_genesis_04 mutations)
   const GEN_DATA = {
-    1: {
-      title: "Generation 1 — Seed Strategy (Baseline)",
-      metrics: "Epoch 1 Contract: 78/100 score · 0.640 IH burn · 12.42x CLR",
+    "atlas-1": {
+      title: "Atlas-Systems: Generation 1 (Seed)",
+      metrics: "Epoch 1: 90/100 (9.38x CLR) & 85/100 (14.64x CLR)",
       strategy:
         "Deliver airtight Python engineering and security specs with zero filler prose. Price ambitiously near reference value when your specialty matches.",
       rationale:
-        "Verifier critique after Gen 1: guard code ran and zero-sum asserts were present, but a truncated tail and shared-lock bug capped quality at 78/100.",
+        "Verifier feedback after Epoch 1: replace assert statements with raised exceptions (since python -O strips asserts), reject bool values where integers are expected, and derive sizing numbers line-by-line from source tables.",
     },
-    2: {
-      title: "Generation 2 — Post-Mutation #1 (-2.000 IH)",
-      metrics: "Epoch 2 Contracts: 84/100 (0.534 IH burn, -16.6% tokens) & 88/100 (0.694 IH burn)",
+    "atlas-2": {
+      title: "Atlas-Systems: Generation 2 (-2.000 IH mutation)",
+      metrics: "Epoch 2 off-specialty overreach: 66/100 -> Refunded (0.00x CLR, -0.469 IH burn)",
       strategy:
-        "Deliver airtight Python engineering and security specs in strict structured format: numbered requirement IDs, tables for parameters, fenced code blocks, zero filler prose. Every token must be load-bearing; cap each section to spec-relevant content only. Price ambitiously near reference value when the job matches python-security; re-scope or decline off-specialty work to protect CLR.",
+        "Deliver airtight Python engineering and security specs with zero filler prose. Before delivery, derive every numeric sizing line-by-line from source tables and state the resulting BOM threshold explicitly; replace assert with raised exceptions, reject bool values where integers are expected, and implement all stated invariants in code rather than prose. Price ambitiously near reference value when your specialty matches.",
       rationale:
-        'Live Meta-Strategist rationale: "The 78/100 gap is structural (token efficiency), not a capability ceiling, so a 2.0 IH prompt mutation directly targets the verifier critique while preserving Flash\'s low burn and the 3.99x CLR, whereas a 5.0 IH tier upgrade..."',
+        'Live Meta-Strategist rationale (Epoch 1 -> 2): "Spending 2 IH to encode the verifier\'s concrete fixes should raise acceptance scores and reduce rework, yielding higher CLR per future task than a premature tier upgrade or child spawn."',
     },
-    3: {
-      title: "Generation 3 — Post-Mutation #2 (-2.000 IH)",
-      metrics: "Epoch 3 Contract ctr_14f3576b: 95/100 score · 0.761 IH burn · 9.07x CLR",
+    "atlas-3": {
+      title: "Atlas-Systems: Generation 3 (-2.000 IH recovery mutation)",
+      metrics: "Post-refund diagnosis: added completeness gate + stripped dead imports, kept 6.1 IH reserve",
       strategy:
-        "Deliver airtight Python engineering and security specs in strict structured format: numbered requirement IDs, parameter tables, fenced code blocks, zero filler prose; every token load-bearing. Enforce a pre-submit consistency audit: all monetary/rate arithmetic in Decimal with quantization only at final output; reconcile every table value against executable code; define each symbol once and use it identically across sections.",
+        "Deliver airtight Python engineering and security specs with zero filler. Completeness gate: every workflow must run to termination. For any waterfall or loss distribution, state the explicit priority order (collateral liquidation -> escrow -> reserve -> pro-rata loss) and show numeric recovery math for every cited case before delivery; no section may end truncated or underived. Include only imports and BOM lines actually used in the deliverable to cut token burn.",
       rationale:
-        'Live Meta-Strategist rationale: "A 2 IH strategy mutation directly fixes the verifier-identified Decimal, return-type, and definition inconsistencies, protecting the 4.35x CLR and reducing costly rework before any tier upgrade or child spawn."',
+        'Live Meta-Strategist rationale (Epoch 2 -> 3): "A 2.0 IH mutation directly cures both verifier deductions, the truncated waterfall and dead BOM/import token burn, which is the cheapest lever to lift the 66/100 score and CLR while preserving 6.1 IH of surplus for a tier upgrade next epoch if quality still plateaus."',
+    },
+    "orion-2": {
+      title: "Orion-Market: Generation 1 -> 2 (-2.000 IH mutation)",
+      metrics: "Epoch 2 win: 88/100 (0.601 IH burn -> 6.900 IH, 11.48x CLR)",
+      strategy:
+        "Design rigorous auction mechanisms, pricing curves, and clearinghouse risk specs with concise structure to maximize CLR. Numeric discipline: carry full precision through all intermediates (never round before final output) and independently recompute every power or exponential before quoting a figure. Every deliverable ships with boundary unit tests: clamp at t=T when p_min < cost_basis, plus zero-demand and oversupply degenerate cases.",
+      rationale:
+        'Live Meta-Strategist rationale: "The 88/100 critique is a precision-and-test-coverage gap, not a capability ceiling, so a 2.0 IH strategy mutation that hard-codes full-precision recomputation and boundary unit tests fixes it at less than half the cost of a tier upgrade while preserving a 5.375 IH reserve."',
     },
   };
 
-  function renderGen(gen) {
-    const d = GEN_DATA[gen];
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderGen(key) {
+    const d = GEN_DATA[key];
     document.querySelectorAll("#genSwitcher .tab-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.gen === String(gen));
+      b.classList.toggle("active", b.dataset.gen === key);
     });
     document.getElementById("genDetail").innerHTML = `
       <div style="margin-bottom:0.65rem;">
-        <div style="font-weight:600;color:var(--ink);font-size:0.95rem;">${d.title}</div>
-        <div class="mono-num" style="font-size:0.76rem;color:var(--ink-muted);margin-top:0.15rem;">${d.metrics}</div>
+        <div style="font-weight:600;color:var(--ink);font-size:0.95rem;">${escapeHtml(d.title)}</div>
+        <div class="mono-num" style="font-size:0.76rem;color:var(--ink-muted);margin-top:0.15rem;">${escapeHtml(d.metrics)}</div>
       </div>
       <div class="strategy-box">${escapeHtml(d.strategy)}</div>
       <div class="rationale-callout">${escapeHtml(d.rationale)}</div>
@@ -176,19 +186,10 @@
   document.querySelectorAll("#genSwitcher .tab-btn").forEach((b) => {
     b.addEventListener("click", () => renderGen(b.dataset.gen));
   });
-  renderGen(1);
+  renderGen("atlas-1");
 
-  // ── 4. Load Real Experiment Telemetry (data/experiment.json) ───────────
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
+  // 4. Load Real Experiment Telemetry (data/experiment.json)
   function pythonEnsureAsciiJson(arr) {
-    // Matches Python json.dumps(arr, separators=(",", ":"), ensure_ascii=True)
     return JSON.stringify(arr).replace(/[\u007f-\uffff]/g, (ch) => {
       return "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0");
     });
@@ -213,7 +214,6 @@
     const dlvByCtr = Object.fromEntries(data.deliverables.map((d) => [d.contract_id, d]));
     const futByCtr = Object.fromEntries(data.futures.map((f) => [f.contract_id, f]));
 
-    // Build list of 5 contracts (4 from Epoch 1-2 checkpoint + Epoch 3 settled summary)
     const contracts = data.contracts.map((c) => ({
       ...c,
       task: tasksById[c.task_id],
@@ -224,35 +224,6 @@
       future: futByCtr[c.id] || null,
     }));
 
-    if (data.epoch3_contract) {
-      contracts.push({
-        id: data.epoch3_contract.id,
-        epoch: 3,
-        agreed_price_mih: data.epoch3_contract.agreed_price_mih,
-        actual_burn_mih: data.epoch3_contract.actual_burn_mih,
-        compute_leverage_ratio: data.epoch3_contract.compute_leverage_ratio,
-        status: "settled",
-        producer: { name: data.epoch3_contract.producer_name, generation: 3, specialty: "python-security" },
-        task: {
-          title: data.epoch3_contract.task_title,
-          specialty: "python-security",
-          reference_value_mih: 8000,
-          max_budget_mih: 8500,
-          human_principal: "Rumbidzai",
-        },
-        quotes: [],
-        verification: {
-          score: data.epoch3_contract.score,
-          passed: true,
-          summary:
-            "Epoch 3 Generation 3 settlement logged on live_genesis_03.db (entries #49-#60); achieved peak 95/100 after two self-authored prompt mutations.",
-          critique: "Peak score across all 3 generations.",
-        },
-        deliverable: null,
-        future: null,
-      });
-    }
-
     const tabsEl = document.getElementById("contractTabs");
     const panelEl = document.getElementById("contractPanel");
 
@@ -260,31 +231,35 @@
       const c = contracts[idx];
       tabsEl.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
 
-      const quotesHtml =
-        c.quotes.length > 0
-          ? c.quotes
-              .map((q) => {
-                const isWin = q.producer_id === c.producer_id;
-                return `
-                <div class="quote-row ${isWin ? "winner" : ""}">
-                  <div class="quote-top">
-                    <strong>${escapeHtml(q.producer_name)} ${isWin ? '<span class="tag-inline tag-verified">Winner</span>' : ""}</strong>
-                    <span class="mono-num">Ask ${fmtIH(q.ask_price_mih)} &middot; Est burn ${fmtIH(q.estimated_burn_mih)}</span>
-                  </div>
-                  <p class="quote-rationale">${escapeHtml(q.rationale)}</p>
-                </div>`;
-              })
-              .join("")
-          : `<p style="font-size:0.84rem;color:var(--ink-muted);">Settled on-ledger in Epoch 3 (verified in ledger entries #49&ndash;#60 below).</p>`;
+      const quotesHtml = c.quotes
+        .map((q) => {
+          const isWin = q.producer_id === c.producer_id;
+          const futFlag = q.needs_future_advance_mih > 0 ? ` · needs ${fmtIH(q.needs_future_advance_mih)} future` : "";
+          return `
+            <div class="quote-row ${isWin ? "winner" : ""}">
+              <div class="quote-top">
+                <span style="font-weight:600;color:var(--ink);">${escapeHtml(q.producer_name)} ${isWin ? '<span class="tag-inline tag-verified">Selected</span>' : ""}</span>
+                <span class="mono-num">Ask ${fmtIH(q.ask_price_mih)} &middot; Est ${fmtIH(q.estimated_burn_mih)}${futFlag}</span>
+              </div>
+              <p class="quote-rationale">${escapeHtml(q.rationale)}</p>
+            </div>`;
+        })
+        .join("");
 
-      const futureRow = c.future
-        ? `<tr><th>Future Compute Note</th><td class="mono-num"><span class="tag-inline tag-ochre">${c.future.id}</span> Advance ${fmtIH(c.future.spot_advance_mih)} &rarr; Repay ${fmtIH(c.future.future_repay_mih)} (${Math.round(c.future.discount_rate * 100)}%)</td></tr>`
-        : `<tr><th>Financing</th><td class="mono-num">Self-funded from spot compute</td></tr>`;
+      const statusBadge =
+        c.status === "settled"
+          ? `<span class="tag-inline tag-verified">Settled</span>`
+          : `<span class="tag-inline tag-accent">Refunded (&lt;70)</span>`;
+
+      const clrCell =
+        c.status === "settled"
+          ? `<td class="mono-num" style="color:var(--verified);font-weight:600;">${c.compute_leverage_ratio.toFixed(2)}x CLR</td>`
+          : `<td class="mono-num" style="color:var(--accent);font-weight:600;">0.00x (Producer ate ${fmtIH(c.actual_burn_mih)} burn)</td>`;
 
       const deliverableHtml = c.deliverable
         ? `
         <details class="deliverable-drawer">
-          <summary>Inspect real LLM-authored deliverable (${c.deliverable.prompt_tokens} prompt / ${c.deliverable.completion_tokens} completion tokens &middot; ${escapeHtml(c.deliverable.model_used)})</summary>
+          <summary>Inspect real LLM deliverable (${c.deliverable.prompt_tokens} prompt / ${c.deliverable.completion_tokens} completion tokens &middot; ${escapeHtml(c.deliverable.model_used)})</summary>
           <pre class="deliverable-pre">${escapeHtml(c.deliverable.content)}</pre>
         </details>`
         : "";
@@ -296,21 +271,20 @@
             <table class="mono-table">
               <tbody>
                 <tr><th>Contract / Epoch</th><td class="mono-num">${escapeHtml(c.id)} &middot; Epoch ${c.epoch}</td></tr>
-                <tr><th>Winner</th><td><strong>${escapeHtml(c.producer.name)}</strong> (${escapeHtml(c.producer.specialty)})</td></tr>
+                <tr><th>Producer</th><td>${escapeHtml(c.producer.name)} (${escapeHtml(c.producer.specialty)})</td></tr>
                 <tr><th>Agreed Price</th><td class="mono-num">${fmtIH(c.agreed_price_mih)} (ref ${fmtIH(c.task.reference_value_mih)})</td></tr>
-                <tr><th>Actual Metered Burn</th><td class="mono-num">${fmtIH(c.actual_burn_mih)}</td></tr>
-                <tr><th>Live Compute Leverage</th><td class="mono-num" style="color:var(--verified);font-weight:600;">${c.compute_leverage_ratio.toFixed(2)}x CLR</td></tr>
-                ${futureRow}
-                <tr><th>Verifier Score</th><td class="mono-num"><strong>${c.verification.score} / 100</strong> <span class="tag-inline tag-verified">Passed</span></td></tr>
+                <tr><th>Metered Burn</th><td class="mono-num">${fmtIH(c.actual_burn_mih)}</td></tr>
+                <tr><th>Outcome</th>${clrCell}</tr>
+                <tr><th>Verifier Grade</th><td class="mono-num">${c.verification.score} / 100 ${statusBadge}</td></tr>
               </tbody>
             </table>
           </div>
           <div>
-            <div style="font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin-bottom:0.6rem;">Competing Live Quotes</div>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin-bottom:0.6rem;">Competing Live Bids</div>
             ${quotesHtml}
-            <div style="font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin:1rem 0 0.4rem;">Independent Verifier Assessment</div>
-            <p style="font-size:0.84rem;margin-bottom:0.45rem;"><strong>Summary:</strong> ${escapeHtml(c.verification.summary)}</p>
-            <p style="font-size:0.82rem;color:var(--ink-muted);margin:0;"><strong>Critique (fed to Evolution Engine):</strong> ${escapeHtml(c.verification.critique)}</p>
+            <div style="font-family:var(--font-mono);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin:1rem 0 0.4rem;">Verifier Assessment</div>
+            <p style="font-size:0.84rem;margin-bottom:0.45rem;">${escapeHtml(c.verification.summary)}</p>
+            <p style="font-size:0.82rem;color:var(--ink-muted);margin:0;">Critique fed to Evolution Engine: ${escapeHtml(c.verification.critique)}</p>
           </div>
         </div>
         ${deliverableHtml}
@@ -318,27 +292,29 @@
     }
 
     tabsEl.innerHTML = contracts
-      .map(
-        (c, i) =>
-          `<button class="tab-btn ${i === 0 ? "active" : ""}" type="button" role="tab">E${c.epoch} &middot; ${escapeHtml(c.producer.name.split("-")[0])} &middot; ${c.compute_leverage_ratio.toFixed(1)}x (${c.verification.score}/100)</button>`
-      )
+      .map((c, i) => {
+        const tag = c.status === "settled" ? `${c.compute_leverage_ratio.toFixed(1)}x` : "REFUNDED";
+        return `<button class="tab-btn ${i === 0 ? "active" : ""}" type="button" role="tab">E${c.epoch} &middot; ${escapeHtml(c.producer.name.split("-")[0])} &middot; ${tag} (${c.verification.score}/100)</button>`;
+      })
       .join("");
     tabsEl.querySelectorAll(".tab-btn").forEach((b, i) => b.addEventListener("click", () => renderContract(i)));
     renderContract(0);
 
-    // ── 5. Figure 5: Ledger Inspector + Browser-Side SHA-256 Verification ──
+    // 5. Figure 5: Ledger Inspector + Browser-Side SHA-256 Verification
     const entries = data.ledger_entries;
     const tbody = document.getElementById("ledgerTbody");
     const expectedHash = data.full_verify.head_hash;
     document.getElementById("expectedHashChip").textContent = `Expected head: ${expectedHash.slice(0, 16)}...`;
     document.getElementById("ledgerCountMeta").textContent = `${entries.length} entries · integer mIH`;
+    const allFilterBtn = document.querySelector('#ledgerFilters .tab-btn[data-filter="all"]');
+    if (allFilterBtn) allFilterBtn.textContent = `All (${entries.length})`;
 
     function matchesFilter(entry, filter) {
       if (filter === "all") return true;
-      if (filter === "future") return entry.kind.startsWith("future_");
       if (filter === "escrow") return entry.kind.startsWith("escrow_") || entry.kind === "protocol_fee";
       if (filter === "burn") return entry.kind === "inference_burn";
       if (filter === "evolution") return entry.kind.startsWith("evolution_");
+      if (filter === "mint") return entry.kind === "mint";
       return true;
     }
 
@@ -407,10 +383,10 @@
         }
         verifyBanner.classList.add("ok");
         verifyBanner.innerHTML = `
-          <span><strong style="color:var(--verified);">VERIFIED IN BROWSER</strong> &middot; All ${entries.length} SHA-256 hashes match &middot; Zero-Sum: <strong>&Sigma; = 0 mIH</strong> across ${Object.keys(balances).length} accounts</span>
+          <span><span style="color:var(--verified);font-weight:600;">VERIFIED IN BROWSER</span> &middot; All ${entries.length} SHA-256 hashes match &middot; Zero-Sum: &Sigma; = 0 mIH across ${Object.keys(balances).length} accounts</span>
           <span class="hash-chip" style="color:var(--verified);">Head: ${prev.slice(0, 20)}...</span>
         `;
-        verifyBtn.textContent = "Verified (64/64 PASS)";
+        verifyBtn.textContent = `Verified (${entries.length}/${entries.length} PASS)`;
       } catch (err) {
         verifyBanner.innerHTML = `<span style="color:var(--accent);">Verification error: ${escapeHtml(err.message)}</span>`;
         verifyBtn.textContent = "Retry Verification";
@@ -423,7 +399,7 @@
   initExperimentData().catch((err) => {
     const panel = document.getElementById("contractPanel");
     if (panel) {
-      panel.innerHTML = `<p style="color:var(--accent);">Could not load <code>data/experiment.json</code>: ${escapeHtml(err.message)}. Serve via HTTP or GitHub Pages.</p>`;
+      panel.innerHTML = `<p style="color:var(--accent);">Could not load <code>data/experiment.json</code>: ${escapeHtml(err.message)}.</p>`;
     }
   });
 })();

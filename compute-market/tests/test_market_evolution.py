@@ -149,7 +149,7 @@ async def test_spawn_child(tmp_path):
     stub = StubLLMClient(evo_action="spawn_child", pass_verify=True)
     engine = MarketEngine(run_id="test_spawn", runs_dir=tmp_path, llm=stub)
     engine.seed_default_market()
-    engine.ledger.mint_spot("prod_nyasha", 14_000, ref_id="bonus_seed")
+    engine.ledger.mint_spot("prod_systems", 14_000, ref_id="bonus_seed")
     try:
         snap = await engine.run(epochs=1, tasks_per_epoch=2)
         assert snap["ledger_verify"]["ok"] is True
@@ -168,7 +168,7 @@ async def test_tier_upgrade(tmp_path):
     stub = StubLLMClient(evo_action="upgrade_tier", pass_verify=True)
     engine = MarketEngine(run_id="test_upgrade", runs_dir=tmp_path, llm=stub)
     engine.seed_default_market()
-    engine.ledger.mint_spot("prod_nyasha", 6_000, ref_id="bonus_upgrade")
+    engine.ledger.mint_spot("prod_systems", 6_000, ref_id="bonus_upgrade")
     try:
         snap = await engine.run(epochs=1, tasks_per_epoch=2)
         assert snap["ledger_verify"]["ok"] is True
